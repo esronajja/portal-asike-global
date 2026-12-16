@@ -919,10 +919,13 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   line-height: 0;
   cursor: zoom-in;
 }
-.verify-qr-frame svg {
-  width: 96px;
-  height: 96px;
+.verify-qr-frame svg,
+.verify-qr-frame img.qr-hd-img {
+  width: 104px;
+  height: 104px;
   display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .verify-meta-col {
@@ -1444,7 +1447,8 @@ button, .btn, .nav-btn, .subtab-btn {
   .dev-footer,
   .sig-screen-bar,
   .verify-overlay,
-  #qrZoomModal {
+  #qrZoomModal,
+  #qrScannerModal {
     display: none !important;
   }
 
@@ -1770,16 +1774,20 @@ button, .btn, .nav-btn, .subtab-btn {
 
   .verify-qr-frame {
     display: table-cell !important;
-    width: 90px !important;
+    width: 104px !important;
     vertical-align: middle !important;
     background: #ffffff !important;
     border: 1px solid #0f2544 !important;
     border-radius: 4px !important;
     padding: 2px !important;
   }
-  .verify-qr-frame svg {
-    width: 86px !important;
-    height: 86px !important;
+  .verify-qr-frame svg,
+  .verify-qr-frame img.qr-hd-img {
+    width: 100px !important;
+    height: 100px !important;
+    display: block !important;
+    image-rendering: pixelated !important;
+    image-rendering: crisp-edges !important;
   }
 
   .verify-meta-col {

@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v4.7 — Core Maritime Portal Engine
+ * ASIKE-OS v4.8 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -1295,6 +1295,7 @@
         closeAuthModal();
         toggleSidebar(false);
         if (global.AsikeVerify) { global.AsikeVerify.closeVerifyOverlay(); global.AsikeVerify.closeQrZoom(); }
+        if (global.AsikeScanner) global.AsikeScanner.closeScanner();
       }
     });
   });

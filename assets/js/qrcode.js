@@ -1,11 +1,16 @@
 /* =========================================================================
- * ASIKE-OS v4.7 — High-Readability Offline QR Code Engine
- * ISO/IEC 18004 Byte Mode | ECC Level M (15% Error Recovery) | Auto Best-Mask (0..7)
- * Zero External Dependencies — Crisp Scanning on Mobile Screens & A4/HVS Print
+ * ASIKE-OS v4.8 — Ultra-Scan Offline QR Code Engine
+ * ISO/IEC 18004 Auto Alphanumeric Mode (0010) / Byte Mode (0100)
+ * ECC Level M (15% Recovery) | Auto Best-Mask (0..7) | Zero-Seam High-DPI PNG & SVG
+ * Compact 59-char Short URLs pack into QR Version 3 (29x29 LARGE sharp blocks!)
  * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
 (function (global) {
   'use strict';
+
+  const ALNUM_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const ALNUM_MAP = {};
+  for (let i = 0; i < ALNUM_CHARS.length; i++) ALNUM_MAP[ALNUM_CHARS[i]] = i;
 
   const EXP = new Uint8Array(512);
   const LOG = new Uint8Array(256);
@@ -65,11 +70,7 @@
   ];
 
   const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
-
-  // Format Info for ECC Level M (00), Mask 0..7
-  const FORMAT_M = [
-    0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0
-  ];
+  const FORMAT_M = [0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0];
 
   const MASK_FNS = [
     (r, c) => (r + c) % 2 === 0,
@@ -81,6 +82,13 @@
     (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
     (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
   ];
+
+  function isPureAlnum(str) {
+    for (let i = 0; i < str.length; i++) {
+      if (ALNUM_MAP[str[i]] === undefined) return false;
+    }
+    return str.length > 0;
+  }
 
   function toUtf8Bytes(str) {
     const out = [];
@@ -133,16 +141,24 @@
     return score;
   }
 
-  function makeMatrix(text) {
-    let bytes = toUtf8Bytes(String(text || 'https://asikeglobal.my.id/'));
-    if (bytes.length > 212) bytes = bytes.slice(0, 212);
+  function makeMatrix(rawText) {
+    const text = String(rawText || 'HTTPS://ASIKEGLOBAL.MY.ID/');
+    const useAlnum = isPureAlnum(text);
+    const bytes = useAlnum ? null : toUtf8Bytes(text).slice(0, 212);
 
     let ver = VERSIONS_M[10];
     for (let i = 1; i < VERSIONS_M.length; i++) {
-      const lenBits = VERSIONS_M[i].v >= 10 ? 16 : 8;
-      const neededCW = Math.ceil((4 + lenBits + bytes.length * 8) / 8);
-      if (neededCW <= VERSIONS_M[i].cap) {
-        ver = VERSIONS_M[i];
+      const vc = VERSIONS_M[i];
+      let neededBits;
+      if (useAlnum) {
+        const ccBits = vc.v >= 10 ? 11 : 9;
+        neededBits = 4 + ccBits + Math.floor(text.length / 2) * 11 + (text.length % 2) * 6;
+      } else {
+        const ccBits = vc.v >= 10 ? 16 : 8;
+        neededBits = 4 + ccBits + bytes.length * 8;
+      }
+      if (neededBits <= vc.cap * 8) {
+        ver = vc;
         break;
       }
     }
@@ -151,9 +167,23 @@
     function pushBits(val, count) {
       for (let i = count - 1; i >= 0; i--) bits.push((val >> i) & 1);
     }
-    pushBits(0b0100, 4);
-    pushBits(bytes.length, ver.v >= 10 ? 16 : 8);
-    for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+    if (useAlnum) {
+      pushBits(0b0010, 4); // Alphanumeric Mode (31% smaller QR!)
+      pushBits(text.length, ver.v >= 10 ? 11 : 9);
+      let i = 0;
+      while (i + 1 < text.length) {
+        pushBits(ALNUM_MAP[text[i]] * 45 + ALNUM_MAP[text[i + 1]], 11);
+        i += 2;
+      }
+      if (i < text.length) {
+        pushBits(ALNUM_MAP[text[i]], 6);
+      }
+    } else {
+      pushBits(0b0100, 4); // Byte Mode
+      pushBits(bytes.length, ver.v >= 10 ? 16 : 8);
+      for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+    }
 
     const term = Math.min(4, ver.cap * 8 - bits.length);
     for (let i = 0; i < term; i++) bits.push(0);
@@ -269,7 +299,6 @@
       for (let b = 7; b >= 0; b--) allBits.push((finalCW[i] >> b) & 1);
     }
 
-    // Evaluate all 8 ISO masks and pick the cleanest, easiest-to-scan pattern
     let bestMat = null;
     let bestScore = Infinity;
 
@@ -313,22 +342,73 @@
     return bestMat;
   }
 
+  // Zero-seam High-DPI PNG DataURL renderer (pixel-perfect solid squares, never cracks in Android Chrome PDF!)
+  function renderDataURL(text, scalePerMod) {
+    try {
+      const mat = makeMatrix(text);
+      const n = mat.length;
+      const quiet = 4;
+      const total = n + quiet * 2;
+      const sc = scalePerMod || 12; // 37 * 12 = 444x444 px crisp PNG!
+      const cv = document.createElement('canvas');
+      cv.width = total * sc;
+      cv.height = total * sc;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < n; r++) {
+        let c = 0;
+        while (c < n) {
+          if (mat[r][c]) {
+            let run = 1;
+            while (c + run < n && mat[r][c + run]) run++;
+            ctx.fillRect((c + quiet) * sc, (r + quiet) * sc, run * sc, sc);
+            c += run;
+          } else {
+            c++;
+          }
+        }
+      }
+      return cv.toDataURL('image/png');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // Seamless Run-Length SVG renderer (merged horizontal bars + slight vertical overlap to prevent hairline seams)
   function renderSVG(text, sizePx) {
     const mat = makeMatrix(text);
     const n = mat.length;
     const quiet = 4;
     const total = n + quiet * 2;
     const px = sizePx || 120;
-    let paths = '';
+    let rects = '';
     for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
+      let c = 0;
+      while (c < n) {
         if (mat[r][c]) {
-          paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+          let run = 1;
+          while (c + run < n && mat[r][c + run]) run++;
+          rects += `<rect x="${c + quiet}" y="${r + quiet}" width="${run}" height="1.03"/>`;
+          c += run;
+        } else {
+          c++;
         }
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${paths}" fill="#000000"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${px}" height="${px}"><rect width="${total}" height="${total}" fill="#ffffff"/><g fill="#000000">${rects}</g></svg>`;
   }
 
-  global.AsikeQR = { makeMatrix, renderSVG };
+  // Render crisp <img> PNG if canvas is available, else fallback to seamless SVG
+  function renderImageHTML(text, sizePx, altText) {
+    const px = sizePx || 104;
+    const url = renderDataURL(text, 12);
+    if (url) {
+      return `<img class="qr-hd-img" src="${url}" width="${px}" height="${px}" alt="${altText || 'QR Verifikasi MV. ASIKE GLOBAL'}" />`;
+    }
+    return renderSVG(text, px);
+  }
+
+  global.AsikeQR = { makeMatrix, renderDataURL, renderSVG, renderImageHTML };
 })(window);

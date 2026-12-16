@@ -170,18 +170,24 @@
     return `${da} ${months[mo]} ${y} • ${hh}:${mm} WIB`;
   }
 
-  function getBaseVerifyOrigin() {
-    if (global.location && /^https?:$/.test(global.location.protocol) && global.location.hostname && global.location.hostname !== 'localhost') {
-      return `https://${global.location.host}${global.location.pathname}`;
+  function getShortOriginUpper() {
+    if (global.location && /^https?:$/.test(global.location.protocol) && global.location.hostname && global.location.hostname !== 'localhost' && global.location.hostname !== '127.0.0.1') {
+      return `HTTPS://${global.location.host.toUpperCase()}`;
     }
-    return 'https://asikeglobal.my.id/';
+    return 'HTTPS://ASIKEGLOBAL.MY.ID';
   }
 
-  function encodePlaceCode(placeStr) {
-    const clean = String(placeStr || 'Di Kapal').trim();
-    const idx = PLACE_CODES.findIndex((p) => p.toLowerCase() === clean.toLowerCase());
-    if (idx >= 0) return { pChar: idx.toString(36).toUpperCase(), extraParam: '' };
-    return { pChar: 'Z', extraParam: `&p=${encodeURIComponent(clean.slice(0, 26))}` };
+  function resolvePlaceIndex(placeStr) {
+    const low = String(placeStr || '').trim().toLowerCase();
+    if (!low || low === 'di kapal') return 0;
+    for (let i = 1; i < PLACE_CODES.length; i++) {
+      const target = PLACE_CODES[i].toLowerCase();
+      const keywords = target.split(/[, ]+/).filter((w) => w.length >= 4);
+      if (low === target || keywords.some((kw) => low.includes(kw))) {
+        return i;
+      }
+    }
+    return 0; // Fallback to 'Di Kapal' inside QR token so URL ALWAYS stays 59 chars (QR Version 3!)
   }
 
   function generateCode(docKey, recordHistory) {
@@ -200,19 +206,20 @@
     const tsReadable = formatReadableFromCompact(tsCompact);
     const signerCode = info.signerKey === 'masterName' ? 'M' : '2O';
     const rawPlace = (global.AsikeGeo && global.AsikeGeo.getActiveDocPlace) ? global.AsikeGeo.getActiveDocPlace() : 'Di Kapal';
-    const place = String(rawPlace || 'Di Kapal').trim().slice(0, 26);
+    const pIdx = resolvePlaceIndex(rawPlace);
+    const place = PLACE_CODES[pIdx] || 'Di Kapal';
+    const pChar = pIdx.toString(36).toUpperCase();
 
     const fullSig = global.AsikeSecurity
       ? global.AsikeSecurity.signDocumentPayload({ code, docKey: key, tsCompact, signerCode, place })
       : '00000000';
     const sig8 = fullSig.slice(0, 8);
 
-    // Ultra-compact 31-char token (full URL = 60 chars -> QR Version 4 ECC-M, super large sharp blocks!)
-    // Format: [YYMM(4)][R1(4)][R2(4)][CHK(4)][DOCID(1)][TIME_B36(5)][PLACE_CHAR(1)][SIG8(8)] = 31 chars
+    // ALWAYS 59-char PURE ALPHANUMERIC SHORT URL -> GUARANTEED QR VERSION 3 (29x29 LARGE BLOCKS, ECC-M 15%)!
+    // Token: [YYMM(4)][R1(4)][R2(4)][CHK(4)][DOCID(1)][TIME_B36(5)][PLACE(1)][SIG8(8)] = 31 chars
     const t36 = encodeCompactTime(tsCompact);
-    const { pChar, extraParam } = encodePlaceCode(place);
     const token = `${yy}${mm}${r1}${r2}${chk}${info.id}${t36}${pChar}${sig8}`;
-    const url = `${getBaseVerifyOrigin()}?q=${token}${extraParam}`;
+    const url = `${getShortOriginUpper()}/V/${token}`;
 
     const entry = {
       docKey: key,
@@ -258,7 +265,7 @@
 
   function buildVerifyBoxHTML(docKey) {
     const entry = getOrCreateCode(docKey);
-    const qrSvg = global.AsikeQR ? global.AsikeQR.renderSVG(entry.url, 96) : '';
+    const qrSvg = global.AsikeQR ? global.AsikeQR.renderImageHTML(entry.url, 104, 'QR Verifikasi MV. ASIKE GLOBAL') : '';
     const esc = global.AsikeApp ? global.AsikeApp.escHtml : (x) => String(x || '');
 
     return `
@@ -283,7 +290,7 @@
     const codeEl = document.getElementById('qrZoomCodeText');
     const titleEl = document.getElementById('qrZoomDocTitle');
     if (!modal || !box) return;
-    box.innerHTML = global.AsikeQR ? global.AsikeQR.renderSVG(entry.url, 240) : '';
+    box.innerHTML = global.AsikeQR ? global.AsikeQR.renderImageHTML(entry.url, 260, 'QR Verifikasi Besar') : '';
     if (codeEl) codeEl.textContent = entry.maskedCode;
     if (titleEl) titleEl.textContent = entry.docTitle;
     modal.classList.add('show');
@@ -564,19 +571,23 @@
     return { code, docKey, tsCompact, signerCode, place, sig: sig8 };
   }
 
+  function verifyFromCompactToken(qToken, customPlace) {
+    const parsed = parseCompactToken(qToken, customPlace || '');
+    if (parsed) {
+      openVerifyOverlay(parsed);
+    } else {
+      openVerifyOverlay({ code: qToken, docKey: 'CREW_LIST', tsCompact: '', signerCode: '2O', place: '', sig: 'INVALID' });
+    }
+  }
+
   function checkUrlForVerification() {
     if (!global.location || !global.location.search) return;
     try {
       const qs = new URLSearchParams(global.location.search);
-      // Primary v4.7 ultra-compact QR token (?q=...)
+      // Primary v4.8 ultra-compact QR token (?q=... or /V/TOKEN)
       const qToken = qs.get('q');
       if (qToken) {
-        const parsed = parseCompactToken(qToken, qs.get('p') || '');
-        if (parsed) {
-          openVerifyOverlay(parsed);
-        } else {
-          openVerifyOverlay({ code: qToken, docKey: 'CREW_LIST', tsCompact: '', signerCode: '2O', place: '', sig: 'INVALID' });
-        }
+        verifyFromCompactToken(qToken, qs.get('p') || '');
         return;
       }
       // Backward compatibility for v4.6 query params (?v=...)
@@ -609,6 +620,7 @@
     regenerateAllForPrint,
     regenerateSinglePreview,
     openVerifyOverlay,
+    verifyFromCompactToken,
     toggleRevealFullCode,
     toggleManualChecker,
     runManualCodeCheck,

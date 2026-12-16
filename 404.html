@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memverifikasi Dokumen — MV. ASIKE GLOBAL</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      color: #0c2340;
+      font-family: 'Segoe UI', -apple-system, Roboto, Arial, sans-serif;
+      padding: 20px;
+    }
+    .box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #c59d43;
+      border-radius: 14px;
+      padding: 28px 24px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(12, 35, 64, 0.12);
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: #0c2340;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { margin: 0 0 6px; font-size: 17px; color: #0c2340; }
+    p { margin: 0; font-size: 13px; color: #475569; line-height: 1.5; }
+    a { display: inline-block; margin-top: 14px; padding: 9px 16px; background: #0c2340; color: #fff; text-decoration: none; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+  </style>
+  <script>
+    (function () {
+      var path = window.location.pathname || '';
+      var match = path.match(/\/v\/([A-Za-z0-9]+)/i);
+      if (match && match[1]) {
+        var token = match[1].toUpperCase();
+        var target = window.location.origin + '/?q=' + encodeURIComponent(token);
+        window.location.replace(target);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="box">
+    <div class="spinner"></div>
+    <h1>Memverifikasi Keaslian Dokumen</h1>
+    <p>Menghubungkan ke Sistem Verifikasi Digital <strong>MV. ASIKE GLOBAL</strong> (PT. Mandiri Sejahtera Abadi Line)...</p>
+    <a href="/">Buka Portal MV. ASIKE GLOBAL</a>
+  </div>
+</body>
+</html>

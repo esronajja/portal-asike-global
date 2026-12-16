@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://get.geojs.io https://ipwho.is;" />
-  <title>ASIKE-OS v4.7 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <title>ASIKE-OS v4.8 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -21,7 +21,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.7</span>
+          <span class="kernel-tag">LINUX-OS v4.8</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -84,6 +84,10 @@
           </div>
 
           <div class="autosave-pill" id="autosaveStatus">● AUTOSAVE READY</div>
+
+          <button type="button" class="btn btn-emerald" onclick="AsikeScanner.openScanner()">
+            📷 Scan QR
+          </button>
 
           <button type="button" class="btn btn-cyan" id="gpsTopBtn" onclick="AsikeGeo.requestLocation(false)">
             📍 Izinkan Lokasi
@@ -1105,6 +1109,40 @@
     </div>
   </div>
 
+  
+  <!-- ==================== PROGRAM PEMINDAI QR VERIFIKASI (KAMERA & GALERI) ==================== -->
+  <div class="modal-backdrop" id="qrScannerModal" onclick="if(event.target===this) AsikeScanner.closeScanner()">
+    <div class="modal-card" style="background:#ffffff; color:#0f172a; border:2px solid #0c2340; max-width:440px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:8px; border-bottom:2px solid #c59d43;">
+        <strong style="font-size:13px; color:#0c2340;">📷 PEMINDAI QR VERIFIKASI MV. ASIKE GLOBAL</strong>
+        <button type="button" class="cert-close-btn" style="background:#0c2340; color:#fff;" onclick="AsikeScanner.closeScanner()">✕</button>
+      </div>
+
+      <video id="scanVideo" playsinline muted style="display:none; width:100%; max-height:240px; object-fit:cover; border-radius:10px; border:2px solid #0c2340; margin-bottom:10px; background:#000;"></video>
+
+      <div id="scanStatusMsg" style="font-size:12px; font-weight:600; color:#065f46; background:#f1f5f9; padding:8px 10px; border-radius:8px; margin-bottom:10px;">
+        Pilih Kamera Langsung, Upload Foto/Screenshot QR, atau Cek Kode Manual.
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button type="button" class="cert-btn-primary" id="scanStartCamBtn" onclick="AsikeScanner.startCamera()">📷 Buka Kamera Scan</button>
+        <button type="button" class="cert-btn-secondary" id="scanStopCamBtn" style="display:none; flex:1; color:#b91c1c;" onclick="AsikeScanner.stopCamera()">⏹ Matikan Kamera</button>
+        <label class="cert-btn-secondary" style="flex:1; text-align:center; cursor:pointer; display:inline-block;">
+          🖼️ Pilih Foto / Screenshot
+          <input type="file" accept="image/*" style="display:none;" onchange="AsikeScanner.scanImageFile(event)" />
+        </label>
+      </div>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
+        <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:5px;">Atau Cek Kode Dokumen Secara Manual:</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="scanManualCode" class="cert-manual-input" placeholder="AG-2612-XXXX-XXXX-CCCC" onkeydown="if(event.key==='Enter'){ AsikeScanner.closeScanner(); AsikeVerify.runManualCodeCheck('scanManualCode'); }" />
+          <button type="button" class="cert-btn-primary" style="flex:0 0 auto;" onclick="AsikeScanner.closeScanner(); AsikeVerify.runManualCodeCheck('scanManualCode');">Cek</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- SCRIPTS (100% OFFLINE — QR VERIFIKASI KEASLIAN DOKUMEN) -->
@@ -1112,6 +1150,7 @@
   <script src="assets/js/qrcode.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/verify.js"></script>
+  <script src="assets/js/scanner.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/geo.js"></script>
   <script src="assets/js/wa-bot-ui.js"></script>
