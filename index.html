@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASIKE-OS v4.2 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <title>ASIKE-OS v4.4 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -19,7 +19,8 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.2</span>
+          <span class="kernel-tag">LINUX-OS v4.4</span>
+          <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
         <div class="brand-sub">PT. MANDIRI SEJAHTERA ABADI LINE<br/>IMO: 9108582 // CALL SIGN: POOT</div>
@@ -27,33 +28,33 @@
 
       <nav class="nav-menu">
         <div class="nav-group-label">// Core Operations</div>
-        <button class="nav-btn active" data-module="dashboard" onclick="AsikeApp.switchModule('dashboard')">
+        <button type="button" class="nav-btn active" data-module="dashboard" onclick="AsikeApp.switchModule('dashboard')">
           <span>⚡</span> <span>01 // Dashboard</span>
         </button>
-        <button class="nav-btn" data-module="clearance" onclick="AsikeApp.switchModule('clearance')">
+        <button type="button" class="nav-btn" data-module="clearance" onclick="AsikeApp.switchModule('clearance')">
           <span>📄</span> <span>02 // Clearance Padang</span>
           <span class="nav-badge" id="navBadgeClearance">12</span>
         </button>
-        <button class="nav-btn" data-module="medicines" onclick="AsikeApp.switchModule('medicines')">
-          <span>💊</span> <span>03 // Inventaris Obat</span>
+        <button type="button" class="nav-btn" data-module="medicines" onclick="AsikeApp.switchModule('medicines')">
+          <span>💊</span> <span>03 // Obat &amp; Pemakaian</span>
           <span class="nav-badge" id="navBadgeMeds">24</span>
         </button>
-        <button class="nav-btn" data-module="crewlist" onclick="AsikeApp.switchModule('crewlist')">
+        <button type="button" class="nav-btn" data-module="crewlist" onclick="AsikeApp.switchModule('crewlist')">
           <span>👥</span> <span>04 // Crew List</span>
           <span class="nav-badge" id="navBadgeCrew">21</span>
         </button>
-        <button class="nav-btn" data-module="crewdocs" onclick="AsikeApp.switchModule('crewdocs')">
+        <button type="button" class="nav-btn" data-module="crewdocs" onclick="AsikeApp.switchModule('crewdocs')">
           <span>🛂</span> <span>05 // Dokumen Crew</span>
           <span class="nav-badge warn" id="navBadgeExpired">0</span>
         </button>
 
-        <div class="nav-group-label">// Automation & System</div>
-        <button class="nav-btn" data-module="wabot" onclick="AsikeApp.switchModule('wabot')">
+        <div class="nav-group-label">// Automation &amp; System</div>
+        <button type="button" class="nav-btn" data-module="wabot" onclick="AsikeApp.switchModule('wabot')">
           <span>🤖</span> <span>06 // Bot WhatsApp</span>
           <span class="nav-badge">LIVE</span>
         </button>
-        <button class="nav-btn" data-module="system" onclick="AsikeApp.switchModule('system')">
-          <span>🖋️</span> <span>07 // TTD & Sistem</span>
+        <button type="button" class="nav-btn" data-module="system" onclick="AsikeApp.switchModule('system')">
+          <span>🖋️</span> <span>07 // Logo, TTD &amp; Sistem</span>
         </button>
       </nav>
 
@@ -69,7 +70,7 @@
       <!-- TOPBAR -->
       <header class="topbar">
         <div class="topbar-left">
-          <button class="menu-toggle" onclick="AsikeApp.toggleSidebar(true)" aria-label="Menu">☰</button>
+          <button type="button" class="menu-toggle" onclick="AsikeApp.toggleSidebar(true)" aria-label="Buka Menu">☰</button>
           <div class="prompt-pill" id="linuxPrompt">guest@mv-asike-global:~$ <span id="promptPath">~/dashboard</span></div>
         </div>
 
@@ -82,15 +83,19 @@
 
           <div class="autosave-pill" id="autosaveStatus">● AUTOSAVE READY</div>
 
-          <button class="btn btn-amber" id="authToggleBtn" onclick="AsikeApp.handleAuthClick()">
+          <button type="button" class="btn btn-cyan" id="gpsTopBtn" onclick="AsikeGeo.requestLocation(false)">
+            📍 Izinkan Lokasi
+          </button>
+
+          <button type="button" class="btn btn-amber" id="authToggleBtn" onclick="AsikeApp.handleAuthClick()">
             🔒 MODE BACA (UNLOCK)
           </button>
 
-          <button class="btn btn-cyan" onclick="AsikeApp.printCurrentDoc()">
-            🖨️ Print Aktif
+          <button type="button" class="btn btn-cyan" onclick="AsikeApp.printCurrentDoc()">
+            🖨️ Print HVS Aktif
           </button>
 
-          <button class="btn btn-violet" onclick="AsikeApp.printAllBundle()">
+          <button type="button" class="btn btn-violet" onclick="AsikeApp.printAllBundle()">
             📑 Print Semua
           </button>
         </div>
@@ -107,10 +112,10 @@
             <div class="stat-card">
               <div class="stat-label">Total Crew Onboard (POB)</div>
               <div class="stat-value" id="statCrewCount">21</div>
-              <div class="stat-sub">Lengkap Perwira, Rating & 5 Kadet</div>
+              <div class="stat-sub">Lengkap Perwira, Rating &amp; 5 Kadet</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Clearance Ke Padang</div>
+              <div class="stat-label">Clearance ke Padang</div>
               <div class="stat-value" id="statClearanceReady">11 / 12</div>
               <div class="stat-sub" id="statRouteSub">Lhokseumawe → Teluk Bayur</div>
             </div>
@@ -129,8 +134,8 @@
           <div class="grid-2">
             <div class="panel">
               <div class="panel-header">
-                <h2 class="panel-title">🚢 SHIP PARTICULARS & VOYAGE AKTIF</h2>
-                <button class="btn btn-sm btn-cyan" onclick="AsikeApp.switchModule('clearance')">Buka Clearance →</button>
+                <h2 class="panel-title">🚢 SHIP PARTICULARS &amp; VOYAGE AKTIF</h2>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.switchModule('clearance')">Buka Clearance →</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -142,9 +147,28 @@
             <div class="panel">
               <div class="panel-header">
                 <h2 class="panel-title">📡 RADAR PERINGATAN OTOMATIS (REALTIME)</h2>
-                <button class="btn btn-sm btn-emerald" onclick="AsikeApp.switchModule('wabot')">Kirim via Bot WA →</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeApp.switchModule('wabot')">Kirim via Bot WA →</button>
               </div>
               <div id="dashAlertsList" style="font-family:var(--font-mono); font-size:12px;"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">📍 POSISI KAPAL &amp; IZIN AKSES LOKASI (GPS REALTIME)</h2>
+              <span class="pill pill-warn" id="gpsStatusBadge">BELUM AKTIF</span>
+            </div>
+            <div class="gps-readout-box">
+              <div class="gps-dms" id="gpsDmsDisplay">Menunggu Izin Akses Lokasi GPS...</div>
+              <div class="gps-subline" id="gpsDecDisplay">Tekan tombol "📍 Izinkan &amp; Ambil Lokasi Sekarang" agar sistem membaca koordinat kapal otomatis.</div>
+              <div class="gps-subline" style="color:var(--emerald);" id="gpsPortDisplay">Deteksi pelabuhan terdekat &amp; sisa jarak ke Teluk Bayur (NM) aktif otomatis.</div>
+              <div class="gps-muted" id="gpsMetaDisplay">Status GPS siap diaktifkan.</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeGeo.requestLocation(false)">📍 Izinkan &amp; Ambil Lokasi Sekarang</button>
+              <button type="button" class="btn btn-sm btn-violet" id="gpsLiveToggleBtn" onclick="AsikeGeo.toggleLiveWatch()">📡 Pantau Live GPS</button>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.openGoogleMaps()">🗺️ Buka di Google Maps</button>
+              <button type="button" class="btn btn-sm" onclick="AsikeApp.switchModule('system')">⚙️ Koordinat Manual / Print GPS</button>
             </div>
           </div>
 
@@ -153,359 +177,428 @@
               <h2 class="panel-title">⚡ AKSI CEPAT PERWIRA JAGA</h2>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <button class="btn btn-cyan" onclick="AsikeApp.switchModule('clearance')">📄 Berkas Clearance Padang</button>
-              <button class="btn btn-emerald" onclick="AsikeApp.switchModule('medicines')">💊 Inventaris & Log Obat</button>
-              <button class="btn btn-violet" onclick="AsikeApp.switchModule('crewlist')">👥 Crew List (21 Kru)</button>
-              <button class="btn btn-amber" onclick="AsikeApp.switchModule('crewdocs')">🛂 Rekap Dokumen Crew</button>
-              <button class="btn btn-cyan" onclick="AsikeApp.switchModule('wabot')">🤖 Buka ASIKE-BOT WA</button>
-              <button class="btn" onclick="AsikeApp.switchModule('system')">🖋️ Upload TTD & Backup JSON</button>
+              <button type="button" class="btn btn-cyan" onclick="AsikeApp.switchModule('clearance')">📄 Berkas Clearance Padang (TTD Kapten)</button>
+              <button type="button" class="btn btn-emerald" onclick="AsikeApp.switchModule('medicines')">💊 Obat &amp; Pemakaian (TTD Mualim II)</button>
+              <button type="button" class="btn btn-violet" onclick="AsikeApp.switchModule('crewlist')">👥 Crew List 21 Kru (TTD Mualim II)</button>
+              <button type="button" class="btn btn-amber" onclick="AsikeApp.switchModule('crewdocs')">🛂 Dokumen Crew (TTD Mualim II)</button>
+              <button type="button" class="btn btn-cyan" onclick="AsikeApp.switchModule('wabot')">🤖 Buka ASIKE-BOT WA</button>
+              <button type="button" class="btn" onclick="AsikeApp.switchModule('system')">🖋️ Logo, TTD &amp; Backup JSON</button>
             </div>
           </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- MODULE 02: BERKAS CLEARANCE KE PADANG                          -->
+        <!-- MODULE 02: BERKAS CLEARANCE KE PADANG (TTD KAPTEN SAJA)        -->
         <!-- ============================================================== -->
         <section class="module-section printable-module" id="mod-clearance">
           <div class="subtabs no-print">
-            <button class="subtab-btn active" data-cltab="checklist" onclick="AsikeApp.switchClearanceTab('checklist')">1. Checklist & Ship Particulars</button>
-            <button class="subtab-btn" data-cltab="voyage" onclick="AsikeApp.switchClearanceTab('voyage')">2. Voyage Memo</button>
-            <button class="subtab-btn" data-cltab="nillist" onclick="AsikeApp.switchClearanceTab('nillist')">3. General Nil List</button>
-            <button class="subtab-btn" data-cltab="mdh" onclick="AsikeApp.switchClearanceTab('mdh')">4. Maritime Declaration of Health</button>
-            <button class="subtab-btn" data-cltab="vaccine" onclick="AsikeApp.switchClearanceTab('vaccine')">5. Vaccination List (21 Kru)</button>
+            <button type="button" class="subtab-btn active" data-cltab="checklist" onclick="AsikeApp.switchClearanceTab('checklist')">1. Checklist &amp; Ship Particulars</button>
+            <button type="button" class="subtab-btn" data-cltab="voyage" onclick="AsikeApp.switchClearanceTab('voyage')">2. Voyage Memo</button>
+            <button type="button" class="subtab-btn" data-cltab="nillist" onclick="AsikeApp.switchClearanceTab('nillist')">3. General Nil List</button>
+            <button type="button" class="subtab-btn" data-cltab="mdh" onclick="AsikeApp.switchClearanceTab('mdh')">4. Maritime Declaration of Health</button>
+            <button type="button" class="subtab-btn" data-cltab="vaccine" onclick="AsikeApp.switchClearanceTab('vaccine')">5. Vaccination List (21 Kru)</button>
           </div>
 
           <!-- SUB-SHEET 2A: CHECKLIST & SHIP PARTICULARS -->
-          <div class="clearance-subpanel active print-sheet" id="cl-checklist">
-            <div class="doc-letterhead" data-lh-title="CLEARANCE PADANG"></div>
+          <div class="clearance-subpanel active print-sheet sheet-standard" id="cl-checklist">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">BERKAS CLEARANCE IN / OUT PELABUHAN TELUK BAYUR — PADANG</div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">📋 DATA KAPAL & CHECKLIST CLEARANCE KE PADANG</h2>
-                <div style="display:flex; gap:8px;">
-                  <button class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addClearanceRow()">+ Tambah Berkas</button>
-                  <button class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print Sheet Ini</button>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">📋 DATA KAPAL &amp; CHECKLIST CLEARANCE KE PADANG (TTD KAPTEN)</h2>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addClearanceRow()">+ Tambah Berkas</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-bottom:12px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th colspan="4">IDENTITAS KAPAL &amp; PELAYARAN (SHIP PARTICULARS)</th></tr>
+                    </thead>
+                    <tbody id="clearanceVesselMetaBody"></tbody>
+                  </table>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:6%;">NO</th>
+                        <th style="width:12%;">KODE</th>
+                        <th style="width:38%;">NAMA DOKUMEN CLEARANCE</th>
+                        <th style="width:13%;">STATUS</th>
+                        <th style="width:12%;">PIC</th>
+                        <th style="width:19%;">KETERANGAN</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="clearanceChecklistBody"></tbody>
+                  </table>
                 </div>
               </div>
-
-              <div class="table-wrap" style="margin-bottom:12px;">
-                <table class="data-table">
-                  <thead>
-                    <tr><th colspan="4">IDENTITAS KAPAL & PELAYARAN (SHIP PARTICULARS)</th></tr>
-                  </thead>
-                  <tbody id="clearanceVesselMetaBody"></tbody>
-                </table>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th style="width:6%;">NO</th>
-                      <th style="width:12%;">KODE</th>
-                      <th style="width:38%;">NAMA DOKUMEN CLEARANCE</th>
-                      <th style="width:13%;">STATUS</th>
-                      <th style="width:12%;">PIC</th>
-                      <th style="width:19%;">KETERANGAN</th>
-                      <th class="edit-only-cell" style="width:6%;">AKSI</th>
-                    </tr>
-                  </thead>
-                  <tbody id="clearanceChecklistBody"></tbody>
-                </table>
-              </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only"></div>
           </div>
 
           <!-- SUB-SHEET 2B: VOYAGE MEMO -->
-          <div class="clearance-subpanel print-sheet" id="cl-voyage">
-            <div class="doc-letterhead" data-lh-title="VOYAGE MEMO"></div>
+          <div class="clearance-subpanel print-sheet sheet-standard" id="cl-voyage">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">VOYAGE MEMO — RIWAYAT PELABUHAN TERAKHIR</div>
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">🧭 VOYAGE MEMO (PADANG – BELAWAN – LHOKSEUMAWE – PADANG)</h2>
-                <button class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addVoyageRow()">+ Tambah Pelabuhan</button>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🧭 VOYAGE MEMO (PADANG – BELAWAN – LHOKSEUMAWE – PADANG)</h2>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addVoyageRow()">+ Tambah Pelabuhan</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
+                </div>
+                <div class="print-only">
+                  <table class="print-meta-bar">
                     <tr>
-                      <th style="width:6%;">NO</th>
-                      <th style="width:28%;">PELABUHAN (PORT OF CALL)</th>
-                      <th style="width:16%;">TANGGAL TIBA</th>
-                      <th style="width:16%;">TANGGAL BERANGKAT</th>
-                      <th style="width:20%;">MUATAN (CARGO)</th>
-                      <th style="width:14%;">STATUS</th>
-                      <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      <td><strong>NAMA KAPAL:</strong> <span data-bind="vesselName"></span></td>
+                      <td><strong>IMO / CALL SIGN:</strong> <span data-bind="imo"></span> / <span data-bind="callSign"></span></td>
+                      <td><strong>PELABUHAN TUJUAN:</strong> <span data-bind="routeTo"></span></td>
                     </tr>
-                  </thead>
-                  <tbody id="voyageMemoBody"></tbody>
-                </table>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:6%;">NO</th>
+                        <th style="width:28%;">PELABUHAN (PORT OF CALL)</th>
+                        <th style="width:16%;">TANGGAL TIBA</th>
+                        <th style="width:16%;">TANGGAL BERANGKAT</th>
+                        <th style="width:20%;">MUATAN (CARGO)</th>
+                        <th style="width:14%;">STATUS</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="voyageMemoBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only"></div>
           </div>
 
           <!-- SUB-SHEET 2C: GENERAL NIL LIST -->
-          <div class="clearance-subpanel print-sheet" id="cl-nillist">
-            <div class="doc-letterhead" data-lh-title="GENERAL NIL LIST"></div>
+          <div class="clearance-subpanel print-sheet sheet-standard" id="cl-nillist">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">GENERAL NIL LIST DECLARATION</div>
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">🛡️ GENERAL NIL LIST — CLEARANCE TELUK BAYUR PADANG</h2>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🛡️ GENERAL NIL LIST — CLEARANCE TELUK BAYUR PADANG</h2>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                </div>
+                <div class="print-only">
+                  <table class="print-meta-bar">
                     <tr>
-                      <th style="width:7%;">NO</th>
-                      <th style="width:45%;">JENIS PERNYATAAN (DECLARATION ITEM)</th>
-                      <th style="width:14%;">STATUS</th>
-                      <th style="width:34%;">KETERANGAN (REMARKS)</th>
+                      <td><strong>NAMA KAPAL:</strong> <span data-bind="vesselName"></span></td>
+                      <td><strong>RUTE:</strong> <span data-bind="routeFull"></span></td>
+                      <td><strong>JUMLAH KRU:</strong> <span data-bind="crewCount"></span> ORANG</td>
                     </tr>
-                  </thead>
-                  <tbody id="nilListBody"></tbody>
-                </table>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:7%;">NO</th>
+                        <th style="width:45%;">JENIS PERNYATAAN (DECLARATION ITEM)</th>
+                        <th style="width:14%;">STATUS</th>
+                        <th style="width:34%;">KETERANGAN (REMARKS)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="nilListBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only"></div>
           </div>
 
           <!-- SUB-SHEET 2D: MARITIME DECLARATION OF HEALTH -->
-          <div class="clearance-subpanel print-sheet" id="cl-mdh">
-            <div class="doc-letterhead" data-lh-title="MARITIME DECLARATION OF HEALTH"></div>
+          <div class="clearance-subpanel print-sheet sheet-standard" id="cl-mdh">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">MARITIME DECLARATION OF HEALTH (MDH)</div>
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">🏥 MARITIME DECLARATION OF HEALTH (KKP TELUK BAYUR)</h2>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <tbody id="mdhBody"></tbody>
-                </table>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🏥 MARITIME DECLARATION OF HEALTH (KKP TELUK BAYUR)</h2>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <tbody id="mdhBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only"></div>
           </div>
 
           <!-- SUB-SHEET 2E: VACCINATION LIST (AUTO-SYNCED 21 CREW) -->
-          <div class="clearance-subpanel print-sheet" id="cl-vaccine">
-            <div class="doc-letterhead" data-lh-title="VACCINATION LIST"></div>
+          <div class="clearance-subpanel print-sheet sheet-21rows" id="cl-vaccine">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">CREW VACCINATION LIST (21 AWAK KAPAL)</div>
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">💉 VACCINATION LIST (SINKRON OTOMATIS DARI CREW LIST)</h2>
-              </div>
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th style="width:6%;">NO</th>
-                      <th style="width:28%;">NAMA LENGKAP</th>
-                      <th style="width:20%;">JABATAN / RANK</th>
-                      <th style="width:14%;">NO. BUKU PELAUT</th>
-                      <th style="width:12%;">KEBANGSAAN</th>
-                      <th style="width:20%;">STATUS VAKSINASI</th>
-                    </tr>
-                  </thead>
-                  <tbody id="vaccineListBody"></tbody>
-                </table>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">💉 VACCINATION LIST (SINKRON OTOMATIS DARI CREW LIST)</h2>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:6%;">NO</th>
+                        <th style="width:28%;">NAMA LENGKAP</th>
+                        <th style="width:20%;">JABATAN / RANK</th>
+                        <th style="width:14%;">NO. BUKU PELAUT</th>
+                        <th style="width:12%;">KEBANGSAAN</th>
+                        <th style="width:20%;">STATUS VAKSINASI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vaccineListBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only"></div>
           </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- MODULE 03: INVENTARIS OBAT-OBATAN                              -->
+        <!-- MODULE 03: INVENTARIS OBAT & PEMAKAIAN OBAT (TTD MUALIM II)    -->
         <!-- ============================================================== -->
         <section class="module-section printable-module" id="mod-medicines">
-          <div class="print-sheet">
-            <div class="doc-letterhead" data-lh-title="INVENTARIS OBAT-OBATAN"></div>
-            <div class="print-only print-doc-title">DAFTAR INVENTARIS OBAT-OBATAN & P3K KAPAL (KAMAR MUALIM 2)</div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">💊 INVENTARIS OBAT-OBATAN — KAMAR MUALIM 2 (24 ITEM)</h2>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <input type="text" class="form-input no-print" id="medSearch" placeholder="🔍 Cari obat..." style="width:180px;" oninput="AsikeApp.renderMedicines()" />
-                  <button class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMedicineRow()">+ Tambah Obat</button>
-                  <button class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print Inventaris</button>
-                </div>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th style="width:5%;">NO</th>
-                      <th style="width:22%;">NAMA OBAT / ALKES</th>
-                      <th style="width:14%;">KATEGORI</th>
-                      <th style="width:13%;">SEDIAAN</th>
-                      <th style="width:8%;">STOK</th>
-                      <th style="width:8%;">SATUAN</th>
-                      <th style="width:12%;">EXPIRED</th>
-                      <th style="width:18%;">KETERANGAN / STATUS</th>
-                      <th class="edit-only-cell" style="width:6%;">AKSI</th>
-                    </tr>
-                  </thead>
-                  <tbody id="medicinesBody"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="doc-sig-footer" data-sig-type="medicine"></div>
+          <div class="subtabs no-print">
+            <button type="button" class="subtab-btn active" data-medtab="inventory" onclick="AsikeApp.switchMedicineTab('inventory')">1. Daftar Inventaris Obat (24 Item)</button>
+            <button type="button" class="subtab-btn" data-medtab="usage" onclick="AsikeApp.switchMedicineTab('usage')">2. Log Pemakaian Obat Harian</button>
           </div>
 
-          <!-- LOG PEMAKAIAN OBAT HARIAN (NO-PRINT OR OPTIONAL) -->
-          <div class="panel no-print" style="margin-top:16px;">
-            <div class="panel-header">
-              <h2 class="panel-title">📝 LOG PEMAKAIAN OBAT HARIAN AWAK KAPAL (AUTO POTONG STOK)</h2>
-            </div>
-            <div class="edit-only-block" style="margin-bottom:14px; padding:12px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px;">
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; align-items:end;">
-                <div>
-                  <label style="font-size:11px; color:var(--text-muted);">Nama Kru (21 Orang)</label>
-                  <select class="form-select" id="logCrewSelect"></select>
+          <!-- SUB-SHEET 3A: DAFTAR INVENTARIS OBAT (24 ITEM) -->
+          <div class="med-subpanel active print-sheet sheet-24rows" id="med-inventory">
+            <div class="doc-letterhead"></div>
+            <div class="print-only print-doc-title">DAFTAR INVENTARIS OBAT-OBATAN &amp; P3K KAPAL (KAMAR MUALIM 2)</div>
+
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">💊 INVENTARIS OBAT-OBATAN — KAMAR MUALIM 2 (24 ITEM)</h2>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <input type="text" class="form-input no-print" id="medSearch" placeholder="🔍 Cari obat..." style="width:180px;" oninput="AsikeApp.renderMedicines()" />
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMedicineRow()">+ Tambah Obat</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
                 </div>
-                <div>
-                  <label style="font-size:11px; color:var(--text-muted);">Nama Obat</label>
-                  <select class="form-select" id="logMedSelect"></select>
-                </div>
-                <div>
-                  <label style="font-size:11px; color:var(--text-muted);">Jumlah Diambil</label>
-                  <input type="number" class="form-input" id="logMedQty" value="1" min="1" />
-                </div>
-                <div>
-                  <label style="font-size:11px; color:var(--text-muted);">Keluhan / Diagnosa</label>
-                  <input type="text" class="form-input" id="logMedComplaint" placeholder="Contoh: Pusing / Flu" />
-                </div>
-                <div>
-                  <button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="AsikeApp.recordMedicineUsage()">✔ Catat & Potong Stok</button>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:5%;">NO</th>
+                        <th style="width:22%;">NAMA OBAT / ALKES</th>
+                        <th style="width:14%;">KATEGORI</th>
+                        <th style="width:13%;">SEDIAAN</th>
+                        <th style="width:7%;">STOK</th>
+                        <th style="width:8%;">SATUAN</th>
+                        <th style="width:12%;">EXPIRED</th>
+                        <th style="width:19%;">KETERANGAN</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="medicinesBody"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:16%;">WAKTU</th>
-                    <th style="width:22%;">NAMA KRU</th>
-                    <th style="width:20%;">OBAT DIAMBIL</th>
-                    <th style="width:10%;">QTY</th>
-                    <th style="width:20%;">KELUHAN</th>
-                    <th style="width:12%;">PETUGAS</th>
-                    <th class="edit-only-cell" style="width:6%;">AKSI</th>
-                  </tr>
-                </thead>
-                <tbody id="medLogsBody"></tbody>
-              </table>
+
+            <div class="doc-sig-footer" data-sig-type="second_only"></div>
+          </div>
+
+          <!-- SUB-SHEET 3B: LOG PEMAKAIAN OBAT HARIAN (PRINTABLE 1 HVS PAGE) -->
+          <div class="med-subpanel print-sheet sheet-standard" id="med-usage">
+            <div class="doc-letterhead"></div>
+            <div class="print-only print-doc-title">LOG PEMAKAIAN OBAT HARIAN AWAK KAPAL — MV. ASIKE GLOBAL</div>
+
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">📝 LOG PEMAKAIAN OBAT HARIAN AWAK KAPAL (AUTO POTONG STOK)</h2>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                </div>
+
+                <div class="print-only">
+                  <table class="print-meta-bar">
+                    <tr>
+                      <td><strong>NAMA KAPAL:</strong> <span data-bind="vesselName"></span></td>
+                      <td><strong>LOKASI PENYIMPANAN:</strong> <span data-bind="medicineLocation"></span></td>
+                      <td><strong>PENANGGUNG JAWAB:</strong> <span data-bind="secondOfficerName"></span> (Mualim II)</td>
+                    </tr>
+                  </table>
+                </div>
+
+                <div class="edit-only-block no-print" style="margin-bottom:14px; padding:12px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px;">
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; align-items:end;">
+                    <div>
+                      <label style="font-size:11px; color:var(--text-muted);">Nama Kru (21 Orang)</label>
+                      <select class="form-select" id="logCrewSelect"></select>
+                    </div>
+                    <div>
+                      <label style="font-size:11px; color:var(--text-muted);">Nama Obat</label>
+                      <select class="form-select" id="logMedSelect"></select>
+                    </div>
+                    <div>
+                      <label style="font-size:11px; color:var(--text-muted);">Jumlah Diambil</label>
+                      <input type="number" class="form-input" id="logMedQty" value="1" min="1" />
+                    </div>
+                    <div>
+                      <label style="font-size:11px; color:var(--text-muted);">Keluhan / Diagnosa</label>
+                      <input type="text" class="form-input" id="logMedComplaint" placeholder="Contoh: Pusing / Flu" />
+                    </div>
+                    <div>
+                      <button type="button" class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="AsikeApp.recordMedicineUsage()">✔ Catat &amp; Potong Stok</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:6%;">NO</th>
+                        <th style="width:15%;">WAKTU</th>
+                        <th style="width:22%;">NAMA KRU</th>
+                        <th style="width:19%;">OBAT DIAMBIL</th>
+                        <th style="width:9%;">QTY</th>
+                        <th style="width:17%;">KELUHAN</th>
+                        <th style="width:12%;">PETUGAS</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="medLogsBody"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
+
+            <div class="doc-sig-footer" data-sig-type="second_only"></div>
           </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- MODULE 04: CREW LIST MV. ASIKE GLOBAL (21 CREW)                -->
+        <!-- MODULE 04: CREW LIST MV. ASIKE GLOBAL (TTD MUALIM II)          -->
         <!-- ============================================================== -->
         <section class="module-section printable-module" id="mod-crewlist">
-          <div class="print-sheet">
-            <div class="doc-letterhead" data-lh-title="CREW LIST"></div>
-            <div class="print-only print-doc-title">CREW LIST — MV. ASIKE GLOBAL (PENGESAHAN AWAK KAPAL)</div>
+          <div class="print-sheet sheet-21rows">
+            <div class="doc-letterhead"></div>
+            <div class="print-only print-doc-title">CREW LIST — MV. ASIKE GLOBAL (DAFTAR AWAK KAPAL)</div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">👥 CREW LIST MV. ASIKE GLOBAL (21 AWAK KAPAL LENGKAP)</h2>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <input type="text" class="form-input no-print" id="crewSearch" placeholder="🔍 Cari nama / jabatan..." style="width:190px;" oninput="AsikeApp.renderCrewList()" />
-                  <button class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addCrewRow()">+ Tambah Kru</button>
-                  <button class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print Crew List</button>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">👥 CREW LIST MV. ASIKE GLOBAL (21 AWAK KAPAL LENGKAP)</h2>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <input type="text" class="form-input no-print" id="crewSearch" placeholder="🔍 Cari nama / jabatan..." style="width:190px;" oninput="AsikeApp.renderCrewList()" />
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addCrewRow()">+ Tambah Kru</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="print-only">
-                <table class="print-meta-bar">
-                  <tr>
-                    <td><strong>NAMA KAPAL:</strong> <span data-bind="vesselName"></span></td>
-                    <td><strong>BENDERA / IMO:</strong> <span data-bind="flag"></span> / <span data-bind="imo"></span></td>
-                    <td><strong>NO. DOKUMEN:</strong> <span data-bind="docNumber"></span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>RUTE:</strong> <span data-bind="routeFull"></span></td>
-                    <td><strong>GT / CALL SIGN:</strong> <span data-bind="gt"></span> / <span data-bind="callSign"></span></td>
-                    <td><strong>JUMLAH KRU:</strong> <span data-bind="crewCount"></span> ORANG</td>
-                  </tr>
-                </table>
-              </div>
-
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
+                <div class="print-only">
+                  <table class="print-meta-bar">
                     <tr>
-                      <th style="width:5%;">NO</th>
-                      <th style="width:24%;">NAMA LENGKAP</th>
-                      <th style="width:18%;">JABATAN (RANK)</th>
-                      <th style="width:10%;">WARGA NEG.</th>
-                      <th style="width:12%;">TGL LAHIR</th>
-                      <th style="width:11%;">TEMPAT LAHIR</th>
-                      <th style="width:11%;">NO. BUKU PELAUT</th>
-                      <th style="width:9%;">SIGN ON</th>
-                      <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      <td><strong>NAMA KAPAL:</strong> <span data-bind="vesselName"></span></td>
+                      <td><strong>BENDERA / IMO:</strong> <span data-bind="flag"></span> / <span data-bind="imo"></span></td>
+                      <td><strong>NO. DOKUMEN:</strong> <span data-bind="docNumber"></span></td>
                     </tr>
-                  </thead>
-                  <tbody id="crewListBody"></tbody>
-                </table>
+                    <tr>
+                      <td><strong>RUTE:</strong> <span data-bind="routeFull"></span></td>
+                      <td><strong>GT / CALL SIGN:</strong> <span data-bind="gt"></span> / <span data-bind="callSign"></span></td>
+                      <td><strong>JUMLAH KRU:</strong> <span data-bind="crewCount"></span> ORANG</td>
+                    </tr>
+                  </table>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:5%;">NO</th>
+                        <th style="width:24%;">NAMA LENGKAP</th>
+                        <th style="width:18%;">JABATAN (RANK)</th>
+                        <th style="width:10%;">WARGA NEG.</th>
+                        <th style="width:11%;">TGL LAHIR</th>
+                        <th style="width:11%;">TEMPAT LAHIR</th>
+                        <th style="width:11%;">BUKU PELAUT</th>
+                        <th style="width:10%;">SIGN ON</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="crewListBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only"></div>
           </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- MODULE 05: DOKUMEN CREW ASIKE (REKAPITULASI MASA BERLAKU)      -->
+        <!-- MODULE 05: DOKUMEN CREW ASIKE (TTD MUALIM II)                  -->
         <!-- ============================================================== -->
         <section class="module-section printable-module" id="mod-crewdocs">
-          <div class="print-sheet">
-            <div class="doc-letterhead" data-lh-title="DOKUMEN CREW ASIKE"></div>
+          <div class="print-sheet sheet-docs">
+            <div class="doc-letterhead"></div>
             <div class="print-only print-doc-title">REKAPITULASI MASA BERLAKU DOKUMEN AWAK KAPAL — MV. ASIKE GLOBAL</div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <h2 class="panel-title">🛂 DOKUMEN CREW ASIKE — MONITOR MASA BERLAKU SERTIFIKAT</h2>
-                <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <select class="form-select no-print" id="docFilterMode" style="width:185px;" onchange="AsikeApp.renderCrewDocs()">
-                    <option value="all">Tampilkan Semua (21 Kru)</option>
-                    <option value="alert">⚠️ Hanya Expiring &lt; 90 Hari</option>
-                  </select>
-                  <button class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print Dokumen Crew</button>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🛂 DOKUMEN CREW ASIKE — MONITOR MASA BERLAKU SERTIFIKAT</h2>
+                  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <select class="form-select no-print" id="docFilterMode" style="width:185px;" onchange="AsikeApp.renderCrewDocs()">
+                      <option value="all">Tampilkan Semua (21 Kru)</option>
+                      <option value="alert">⚠️ Hanya Expiring &lt; 90 Hari</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
                 </div>
-              </div>
 
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th style="width:4%;">NO</th>
-                      <th style="width:17%;">NAMA KRU</th>
-                      <th style="width:11%;">JABATAN</th>
-                      <th style="width:9%;">BUKU PELAUT</th>
-                      <th style="width:9%;">EXP. B.P.</th>
-                      <th style="width:10%;">IJAZAH / CoC</th>
-                      <th style="width:9%;">EXP. CoC</th>
-                      <th style="width:9%;">EXP. CoE</th>
-                      <th style="width:9%;">EXP. BST</th>
-                      <th style="width:13%;">SERT. LAIN / STATUS</th>
-                    </tr>
-                  </thead>
-                  <tbody id="crewDocsBody"></tbody>
-                </table>
-              </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:4%;">NO</th>
+                        <th style="width:17%;">NAMA KRU</th>
+                        <th style="width:12%;">JABATAN</th>
+                        <th style="width:9%;">BUKU PELAUT</th>
+                        <th style="width:9%;">EXP. B.P.</th>
+                        <th style="width:9%;">IJAZAH / CoC</th>
+                        <th style="width:9%;">EXP. CoC</th>
+                        <th style="width:9%;">EXP. CoE</th>
+                        <th style="width:9%;">EXP. BST</th>
+                        <th style="width:13%;">SERT. LAIN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="crewDocsBody"></tbody>
+                  </table>
+                </div>
 
-              <div class="print-notice-box" id="crewDocsNoticeBox" style="margin-top:10px; font-size:11.5px; color:var(--amber); border:1px dashed var(--amber); padding:8px 10px; border-radius:6px;"></div>
+                <div class="print-notice-box" id="crewDocsNoticeBox" style="margin-top:8px; font-size:11px; color:var(--amber); border:1px dashed var(--amber); padding:7px 10px; border-radius:6px;"></div>
+              </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="standard"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only"></div>
           </div>
         </section>
 
@@ -530,18 +623,19 @@
                 <div class="terminal-body" id="waTerminalLog"></div>
                 <div class="terminal-input-row">
                   <span style="color:var(--cyan);">$</span>
-                  <input type="text" id="waTerminalInput" placeholder="Ketik perintah: !menu, !status, !expired, !obat, !clearance, !eta 8 ..." onkeydown="if(event.key==='Enter') AsikeWABot.runCommand()" />
-                  <button class="btn btn-sm btn-emerald" onclick="AsikeWABot.runCommand()">RUN</button>
+                  <input type="text" id="waTerminalInput" placeholder="Ketik perintah: !menu, !status, !posisi, !expired, !obat, !eta 8 ..." onkeydown="if(event.key==='Enter') AsikeWABot.runCommand()" />
+                  <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeWABot.runCommand()">RUN</button>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
-                <button class="btn btn-sm btn-cyan" onclick="AsikeWABot.execQuick('!menu')">!menu</button>
-                <button class="btn btn-sm" onclick="AsikeWABot.execQuick('!status')">!status</button>
-                <button class="btn btn-sm btn-amber" onclick="AsikeWABot.execQuick('!expired')">!expired</button>
-                <button class="btn btn-sm btn-emerald" onclick="AsikeWABot.execQuick('!obat')">!obat</button>
-                <button class="btn btn-sm btn-violet" onclick="AsikeWABot.execQuick('!clearance')">!clearance</button>
-                <button class="btn btn-sm" onclick="AsikeWABot.execQuick('!eta 8')">!eta 8</button>
-                <button class="btn btn-sm btn-danger" onclick="AsikeWABot.clearTerminal()">clear</button>
+                <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeWABot.execQuick('!menu')">!menu</button>
+                <button type="button" class="btn btn-sm" onclick="AsikeWABot.execQuick('!status')">!status</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeWABot.execQuick('!posisi')">!posisi</button>
+                <button type="button" class="btn btn-sm btn-amber" onclick="AsikeWABot.execQuick('!expired')">!expired</button>
+                <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeWABot.execQuick('!obat')">!obat</button>
+                <button type="button" class="btn btn-sm btn-violet" onclick="AsikeWABot.execQuick('!clearance')">!clearance</button>
+                <button type="button" class="btn btn-sm" onclick="AsikeWABot.execQuick('!eta 8')">!eta 8</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="AsikeWABot.clearTerminal()">clear</button>
               </div>
             </div>
 
@@ -551,7 +645,7 @@
                 <h2 class="panel-title">📡 DISPATCH LAPORAN OTOMATIS KE WHATSAPP</h2>
               </div>
               <div style="display:grid; gap:10px;">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="grid-2-compact">
                   <div>
                     <label style="font-size:11px; color:var(--text-muted);">Pilih Tujuan Kontak</label>
                     <select class="form-select" id="waTargetSelect"></select>
@@ -569,9 +663,9 @@
                 <div>
                   <label style="font-size:11px; color:var(--text-muted);">Pilih Template Laporan Otomatis</label>
                   <select class="form-select" id="waTemplateSelect" onchange="AsikeWABot.generateTemplate()">
-                    <option value="clearance">📄 Laporan Clearance Padang & Kalkulasi ETA Live</option>
+                    <option value="clearance">📄 Laporan Clearance Padang, Posisi GPS &amp; ETA Live</option>
                     <option value="expired">⚠️ Radar Peringatan Dokumen Crew Expired (&lt; 90 Hari)</option>
-                    <option value="medicine">💊 Laporan Inventaris & Stok Obat Kritis (Kamar Mualim 2)</option>
+                    <option value="medicine">💊 Laporan Inventaris &amp; Stok Obat Kritis (Kamar Mualim 2)</option>
                     <option value="crew">👥 Rekap Crew List Lengkap (21 Awak Kapal)</option>
                   </select>
                 </div>
@@ -582,19 +676,18 @@
                 </div>
 
                 <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                  <button class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeWABot.sendToWhatsApp()">🚀 Kirim Sekarang via WhatsApp</button>
-                  <button class="btn btn-cyan" onclick="AsikeWABot.copyMessage()">📋 Salin Pesan</button>
+                  <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeWABot.sendToWhatsApp()">🚀 Kirim Sekarang via WhatsApp</button>
+                  <button type="button" class="btn btn-cyan" onclick="AsikeWABot.copyMessage()">📋 Salin Pesan</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- BUKU KONTAK & PERSONAL CREW REMINDER -->
           <div class="grid-2">
             <div class="panel">
               <div class="panel-header">
                 <h2 class="panel-title">📇 KONTAK CEPAT OPERASIONAL (AUTO-SAVE)</h2>
-                <button class="btn btn-sm btn-emerald edit-only" onclick="AsikeWABot.addContact()">+ Kontak</button>
+                <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeWABot.addContact()">+ Kontak</button>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
@@ -630,79 +723,64 @@
               </div>
             </div>
           </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2 class="panel-title">🐧 MODE BOT 24/7 OTOMATIS DI TERMUX ANDROID (INCLUDED IN ZIP)</h2>
-              <button class="btn btn-sm btn-emerald" onclick="AsikeApp.exportBackupJSON()">⬇️ Download asike-data.json untuk Bot</button>
-            </div>
-            <p style="margin:0; font-size:12.5px; color:var(--text-muted);">
-              Di dalam paket ZIP ini sudah disertakan folder <code style="color:var(--cyan)">wa-bot/</code> berisi <strong>ASIKE-BOT Node.js (Baileys)</strong> yang siap jalan 24 jam di Termux HP Anda. Cukup klik tombol <strong>Download asike-data.json</strong> di atas, pindahkan ke folder <code>wa-bot/</code>, lalu jalankan <code>bash start-termux.sh</code>. Nakhoda, Agen, dan Kru bisa langsung chat perintah <code>!menu</code>, <code>!expired</code>, <code>!obat</code>, <code>!clearance</code>, dan <code>!eta 8</code> ke nomor bot Anda!
-            </p>
-          </div>
         </section>
 
         <!-- ============================================================== -->
-        <!-- MODULE 07: TANDA TANGAN DIGITAL & PENGATURAN SISTEM            -->
+        <!-- MODULE 07: LOGO KOP SURAT, TANDA TANGAN & PENGATURAN SISTEM    -->
         <!-- ============================================================== -->
         <section class="module-section" id="mod-system">
           <div class="panel">
             <div class="panel-header">
-              <h2 class="panel-title">🖋️ MANAJEMEN TANDA TANGAN, STEMPEL & LOGO (AUTO-SAVE)</h2>
-              <span class="pill pill-info">TERINTEGRASI SEMUA BERKAS PRINT</span>
+              <h2 class="panel-title">🖋️ LOGO KOP SURAT &amp; TANDA TANGAN RESMI (TERTANAM OTOMATIS)</h2>
+              <span class="pill pill-ok">RESMI PT. MSAL AKTIF</span>
             </div>
 
-            <div class="grid-2">
+            <div style="margin-bottom:14px; padding:10px 12px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px; font-size:12px; line-height:1.6;">
+              <div>• <strong>Berkas Clearance ke Padang</strong> (Checklist, Voyage Memo, Nil List, MDH, Vaccination List) → otomatis menggunakan <strong>Tanda Tangan &amp; Stempel Kapten (Master) saja</strong>.</div>
+              <div>• <strong>Inventaris Obat, Log Pemakaian Obat, Crew List &amp; Dokumen Crew Asike</strong> → otomatis menggunakan <strong>Tanda Tangan &amp; Stempel Mualim II (Esron Stepanus) saja</strong>.</div>
+              <label style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; cursor:pointer; color:var(--cyan);">
+                <input type="checkbox" id="chkAutoRemoveBg" onchange="AsikeApp.updateSigOption('autoRemoveWhiteBg', this.checked)" />
+                <span>✨ Hapus Background Putih Otomatis saat mengganti gambar TTD/Logo</span>
+              </label>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+              <!-- LOGO KOP SURAT -->
+              <div class="panel" style="margin-bottom:0;">
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--amber); margin-bottom:8px;">1. LOGO KOP SURAT RESMI (PT. MSAL)</div>
+                <div class="sig-preview-box" id="prevSigLogo"></div>
+                <div class="edit-only-block">
+                  <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'logo')" />
+                  <div style="margin-top:8px;">
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.clearSig('logo')">↺ Pakai Logo Resmi MSA</button>
+                  </div>
+                </div>
+              </div>
+
               <!-- MASTER SIGNATURE -->
               <div class="panel" style="margin-bottom:0;">
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--cyan); margin-bottom:8px;">1. TANDA TANGAN & STEMPEL NAKHODA (MASTER)</div>
-                <div class="sig-preview-box" id="prevSigMaster"><span style="color:#666; font-size:12px;">Belum ada TTD Master</span></div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--cyan); margin-bottom:8px;">2. TTD KAPTEN (KHUSUS BERKAS KE PADANG)</div>
+                <div class="sig-preview-box" id="prevSigMaster"></div>
                 <div class="edit-only-block">
                   <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'master')" />
                   <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
                     <span style="font-size:11px;">Skala:</span>
-                    <input type="range" min="60" max="140" id="scaleMaster" oninput="AsikeApp.updateSigScale('master', this.value)" />
-                    <button class="btn btn-sm btn-danger" onclick="AsikeApp.clearSig('master')">Hapus</button>
+                    <input type="range" min="70" max="135" id="scaleMaster" oninput="AsikeApp.updateSigScale('master', this.value)" />
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.clearSig('master')">↺ Default</button>
                   </div>
                 </div>
               </div>
 
               <!-- SECOND OFFICER SIGNATURE -->
               <div class="panel" style="margin-bottom:0;">
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--emerald); margin-bottom:8px;">2. TANDA TANGAN & STEMPEL MUALIM II (ESRON STEPANUS)</div>
-                <div class="sig-preview-box" id="prevSigSecond"><span style="color:#666; font-size:12px;">Belum ada TTD Mualim II</span></div>
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--emerald); margin-bottom:8px;">3. TTD MUALIM II / ESRON (OBAT, CREW, DOKUMEN)</div>
+                <div class="sig-preview-box" id="prevSigSecond"></div>
                 <div class="edit-only-block">
                   <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'secondOfficer')" />
                   <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
                     <span style="font-size:11px;">Skala:</span>
-                    <input type="range" min="60" max="140" id="scaleSecond" oninput="AsikeApp.updateSigScale('secondOfficer', this.value)" />
-                    <button class="btn btn-sm btn-danger" onclick="AsikeApp.clearSig('secondOfficer')">Hapus</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- CHIEF OFFICER SIGNATURE -->
-              <div class="panel" style="margin-bottom:0;">
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--violet); margin-bottom:8px;">3. TANDA TANGAN MUALIM I / SERAH TERIMA (OPSIONAL)</div>
-                <div class="sig-preview-box" id="prevSigChief"><span style="color:#666; font-size:12px;">Belum ada TTD Mualim I</span></div>
-                <div class="edit-only-block">
-                  <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'chiefOfficer')" />
-                  <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
-                    <span style="font-size:11px;">Skala:</span>
-                    <input type="range" min="60" max="140" id="scaleChief" oninput="AsikeApp.updateSigScale('chiefOfficer', this.value)" />
-                    <button class="btn btn-sm btn-danger" onclick="AsikeApp.clearSig('chiefOfficer')">Hapus</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- COMPANY LOGO -->
-              <div class="panel" style="margin-bottom:0;">
-                <div style="font-family:var(--font-mono); font-size:12px; color:var(--amber); margin-bottom:8px;">4. LOGO PERUSAHAAN (KOP SURAT PRINT)</div>
-                <div class="sig-preview-box" id="prevSigLogo"><span style="color:#666; font-size:12px;">Menggunakan Emblem Default MSAL</span></div>
-                <div class="edit-only-block">
-                  <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'logo')" />
-                  <div style="margin-top:8px;">
-                    <button class="btn btn-sm btn-danger" onclick="AsikeApp.clearSig('logo')">Reset Logo Default</button>
+                    <input type="range" min="70" max="135" id="scaleSecond" oninput="AsikeApp.updateSigScale('secondOfficer', this.value)" />
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.clearSig('secondOfficer')">↺ Default</button>
                   </div>
                 </div>
               </div>
@@ -712,52 +790,96 @@
           <!-- INTERACTIVE TOUCH/MOUSE DRAW PAD -->
           <div class="panel edit-only-block">
             <div class="panel-header">
-              <h2 class="panel-title">✍️ GAMBAR TANDA TANGAN LANGSUNG DI LAYAR (TOUCH / MOUSE)</h2>
+              <h2 class="panel-title">✍️ GAMBAR TANDA TANGAN LANGSUNG DI LAYAR (OPSIONAL)</h2>
             </div>
             <canvas class="draw-canvas" id="sigDrawCanvas" width="600" height="160"></canvas>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-              <button class="btn btn-sm btn-danger" onclick="AsikeApp.clearCanvas()">🧹 Bersihkan Kanvas</button>
-              <button class="btn btn-sm btn-cyan" onclick="AsikeApp.saveCanvasTo('master')">💾 Simpan sbg TTD Master</button>
-              <button class="btn btn-sm btn-emerald" onclick="AsikeApp.saveCanvasTo('secondOfficer')">💾 Simpan sbg TTD Mualim II</button>
-              <button class="btn btn-sm btn-violet" onclick="AsikeApp.saveCanvasTo('chiefOfficer')">💾 Simpan sbg TTD Mualim I</button>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px;">
+              <select class="form-select" id="sigInkColor" style="width:150px;">
+                <option value="#0b1d51">Tinta Biru Resmi</option>
+                <option value="#111111">Tinta Hitam Pekat</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.clearCanvas()">🧹 Bersihkan Kanvas</button>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.saveCanvasTo('master')">💾 Simpan sbg TTD Kapten</button>
+              <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeApp.saveCanvasTo('secondOfficer')">💾 Simpan sbg TTD Mualim II</button>
             </div>
           </div>
 
-          <!-- SETTINGS, BACKUP, RESTORE & SECURITY LOGS -->
+          <!-- SETTINGS, GPS, BACKUP, RESTORE & SECURITY LOGS -->
           <div class="grid-2">
             <div class="panel">
               <div class="panel-header">
-                <h2 class="panel-title">⚙️ PENGATURAN TANGGAL DOKUMEN & BACKUP DATA</h2>
+                <h2 class="panel-title">⚙️ PENGATURAN PERWIRA, LOKASI GPS &amp; BACKUP DATA</h2>
               </div>
               <div style="display:grid; gap:10px;">
-                <div>
-                  <label style="font-size:11px; color:var(--text-muted);">Tanggal Dokumen Print (Kosongkan untuk Realtime Otomatis)</label>
-                  <input type="text" class="form-input" id="sysCustomDate" placeholder="Kosong = Realtime (Contoh manual: 16 Desember 2026)" oninput="AsikeApp.updateMetaField('customDateOverride', this.value)" />
+                <div class="grid-2-compact">
+                  <div>
+                    <label style="font-size:11px; color:var(--text-muted);">Nama Nakhoda (Master)</label>
+                    <input type="text" class="form-input" id="sysMasterName" oninput="AsikeApp.updateMetaField('masterName', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px; color:var(--text-muted);">Nama Mualim II (Second Officer)</label>
+                    <input type="text" class="form-input" id="sysSecondOfficer" oninput="AsikeApp.updateMetaField('secondOfficerName', this.value)" />
+                  </div>
                 </div>
+                <div class="grid-2-compact">
+                  <div>
+                    <label style="font-size:11px; color:var(--text-muted);">Nama Mualim I (Chief Officer)</label>
+                    <input type="text" class="form-input" id="sysChiefOfficer" oninput="AsikeApp.updateMetaField('chiefOfficerName', this.value)" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px; color:var(--text-muted);">Jarak Pelayaran (NM — untuk ETA)</label>
+                    <input type="number" step="0.01" class="form-input" id="sysDistanceNm" oninput="AsikeApp.updateMetaField('distanceNm', parseFloat(this.value) || 0)" />
+                  </div>
+                </div>
+
+                <div style="padding:10px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px;">
+                  <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:6px;">📍 PENGATURAN LOKASI GPS &amp; KOORDINAT MANUAL</div>
+                  <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; margin-bottom:8px; cursor:pointer;">
+                    <input type="checkbox" id="sysIncludeGpsPrint" onchange="AsikeGeo.toggleIncludeOnPrint(this.checked)" />
+                    <span>Cetak Koordinat Posisi Kapal di Kop Surat &amp; Footer Dokumen</span>
+                  </label>
+                  <div class="edit-only-block">
+                    <div class="grid-2-compact">
+                      <div>
+                        <label style="font-size:10.5px; color:var(--text-muted);">Latitude Desimal (Contoh: -1.0005)</label>
+                        <input type="number" step="0.000001" class="form-input" id="manualLatInput" placeholder="-1.0005" />
+                      </div>
+                      <div>
+                        <label style="font-size:10.5px; color:var(--text-muted);">Longitude Desimal (Contoh: 100.3705)</label>
+                        <input type="number" step="0.000001" class="form-input" id="manualLonInput" placeholder="100.3705" />
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.requestLocation(false)">📍 Ambil GPS Otomatis</button>
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeGeo.saveManualLocation()">💾 Simpan Koordinat Manual</button>
+                  </div>
+                </div>
+
                 <div>
-                  <label style="font-size:11px; color:var(--text-muted);">URL Verifikasi QR Code (Domain Website Anda)</label>
-                  <input type="text" class="form-input" id="sysPortalUrl" oninput="AsikeApp.updateMetaField('portalUrl', this.value)" />
+                  <label style="font-size:11px; color:var(--text-muted);">Tanggal Dokumen Cetak (Kosongkan untuk Realtime Otomatis)</label>
+                  <input type="text" class="form-input" id="sysCustomDate" placeholder="Kosong = Realtime (Contoh manual: 16 Desember 2026)" oninput="AsikeApp.updateMetaField('customDateOverride', this.value)" />
                 </div>
                 <div>
                   <label style="font-size:11px; color:var(--text-muted);">Catatan Footer Dokumen Crew</label>
                   <textarea class="form-textarea" id="sysNoticeText" rows="3" oninput="AsikeApp.updateMetaField('noticeText', this.value)"></textarea>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
-                  <button class="btn btn-emerald" onclick="AsikeApp.exportBackupJSON()">⬇️ Export Backup (.json)</button>
+                  <button type="button" class="btn btn-emerald" onclick="AsikeApp.exportBackupJSON()">⬇️ Export Backup (.json)</button>
                   <label class="btn btn-cyan edit-only" style="cursor:pointer;">
                     ⬆️ Restore Backup (.json)
                     <input type="file" accept=".json" style="display:none;" onchange="AsikeApp.importBackupJSON(event)" />
                   </label>
-                  <button class="btn btn-danger edit-only" onclick="AsikeApp.resetFactoryData()">♻️ Reset Default</button>
+                  <button type="button" class="btn btn-danger edit-only" onclick="AsikeApp.resetFactoryData()">♻️ Reset Default</button>
                 </div>
               </div>
             </div>
 
             <div class="panel">
               <div class="panel-header">
-                <h2 class="panel-title">🛡️ LINUX SECURITY & ACCESS AUDIT LOG</h2>
+                <h2 class="panel-title">🛡️ LINUX SECURITY &amp; ACCESS AUDIT LOG</h2>
               </div>
-              <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+              <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
                 <table class="data-table">
                   <thead>
                     <tr>
@@ -790,7 +912,7 @@
   </div>
 
   <!-- ==================== PASSWORD AUTH MODAL ==================== -->
-  <div class="modal-backdrop" id="authModal">
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) AsikeApp.closeAuthModal()">
     <div class="modal-card">
       <div class="linux-dots" style="margin-bottom:12px;">
         <span class="dot dot-red"></span>
@@ -800,23 +922,23 @@
       </div>
       <h3 style="margin:0 0 6px; font-family:var(--font-mono); color:var(--cyan);">root@mv-asike-global:~# sudo su</h3>
       <p style="margin:0 0 14px; font-size:12px; color:var(--text-muted);">
-        Masukkan Password Perwira untuk membuka akses <strong>Edit Semua Berkas</strong>, <strong>Upload Tanda Tangan</strong>, dan <strong>Auto-Save</strong>.
+        Masukkan Password Perwira untuk membuka akses <strong>Edit Semua Berkas</strong>, <strong>Ubah Logo/TTD</strong>, dan <strong>Auto-Save</strong>.
       </p>
       <input type="password" inputmode="numeric" class="form-input" id="pinInput" placeholder="Masukkan Password PIN..." style="font-family:var(--font-mono); font-size:16px; text-align:center; letter-spacing:0.25em; padding:10px;" onkeydown="if(event.key==='Enter') AsikeApp.verifyPin()" />
       <div id="pinErrorMsg" style="color:var(--crimson); font-family:var(--font-mono); font-size:11.5px; margin-top:8px; min-height:16px;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeApp.verifyPin()">🔓 UNLOCK EDIT MODE</button>
-        <button class="btn" onclick="AsikeApp.closeAuthModal()">Batal</button>
+        <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeApp.verifyPin()">🔓 UNLOCK EDIT MODE</button>
+        <button type="button" class="btn" onclick="AsikeApp.closeAuthModal()">Batal</button>
       </div>
     </div>
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- SCRIPTS (ZERO EXTERNAL DEPENDENCIES) -->
-  <script src="assets/js/qrcode.js"></script>
+  <!-- SCRIPTS (ZERO EXTERNAL DEPENDENCIES, NO QR CODE) -->
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/geo.js"></script>
   <script src="assets/js/wa-bot-ui.js"></script>
 </body>
 </html>

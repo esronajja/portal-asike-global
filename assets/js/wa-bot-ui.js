@@ -27,6 +27,10 @@
         timeStyle: 'short'
       });
       const ready = s.clearanceChecklist.filter((x) => x.status === 'READY').length;
+      const loc = s.location || {};
+      const posRow = (loc.lat != null && loc.lon != null)
+        ? `• Posisi GPS Live : ${loc.dmsLat} / ${loc.dmsLon} (${loc.nearestPort} ~${loc.nearestDistNm} NM)`
+        : `• Posisi GPS Live : (Belum diaktifkan di portal)`;
       return [
         `⚓ *LAPORAN CLEARANCE & ETA — ${m.vesselName}*`,
         `_${m.company}_`,
@@ -34,6 +38,7 @@
         `• IMO / Call Sign : ${m.imo} / ${m.callSign}`,
         `• GT / DWT        : ${m.gt} / ${m.dwt}`,
         `• Rute Pelayaran  : ${m.routeFrom} → ${m.routeTo}`,
+        posRow,
         `• Jarak / Speed   : ${dist} NM @ ${spd} Knots`,
         `• Estimasi Durasi : ${d} Hari ${remH} Jam`,
         `• Estimasi ETA    : ${eta} WIB`,
@@ -119,14 +124,22 @@
   function copyMessage() {
     const ta = document.getElementById('waPreviewText');
     if (!ta) return;
+    function fallbackCopy() {
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        global.AsikeApp.showToast('📋 Pesan WA berhasil disalin!');
+      } catch (e) {
+        global.AsikeApp.showToast('Gagal menyalin otomatis. Silakan salin manual dari kotak teks.', true);
+      }
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ta.value).then(() => {
         global.AsikeApp.showToast('📋 Pesan WA berhasil disalin ke clipboard!');
-      });
+      }).catch(fallbackCopy);
     } else {
-      ta.select();
-      document.execCommand('copy');
-      global.AsikeApp.showToast('📋 Pesan WA berhasil disalin!');
+      fallbackCopy();
     }
   }
 
@@ -181,6 +194,7 @@
       appendTerm('term-line-bot', [
         '⚓ ASIKE-BOT v4.2 COMMAND LIST:',
         '  !status     -> Ringkasan kapal & pelayaran aktif',
+        '  !posisi     -> Koordinat GPS kapal & jarak ke Teluk Bayur',
         '  !crew       -> Daftar 21 awak kapal MV. ASIKE GLOBAL',
         '  !expired    -> Scan dokumen awak kapal < 90 hari',
         '  !obat       -> Cek stok 24 item obat & stok kritis',
@@ -188,6 +202,21 @@
         '  !eta <spd>  -> Kalkulator ETA otomatis (contoh: !eta 8)',
         '  clear       -> Bersihkan layar terminal'
       ].join('\n'));
+      return;
+    }
+
+    if (cmd === '!posisi' || cmd === '!gps') {
+      const loc = s.location || {};
+      if (loc.lat != null && loc.lon != null) {
+        appendTerm('term-line-bot', `📍 POSISI GPS ${s.meta.vesselName}
+Koordinat : ${loc.dmsLat} / ${loc.dmsLon}
+Desimal   : ${loc.lat}, ${loc.lon}
+Terdekat  : ${loc.nearestPort} (${loc.nearestDistNm} NM)
+Sisa ke Teluk Bayur: ${loc.distToPadangNm} NM
+Update    : ${loc.updatedAt}`);
+      } else {
+        appendTerm('term-line-bot', '📍 Akses lokasi GPS belum aktif. Tekan tombol "📍 Izinkan Lokasi" di bagian atas website terlebih dahulu.');
+      }
       return;
     }
 

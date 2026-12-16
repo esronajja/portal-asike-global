@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v4.2 — Core Maritime Portal Engine
+ * ASIKE-OS v4.4 — Core Maritime Portal Engine
  * Password Edit Mode : 301298
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -10,10 +10,18 @@
   const STORAGE_KEY = 'asike_global_portal_v42';
   const MASTER_PIN = '301298';
 
+  // Official Embedded Maritime Assets (Uploaded by Esron Stepanus)
+  const DEFAULT_ASSETS = {
+    logo: 'assets/img/logo-msal.png',
+    master: 'assets/img/ttd-master.png',
+    secondOfficer: 'assets/img/ttd-second-officer.png'
+  };
+
   let state = null;
   let isUnlocked = false;
   let currentModule = 'dashboard';
   let currentClearanceTab = 'checklist';
+  let currentMedicineTab = 'inventory';
 
   // ---------- UTILITY HELPERS ----------
   function deepClone(obj) {
@@ -89,6 +97,7 @@
       return {
         meta: Object.assign({}, def.meta, parsed.meta || {}),
         signatures: Object.assign({}, def.signatures, parsed.signatures || {}),
+        location: Object.assign({}, def.location, parsed.location || {}),
         clearanceChecklist: Array.isArray(parsed.clearanceChecklist) ? parsed.clearanceChecklist : def.clearanceChecklist,
         voyageMemo: Array.isArray(parsed.voyageMemo) ? parsed.voyageMemo : def.voyageMemo,
         nilList: Array.isArray(parsed.nilList) ? parsed.nilList : def.nilList,
@@ -191,8 +200,10 @@
   function toggleSidebar(open) {
     const sb = document.getElementById('sidebar');
     const ov = document.getElementById('sidebarOverlay');
-    if (sb) sb.classList.toggle('open', !!open);
-    if (ov) ov.classList.toggle('open', !!open);
+    const isOpen = !!open;
+    if (sb) sb.classList.toggle('open', isOpen);
+    if (ov) ov.classList.toggle('open', isOpen);
+    document.body.classList.toggle('sidebar-open', isOpen);
   }
 
   function switchModule(modId) {
@@ -206,19 +217,35 @@
     const pathEl = document.getElementById('promptPath');
     if (pathEl) pathEl.textContent = '~/' + modId;
     toggleSidebar(false);
-    if (modId === 'wabot' && global.AsikeWABot) {
-      global.AsikeWABot.refresh();
-    }
+    if (modId === 'dashboard') updateBadgesAndDashboard();
+    else if (modId === 'clearance') renderClearance();
+    else if (modId === 'medicines') renderMedicines();
+    else if (modId === 'crewlist') renderCrewList();
+    else if (modId === 'crewdocs') renderCrewDocs();
+    else if (modId === 'system') renderSystemSettings();
+    else if (modId === 'wabot' && global.AsikeWABot) global.AsikeWABot.refresh();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function switchClearanceTab(tabId) {
     currentClearanceTab = tabId;
+    renderClearance();
     document.querySelectorAll('.clearance-subpanel').forEach((p) => {
       p.classList.toggle('active', p.id === 'cl-' + tabId);
     });
-    document.querySelectorAll('.subtab-btn').forEach((b) => {
+    document.querySelectorAll('[data-cltab]').forEach((b) => {
       b.classList.toggle('active', b.dataset.cltab === tabId);
+    });
+  }
+
+  function switchMedicineTab(tabId) {
+    currentMedicineTab = tabId;
+    renderMedicines();
+    document.querySelectorAll('.med-subpanel').forEach((p) => {
+      p.classList.toggle('active', p.id === 'med-' + tabId);
+    });
+    document.querySelectorAll('[data-medtab]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.medtab === tabId);
     });
   }
 
@@ -284,100 +311,105 @@
     return { docAlerts, medAlerts };
   }
 
-  // ---------- RENDER LETTERHEADS & SIGNATURES (FOR PRINT) ----------
-  function defaultLogoSvg() {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="52" height="52">
-      <circle cx="32" cy="32" r="29" fill="none" stroke="#000" stroke-width="2.5"/>
-      <circle cx="32" cy="32" r="23" fill="none" stroke="#000" stroke-width="1"/>
-      <path d="M32 14 v32 M22 24 h20 M19 38 c3 8 23 8 26 0" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="32" cy="14" r="3" fill="#000"/>
-    </svg>`;
+  // ---------- ASSET RESOLVER (CUSTOM UPLOAD OR EMBEDDED OFFICIAL PNG) ----------
+  function getAssetSrc(slot) {
+    const s = state.signatures || {};
+    return s[slot] ? s[slot] : (DEFAULT_ASSETS[slot] || '');
   }
 
+  // ---------- RENDER OFFICIAL KOP SURAT (NO QR) & TARGETED SIGNATURES ----------
   function renderLetterheadsAndSignatures() {
     const m = state.meta;
     const s = state.signatures;
     const docDate = getActiveDocDate();
     const printedAt = formatTimestamp(new Date());
 
-    // Bind text spans
+    // Bind dynamic meta spans
     document.querySelectorAll('[data-bind="vesselName"]').forEach((el) => el.textContent = m.vesselName);
     document.querySelectorAll('[data-bind="flag"]').forEach((el) => el.textContent = m.flag);
     document.querySelectorAll('[data-bind="imo"]').forEach((el) => el.textContent = m.imo);
     document.querySelectorAll('[data-bind="docNumber"]').forEach((el) => el.textContent = m.docNumber);
     document.querySelectorAll('[data-bind="routeFull"]').forEach((el) => el.textContent = `${m.routeFrom} → ${m.routeTo}`);
+    document.querySelectorAll('[data-bind="routeTo"]').forEach((el) => el.textContent = m.routeTo);
     document.querySelectorAll('[data-bind="gt"]').forEach((el) => el.textContent = m.gt);
     document.querySelectorAll('[data-bind="callSign"]').forEach((el) => el.textContent = m.callSign);
     document.querySelectorAll('[data-bind="crewCount"]').forEach((el) => el.textContent = state.crew.length);
+    document.querySelectorAll('[data-bind="medicineLocation"]').forEach((el) => el.textContent = m.medicineLocation);
+    document.querySelectorAll('[data-bind="secondOfficerName"]').forEach((el) => el.textContent = m.secondOfficerName);
 
-    // Letterheads with real offline QR code
+    const loc = state.location || {};
+    const hasGps = loc.lat != null && loc.lon != null && loc.includeOnPrint !== false;
+    const gpsLineHtml = hasGps
+      ? `<div class="lh-gps">Posisi Kapal: ${escHtml(loc.dmsLat)} / ${escHtml(loc.dmsLon)} — Dekat ${escHtml(loc.nearestPort)} (${escHtml(loc.nearestDistNm)} NM)</div>`
+      : '';
+
+    const logoSrc = getAssetSrc('logo');
+
+    // Kop Surat Resmi (Tanpa QR Code)
     document.querySelectorAll('.doc-letterhead').forEach((lh) => {
-      const titleTag = lh.dataset.lhTitle || 'OFFICIAL DOC';
-      const qrText = `${m.portalUrl}?doc=${encodeURIComponent(titleTag)}&vessel=${encodeURIComponent(m.vesselName)}&no=${encodeURIComponent(m.docNumber)}&date=${encodeURIComponent(docDate)}`;
-      const qrSvg = global.AsikeQR ? global.AsikeQR.renderSVG(qrText, 54) : '';
-      const logoHtml = s.logo
-        ? `<img src="${s.logo}" alt="Logo" />`
-        : defaultLogoSvg();
       lh.innerHTML = `
-        <div class="lh-logo-cell">${logoHtml}</div>
+        <div class="lh-logo-cell"><img src="${logoSrc}" alt="Logo PT. Mandiri Sejahtera Abadi Line" /></div>
         <div class="lh-center-cell">
           <div class="lh-company">${escHtml(m.company)}</div>
           <div class="lh-vessel">${escHtml(m.vesselName)} — ${escHtml(m.companyAddress)}</div>
-          <div class="lh-meta">IMO: ${escHtml(m.imo)} | Call Sign: ${escHtml(m.callSign)} | Flag: ${escHtml(m.flag)} | GT: ${escHtml(m.gt)} | No. Dok: ${escHtml(m.docNumber)}</div>
+          <div class="lh-meta">IMO: ${escHtml(m.imo)} | Call Sign: ${escHtml(m.callSign)} | Bendera: ${escHtml(m.flag)} | GT: ${escHtml(m.gt)} | No. Dok: ${escHtml(m.docNumber)}</div>
+          ${gpsLineHtml}
         </div>
-        <div class="lh-qr-cell">${qrSvg}</div>
       `;
     });
 
-    // Signature blocks
-    const masterImg = s.master
-      ? `<img src="${s.master}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Master Sig" />`
-      : '';
-    const secondImg = s.secondOfficer
-      ? `<img src="${s.secondOfficer}" style="transform:scale(${(s.secondScale || 100) / 100});" alt="2/O Sig" />`
-      : '';
-    const chiefImg = s.chiefOfficer
-      ? `<img src="${s.chiefOfficer}" style="transform:scale(${(s.chiefScale || 100) / 100});" alt="C/O Sig" />`
-      : '';
+    // Tanda Tangan Resmi Spesifik Per Dokumen:
+    // - master_only (Berkas ke Padang) -> TTD & Stempel Kapten (Master) SAJA
+    // - second_only (Obat, Pemakaian Obat, Crew List, Dokumen Crew) -> TTD & Stempel Mualim II (Esron Stepanus) SAJA
+    const masterSrc = getAssetSrc('master');
+    const secondSrc = getAssetSrc('secondOfficer');
+    const posFooterText = hasGps ? `GPS: ${loc.dmsLat} / ${loc.dmsLon} | ` : '';
 
     document.querySelectorAll('.doc-sig-footer').forEach((sf) => {
-      const type = sf.dataset.sigType || 'standard';
-      let cols = '';
-      if (type === 'medicine') {
-        cols = `
-          <div class="sig-col-print">
-            <div class="sig-role">Mengetahui / Disetujui Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
-            <div class="sig-img-wrap">${masterImg}</div>
-            <div class="sig-line">${escHtml(m.masterName)}</div>
-          </div>
-          <div class="sig-col-print">
-            <div class="sig-role">Diperiksa Oleh,<br/><strong>MUALIM I (CHIEF OFFICER)</strong></div>
-            <div class="sig-img-wrap">${chiefImg}</div>
-            <div class="sig-line">${escHtml(m.chiefOfficerName)}</div>
-          </div>
-          <div class="sig-col-print">
-            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
-            <div class="sig-img-wrap">${secondImg}</div>
-            <div class="sig-line">${escHtml(m.secondOfficerName)}</div>
+      const type = sf.dataset.sigType || 'second_only';
+      let sigHtml = '';
+      let previewLabel = '';
+
+      if (type === 'master_only') {
+        previewLabel = '🖋️ PENGESAHAN DOKUMEN CLEARANCE PADANG — TTD KAPTEN (MASTER)';
+        sigHtml = `
+          <div class="sig-single-wrap">
+            <div class="sig-box-official">
+              <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
+              <div class="sig-img-wrap">
+                <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
+              </div>
+              <div class="sig-line">${escHtml(m.masterName)}</div>
+              <div class="sig-sub-rank">Master — ${escHtml(m.vesselName)}</div>
+            </div>
           </div>
         `;
       } else {
-        cols = `
-          <div class="sig-col-print">
-            <div class="sig-role">Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
-            <div class="sig-img-wrap">${masterImg}</div>
-            <div class="sig-line">${escHtml(m.masterName)}</div>
-          </div>
-          <div class="sig-col-print">
-            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/><strong>DIBUAT OLEH — MUALIM II (2ND OFFICER)</strong></div>
-            <div class="sig-img-wrap">${secondImg}</div>
-            <div class="sig-line">${escHtml(m.secondOfficerName)}</div>
+        previewLabel = '🖋️ PENGESAHAN DOKUMEN — TTD MUALIM II (SECOND OFFICER)';
+        sigHtml = `
+          <div class="sig-single-wrap">
+            <div class="sig-box-official">
+              <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Dibuat / Mengetahui Oleh,<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
+              <div class="sig-img-wrap">
+                <img class="sig-graphic" src="${secondSrc}" style="transform:scale(${(s.secondScale || 100) / 100});" alt="Tanda Tangan Mualim II" />
+              </div>
+              <div class="sig-line">${escHtml(m.secondOfficerName)}</div>
+              <div class="sig-sub-rank">Second Officer — ${escHtml(m.vesselName)}</div>
+            </div>
           </div>
         `;
       }
+
       sf.innerHTML = `
-        <div class="sig-grid-print">${cols}</div>
-        <div class="print-dev-credit">Digital Maritime Document System — Developer: ESRON STEPANUS (2/O MV. ASIKE GLOBAL) | Printed: ${escHtml(printedAt)} WIB</div>
+        <div class="sig-screen-bar">
+          <span>${previewLabel}</span>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.switchModule('system')">Atur Logo &amp; TTD →</button>
+        </div>
+        ${sigHtml}
+        <div class="print-dev-credit">
+          <span>${escHtml(posFooterText)}Cetak: ${escHtml(printedAt)} WIB</span>
+          <span>${escHtml(m.vesselName)} // Developer: ESRON STEPANUS (Second Officer)</span>
+        </div>
       `;
     });
   }
@@ -409,7 +441,7 @@
         <tr><td style="color:var(--text-muted);">IMO / MMSI / Call Sign</td><td>${escHtml(m.imo)} / ${escHtml(m.mmsi)} / <strong>${escHtml(m.callSign)}</strong></td></tr>
         <tr><td style="color:var(--text-muted);">GT / NT / DWT</td><td>${escHtml(m.gt)} / ${escHtml(m.nt)} / ${escHtml(m.dwt)}</td></tr>
         <tr><td style="color:var(--text-muted);">Dimensi (LOA × B × D)</td><td>${escHtml(m.loa)} × ${escHtml(m.breadth)} × ${escHtml(m.depth)}</td></tr>
-        <tr><td style="color:var(--text-muted);">Rute & Jarak</td><td><strong style="color:var(--cyan)">${escHtml(m.routeFrom)} → ${escHtml(m.routeTo)}</strong> (${escHtml(m.distanceNm)} NM)</td></tr>
+        <tr><td style="color:var(--text-muted);">Rute &amp; Jarak</td><td><strong style="color:var(--cyan)">${escHtml(m.routeFrom)} → ${escHtml(m.routeTo)}</strong> (${escHtml(m.distanceNm)} NM)</td></tr>
         <tr><td style="color:var(--text-muted);">Muatan / ETD – ETA</td><td>${escHtml(m.cargo)} (${escHtml(m.cargoQty)}) | ${escHtml(m.departureDate)} → ${escHtml(m.etaDate)}</td></tr>
         <tr><td style="color:var(--text-muted);">Nakhoda / Mualim II</td><td>Capt. ${escHtml(m.masterName)} / ${escHtml(m.secondOfficerName)}</td></tr>
       `;
@@ -444,7 +476,6 @@
     const dis = isUnlocked ? '' : 'disabled';
     const m = state.meta;
 
-    // Vessel Meta Table
     const metaBody = document.getElementById('clearanceVesselMetaBody');
     if (metaBody) {
       metaBody.innerHTML = `
@@ -475,13 +506,12 @@
       `;
     }
 
-    // Checklist Table
     const clBody = document.getElementById('clearanceChecklistBody');
     if (clBody) {
       clBody.innerHTML = state.clearanceChecklist.map((row, idx) => `
         <tr>
           <td style="text-align:center;">${idx + 1}</td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.code)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'code', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(row.code)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'code', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(row.name)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'name', this.value)" /></td>
           <td style="text-align:center;">
             ${isUnlocked
@@ -493,47 +523,44 @@
               : `<span class="pill ${row.status === 'READY' ? 'pill-ok' : (row.status === 'VERIFIKASI' ? 'pill-warn' : 'pill-danger')}">${escHtml(row.status)}</span>`
             }
           </td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.pic)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'pic', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(row.pic)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'pic', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(row.notes)}" oninput="AsikeApp.updateArr('clearanceChecklist', ${idx}, 'notes', this.value)" /></td>
           <td class="edit-only-cell" style="text-align:center;">
-            <button class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('clearanceChecklist', ${idx})">✕</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('clearanceChecklist', ${idx})">✕</button>
           </td>
         </tr>
       `).join('');
     }
 
-    // Voyage Memo
     const vmBody = document.getElementById('voyageMemoBody');
     if (vmBody) {
       vmBody.innerHTML = state.voyageMemo.map((row, idx) => `
         <tr>
           <td style="text-align:center;">${idx + 1}</td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.port)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'port', this.value)" /></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.arrival)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'arrival', this.value)" /></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.departure)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'departure', this.value)" /></td>
+          <td><input class="cell-input" ${dis} style="font-weight:700;" value="${escHtml(row.port)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'port', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(row.arrival)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'arrival', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(row.departure)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'departure', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(row.cargo)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'cargo', this.value)" /></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.status)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'status', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(row.status)}" oninput="AsikeApp.updateArr('voyageMemo', ${idx}, 'status', this.value)" /></td>
           <td class="edit-only-cell" style="text-align:center;">
-            <button class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('voyageMemo', ${idx})">✕</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('voyageMemo', ${idx})">✕</button>
           </td>
         </tr>
       `).join('');
     }
 
-    // General Nil List
     const nilBody = document.getElementById('nilListBody');
     if (nilBody) {
       nilBody.innerHTML = state.nilList.map((row, idx) => `
         <tr>
           <td style="text-align:center;">${idx + 1}</td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.item)}" oninput="AsikeApp.updateArr('nilList', ${idx}, 'item', this.value)" /></td>
-          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(row.declaration)}" oninput="AsikeApp.updateArr('nilList', ${idx}, 'declaration', this.value)" /></td>
+          <td><input class="cell-input" ${dis} style="font-weight:700;" value="${escHtml(row.item)}" oninput="AsikeApp.updateArr('nilList', ${idx}, 'item', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; font-weight:800;" value="${escHtml(row.declaration)}" oninput="AsikeApp.updateArr('nilList', ${idx}, 'declaration', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(row.remarks)}" oninput="AsikeApp.updateArr('nilList', ${idx}, 'remarks', this.value)" /></td>
         </tr>
       `).join('');
     }
 
-    // MDH
     const mdhBody = document.getElementById('mdhBody');
     if (mdhBody) {
       const md = state.mdh;
@@ -548,18 +575,18 @@
       ];
       mdhBody.innerHTML = `
         <tr>
-          <td style="width:25%;"><strong>Pelabuhan Tiba</strong></td>
-          <td style="width:25%;"><input class="cell-input" ${dis} value="${escHtml(md.portArrival)}" oninput="AsikeApp.updateMdh('portArrival', this.value)" /></td>
-          <td style="width:25%;"><strong>Pelabuhan Terakhir</strong></td>
-          <td style="width:25%;"><input class="cell-input" ${dis} value="${escHtml(md.lastPort)}" oninput="AsikeApp.updateMdh('lastPort', this.value)" /></td>
+          <td style="width:24%;"><strong>Pelabuhan Tiba</strong></td>
+          <td style="width:26%;"><input class="cell-input" ${dis} value="${escHtml(md.portArrival)}" oninput="AsikeApp.updateMdh('portArrival', this.value)" /></td>
+          <td style="width:24%;"><strong>Pelabuhan Terakhir</strong></td>
+          <td style="width:26%;"><input class="cell-input" ${dis} value="${escHtml(md.lastPort)}" oninput="AsikeApp.updateMdh('lastPort', this.value)" /></td>
         </tr>
         <tr>
           <td><strong>No. Sertifikat SSCC / SSCEC</strong></td>
           <td><input class="cell-input" ${dis} value="${escHtml(md.derattingCertNo)}" oninput="AsikeApp.updateMdh('derattingCertNo', this.value)" /></td>
           <td><strong>Masa Berlaku SSCEC</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(md.derattingIssued)} s/d ${escHtml(md.derattingExpiry)}" disabled /></td>
+          <td><input class="cell-input" ${dis} style="width:45%; display:inline-block;" value="${escHtml(md.derattingIssued)}" oninput="AsikeApp.updateMdh('derattingIssued', this.value)" /> s/d <input class="cell-input" ${dis} style="width:45%; display:inline-block;" value="${escHtml(md.derattingExpiry)}" oninput="AsikeApp.updateMdh('derattingExpiry', this.value)" /></td>
         </tr>
-        <tr><th colspan="3" style="text-align:left; background:#0f1a30; padding:6px;">PERTANYAAN KESEHATAN MARITIM (HEALTH QUESTIONS)</th><th style="text-align:center; background:#0f1a30; padding:6px;">JAWABAN</th></tr>
+        <tr><th colspan="3" style="text-align:left; background:#0f2544; color:#fff; padding:6px;">PERTANYAAN KESEHATAN MARITIM (HEALTH QUESTIONS)</th><th style="text-align:center; background:#0f2544; color:#fff; padding:6px;">JAWABAN</th></tr>
         ${qs.map(([k, qText]) => `
           <tr>
             <td colspan="3">${qText}</td>
@@ -577,7 +604,6 @@
       `;
     }
 
-    // Vaccination List (Auto-synced from Crew List)
     const vacBody = document.getElementById('vaccineListBody');
     if (vacBody) {
       vacBody.innerHTML = state.crew.map((c, idx) => `
@@ -587,7 +613,7 @@
           <td>${escHtml(c.rank)}</td>
           <td style="text-align:center;">${escHtml(c.seamanBook)}</td>
           <td style="text-align:center;">${escHtml(c.nat)}</td>
-          <td><input class="cell-input" ${dis} value="${escHtml(c.vaccineStatus || 'COMPLETE')}" oninput="AsikeApp.updateArr('crew', ${idx}, 'vaccineStatus', this.value)" /></td>
+          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.vaccineStatus || 'COMPLETE')}" oninput="AsikeApp.updateArr('crew', ${idx}, 'vaccineStatus', this.value)" /></td>
         </tr>
       `).join('');
     }
@@ -614,20 +640,19 @@
             <td><input class="cell-input" ${dis} value="${escHtml(m.form)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'form', this.value)" /></td>
             <td style="text-align:center;"><input type="number" class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(m.stock)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'stock', Number(this.value))" /></td>
             <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(m.unit)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'unit', this.value)" /></td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(m.exp)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'exp', this.value)" /></td>
+            <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(m.exp)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'exp', this.value)" /></td>
             <td>
               <input class="cell-input" ${dis} value="${escHtml(m.notes)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'notes', this.value)" />
               <div class="no-print" style="margin-top:2px;">${statusBadge}</div>
             </td>
             <td class="edit-only-cell" style="text-align:center;">
-              <button class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicines', ${idx})">✕</button>
+              <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicines', ${idx})">✕</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // Dropdowns for Medicine Usage Log
     const cSel = document.getElementById('logCrewSelect');
     if (cSel) {
       cSel.innerHTML = state.crew.map((c) => `<option value="${escHtml(c.name)}">${escHtml(c.name)} (${escHtml(c.rank)})</option>`).join('');
@@ -639,19 +664,24 @@
 
     const logBody = document.getElementById('medLogsBody');
     if (logBody) {
-      logBody.innerHTML = state.medicineLogs.map((l, idx) => `
-        <tr>
-          <td>${escHtml(l.date)}</td>
-          <td><strong>${escHtml(l.crewName)}</strong></td>
-          <td>${escHtml(l.medName)}</td>
-          <td style="text-align:center;">${escHtml(l.qty)} ${escHtml(l.unit)}</td>
-          <td>${escHtml(l.complaint)}</td>
-          <td>${escHtml(l.officer)}</td>
-          <td class="edit-only-cell" style="text-align:center;">
-            <button class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicineLogs', ${idx})">✕</button>
-          </td>
-        </tr>
-      `).join('');
+      if (!state.medicineLogs.length) {
+        logBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--text-muted);">Belum ada catatan pemakaian obat harian.</td></tr>`;
+      } else {
+        logBody.innerHTML = state.medicineLogs.map((l, idx) => `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="text-align:center;">${escHtml(l.date)}</td>
+            <td><strong>${escHtml(l.crewName)}</strong></td>
+            <td>${escHtml(l.medName)}</td>
+            <td style="text-align:center;">${escHtml(l.qty)} ${escHtml(l.unit)}</td>
+            <td>${escHtml(l.complaint)}</td>
+            <td style="text-align:center;">${escHtml(l.officer)}</td>
+            <td class="edit-only-cell" style="text-align:center;">
+              <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicineLogs', ${idx})">✕</button>
+            </td>
+          </tr>
+        `).join('');
+      }
     }
   }
 
@@ -696,12 +726,12 @@
           <td><input class="cell-input" ${dis} style="font-weight:700;" value="${escHtml(c.name)}" oninput="AsikeApp.updateCrewField(${idx}, 'name', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(c.rank)}" oninput="AsikeApp.updateCrewField(${idx}, 'rank', this.value)" /></td>
           <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.nat)}" oninput="AsikeApp.updateCrewField(${idx}, 'nat', this.value)" /></td>
-          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.dob)}" oninput="AsikeApp.updateCrewField(${idx}, 'dob', this.value)" /></td>
+          <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.dob)}" oninput="AsikeApp.updateCrewField(${idx}, 'dob', this.value)" /></td>
           <td><input class="cell-input" ${dis} value="${escHtml(c.pob)}" oninput="AsikeApp.updateCrewField(${idx}, 'pob', this.value)" /></td>
-          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(c.seamanBook)}" oninput="AsikeApp.updateCrewField(${idx}, 'seamanBook', this.value)" /></td>
-          <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.signOn)}" oninput="AsikeApp.updateCrewField(${idx}, 'signOn', this.value)" /></td>
+          <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(c.seamanBook)}" oninput="AsikeApp.updateCrewField(${idx}, 'seamanBook', this.value)" /></td>
+          <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.signOn)}" oninput="AsikeApp.updateCrewField(${idx}, 'signOn', this.value)" /></td>
           <td class="edit-only-cell" style="text-align:center;">
-            <button class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('crew', ${idx})">✕</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('crew', ${idx})">✕</button>
           </td>
         </tr>
       `;
@@ -712,9 +742,9 @@
   function datePillClass(dateStr) {
     const d = daysUntil(dateStr);
     if (d === 9999) return '';
-    if (d <= 0) return 'color:var(--crimson); font-weight:700;';
-    if (d <= 90) return 'color:var(--amber); font-weight:700;';
-    return 'color:var(--emerald);';
+    if (d <= 0) return 'exp-danger';
+    if (d <= 90) return 'exp-warn';
+    return 'exp-ok';
   }
 
   function renderCrewDocs() {
@@ -733,15 +763,15 @@
             <td style="text-align:center;">${idx + 1}</td>
             <td><strong>${escHtml(c.name)}</strong></td>
             <td>${escHtml(c.rank)}</td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.seamanBook)}" oninput="AsikeApp.updateCrewField(${idx}, 'seamanBook', this.value)" /></td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; ${datePillClass(c.sbExp)}" value="${escHtml(c.sbExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'sbExp', this.value)" /></td>
+            <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.seamanBook)}" oninput="AsikeApp.updateCrewField(${idx}, 'seamanBook', this.value)" /></td>
+            <td class="nowrap-print ${datePillClass(c.sbExp)}" style="text-align:center;"><input class="cell-input ${datePillClass(c.sbExp)}" ${dis} style="text-align:center;" value="${escHtml(c.sbExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'sbExp', this.value)" /></td>
             <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(c.cocType)}" oninput="AsikeApp.updateCrewField(${idx}, 'cocType', this.value)" /></td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; ${datePillClass(c.cocExp)}" value="${escHtml(c.cocExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'cocExp', this.value)" /></td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; ${datePillClass(c.coeExp)}" value="${escHtml(c.coeExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'coeExp', this.value)" /></td>
-            <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center; ${datePillClass(c.bstExp)}" value="${escHtml(c.bstExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'bstExp', this.value)" /></td>
+            <td class="nowrap-print ${datePillClass(c.cocExp)}" style="text-align:center;"><input class="cell-input ${datePillClass(c.cocExp)}" ${dis} style="text-align:center;" value="${escHtml(c.cocExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'cocExp', this.value)" /></td>
+            <td class="nowrap-print ${datePillClass(c.coeExp)}" style="text-align:center;"><input class="cell-input ${datePillClass(c.coeExp)}" ${dis} style="text-align:center;" value="${escHtml(c.coeExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'coeExp', this.value)" /></td>
+            <td class="nowrap-print ${datePillClass(c.bstExp)}" style="text-align:center;"><input class="cell-input ${datePillClass(c.bstExp)}" ${dis} style="text-align:center;" value="${escHtml(c.bstExp)}" oninput="AsikeApp.updateCrewField(${idx}, 'bstExp', this.value)" /></td>
             <td>
               <input class="cell-input" ${dis} value="${escHtml(c.ratingCert)}" oninput="AsikeApp.updateCrewField(${idx}, 'ratingCert', this.value)" />
-              <div style="margin-top:2px;">${overallBadge}</div>
+              <div class="no-print" style="margin-top:2px;">${overallBadge}</div>
             </td>
           </tr>
         `;
@@ -754,25 +784,31 @@
   // ---------- RENDER SIGNATURES & SYSTEM SETTINGS ----------
   function renderSystemSettings() {
     const s = state.signatures;
-    const setPrev = (id, src, fallback) => {
+    const setPrev = (id, src, alt) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      el.innerHTML = src ? `<img src="${src}" alt="Preview" />` : `<span style="color:#666; font-size:12px;">${fallback}</span>`;
+      if (el) el.innerHTML = `<img src="${src}" alt="${alt}" />`;
     };
-    setPrev('prevSigMaster', s.master, 'Belum ada TTD Master');
-    setPrev('prevSigSecond', s.secondOfficer, 'Belum ada TTD Mualim II');
-    setPrev('prevSigChief', s.chiefOfficer, 'Belum ada TTD Mualim I');
-    setPrev('prevSigLogo', s.logo, 'Menggunakan Emblem Default MSAL');
+    setPrev('prevSigLogo', getAssetSrc('logo'), 'Logo Kop Surat Resmi');
+    setPrev('prevSigMaster', getAssetSrc('master'), 'TTD Kapten Resmi');
+    setPrev('prevSigSecond', getAssetSrc('secondOfficer'), 'TTD Mualim II Resmi');
+
+    const cBg = document.getElementById('chkAutoRemoveBg');
+    if (cBg) { cBg.checked = s.autoRemoveWhiteBg !== false; cBg.disabled = !isUnlocked; }
 
     const sm = document.getElementById('scaleMaster'); if (sm) sm.value = s.masterScale || 100;
     const ss = document.getElementById('scaleSecond'); if (ss) ss.value = s.secondScale || 100;
-    const sc = document.getElementById('scaleChief');  if (sc) sc.value = s.chiefScale || 100;
 
+    const mn = document.getElementById('sysMasterName');
+    const co = document.getElementById('sysChiefOfficer');
+    const so = document.getElementById('sysSecondOfficer');
+    const dn = document.getElementById('sysDistanceNm');
     const cd = document.getElementById('sysCustomDate');
-    const pu = document.getElementById('sysPortalUrl');
     const nt = document.getElementById('sysNoticeText');
+    if (mn) { mn.value = state.meta.masterName || ''; mn.disabled = !isUnlocked; }
+    if (co) { co.value = state.meta.chiefOfficerName || ''; co.disabled = !isUnlocked; }
+    if (so) { so.value = state.meta.secondOfficerName || ''; so.disabled = !isUnlocked; }
+    if (dn) { dn.value = state.meta.distanceNm || ''; dn.disabled = !isUnlocked; }
     if (cd) { cd.value = state.meta.customDateOverride || ''; cd.disabled = !isUnlocked; }
-    if (pu) { pu.value = state.meta.portalUrl || ''; pu.disabled = !isUnlocked; }
     if (nt) { nt.value = state.meta.noticeText || ''; nt.disabled = !isUnlocked; }
 
     renderSecurityLogs();
@@ -918,13 +954,25 @@
     reader.onload = function (ev) {
       const img = new Image();
       img.onload = function () {
-        const maxW = 420;
+        const maxW = 520;
         const scale = Math.min(1, maxW / img.width);
         const cv = document.createElement('canvas');
         cv.width = Math.round(img.width * scale);
         cv.height = Math.round(img.height * scale);
         const ctx = cv.getContext('2d');
         ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        if (state.signatures.autoRemoveWhiteBg !== false && slot !== 'logo') {
+          try {
+            const imgData = ctx.getImageData(0, 0, cv.width, cv.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i] > 230 && d[i + 1] > 230 && d[i + 2] > 230) {
+                d[i + 3] = 0;
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+          } catch (e) {}
+        }
         state.signatures[slot] = cv.toDataURL('image/png');
         saveState();
         renderSystemSettings();
@@ -934,14 +982,25 @@
       img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
+    event.target.value = '';
   }
 
   function updateSigScale(slot, val) {
     if (!isUnlocked) return;
-    const map = { master: 'masterScale', secondOfficer: 'secondScale', chiefOfficer: 'chiefScale' };
-    state.signatures[map[slot]] = Number(val) || 100;
-    saveState(true);
+    const map = { master: 'masterScale', secondOfficer: 'secondScale' };
+    if (map[slot]) {
+      state.signatures[map[slot]] = Number(val) || 100;
+      saveState(true);
+      renderLetterheadsAndSignatures();
+    }
+  }
+
+  function updateSigOption(key, val) {
+    if (!isUnlocked) return;
+    state.signatures[key] = !!val;
+    saveState();
     renderLetterheadsAndSignatures();
+    showToast('⚙️ Pengaturan gambar berhasil diperbarui.');
   }
 
   function clearSig(slot) {
@@ -950,17 +1009,13 @@
     saveState();
     renderSystemSettings();
     renderLetterheadsAndSignatures();
-    showToast('Tanda tangan / logo dihapus.');
+    showToast('↺ Dikembalikan ke gambar resmi bawaan.');
   }
 
   function initDrawPad() {
     const canvas = document.getElementById('sigDrawCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    ctx.strokeStyle = '#0b1d51';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
     let drawing = false;
 
     function getPos(e) {
@@ -975,6 +1030,11 @@
     function start(e) {
       e.preventDefault();
       drawing = true;
+      const inkEl = document.getElementById('sigInkColor');
+      ctx.strokeStyle = (inkEl && inkEl.value) ? inkEl.value : '#0b1d51';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       const p = getPos(e);
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
@@ -1013,21 +1073,46 @@
     showToast('✍️ Tanda tangan dari kanvas tersimpan otomatis!');
   }
 
-  // ---------- PRINT CONTROLLER (ZERO-SPLIT A4) ----------
+  // ---------- PRINT CONTROLLER (1 DOKUMEN = 1 KERTAS HVS PENUH) ----------
+  function preparePrintMirrors(mode) {
+    renderLetterheadsAndSignatures();
+
+    document.querySelectorAll('.print-sheet .print-val').forEach((sp) => sp.remove());
+    document.querySelectorAll('.print-sheet input.cell-input, .print-sheet select.cell-input, .print-sheet textarea.cell-input').forEach((el) => {
+      const sp = document.createElement('span');
+      sp.className = 'print-val';
+      if (el.tagName === 'SELECT') {
+        const opt = el.options[el.selectedIndex];
+        sp.textContent = opt ? opt.textContent : el.value;
+      } else {
+        sp.textContent = el.value || '';
+      }
+      if (el.style && el.style.fontWeight) sp.style.fontWeight = el.style.fontWeight;
+      el.insertAdjacentElement('afterend', sp);
+    });
+
+    const sheets = Array.from(document.querySelectorAll('.printable-module .print-sheet'));
+    sheets.forEach((sh, i) => {
+      sh.classList.toggle('print-break-before', mode === 'all' && i > 0);
+    });
+  }
+
   function printCurrentDoc() {
     if (['dashboard', 'wabot', 'system'].includes(currentModule)) {
       switchModule('crewlist');
-      showToast('Membuka Crew List untuk cetak dokumen resmi A4...');
+      showToast('Membuka Crew List untuk cetak 1 lembar HVS...');
     }
-    renderLetterheadsAndSignatures();
+    toggleSidebar(false);
     document.body.dataset.printMode = 'single';
-    setTimeout(() => window.print(), 120);
+    preparePrintMirrors('single');
+    setTimeout(() => window.print(), 160);
   }
 
   function printAllBundle() {
-    renderLetterheadsAndSignatures();
+    toggleSidebar(false);
     document.body.dataset.printMode = 'all';
-    setTimeout(() => window.print(), 150);
+    preparePrintMirrors('all');
+    setTimeout(() => window.print(), 200);
   }
 
   // ---------- JSON BACKUP / RESTORE / RESET ----------
@@ -1062,6 +1147,7 @@
       }
     };
     reader.readAsText(file);
+    event.target.value = '';
   }
 
   function resetFactoryData() {
@@ -1085,6 +1171,7 @@
     renderCrewDocs();
     renderSystemSettings();
     renderLetterheadsAndSignatures();
+    if (global.AsikeGeo) global.AsikeGeo.renderUI();
     if (global.AsikeWABot) global.AsikeWABot.refresh();
   }
 
@@ -1094,6 +1181,18 @@
     startRealtimeClock();
     initDrawPad();
     renderAll();
+    window.addEventListener('beforeprint', function () {
+      preparePrintMirrors(document.body.dataset.printMode || 'single');
+    });
+    window.addEventListener('afterprint', function () {
+      document.body.dataset.printMode = 'single';
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeAuthModal();
+        toggleSidebar(false);
+      }
+    });
   });
 
   // Expose Public API
@@ -1108,6 +1207,7 @@
     toggleSidebar,
     switchModule,
     switchClearanceTab,
+    switchMedicineTab,
     handleAuthClick,
     closeAuthModal,
     verifyPin,
@@ -1126,6 +1226,8 @@
     renderCrewDocs,
     uploadImage,
     updateSigScale,
+    updateSigOption,
+    renderLetterheadsAndSignatures,
     clearSig,
     clearCanvas,
     saveCanvasTo,

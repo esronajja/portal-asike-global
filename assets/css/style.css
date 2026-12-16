@@ -48,7 +48,7 @@ body::before {
     linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
   background-size: 32px 32px;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 /* Animated RGB Linux Title */
@@ -91,9 +91,12 @@ body::before {
  * ========================================================================= */
 .app-shell {
   position: relative;
-  z-index: 1;
   display: flex;
   min-height: 100vh;
+}
+
+body.sidebar-open {
+  overflow: hidden;
 }
 
 /* SIDEBAR */
@@ -107,9 +110,29 @@ body::before {
   top: 0;
   left: 0;
   bottom: 0;
-  z-index: 50;
+  z-index: 200;
   transition: transform 0.25s ease;
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  touch-action: manipulation;
+}
+
+.sidebar-close-btn {
+  display: none;
+  margin-left: 8px;
+  background: rgba(255, 59, 92, 0.16);
+  border: 1px solid rgba(255, 59, 92, 0.5);
+  color: #ff8599;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .sidebar-header {
@@ -232,7 +255,7 @@ body::before {
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 100;
   background: rgba(10, 15, 28, 0.92);
   border-bottom: 1px solid var(--border-dim);
   backdrop-filter: blur(12px);
@@ -409,8 +432,14 @@ body::before {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 16px;
+}
+
+.grid-2-compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 /* SUB-TABS */
@@ -606,7 +635,7 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   inset: 0;
   background: rgba(2, 5, 12, 0.84);
   backdrop-filter: blur(6px);
-  z-index: 200;
+  z-index: 300;
   display: none;
   align-items: center;
   justify-content: center;
@@ -628,7 +657,7 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 300;
+  z-index: 400;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -666,35 +695,294 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   letter-spacing: 0.06em;
 }
 
-/* PRINT-ONLY ELEMENTS HIDDEN ON SCREEN */
-.print-only { display: none; }
-.doc-letterhead, .doc-sig-footer { display: none; }
+/* =========================================================================
+ * SUBPANEL VISIBILITY ON SCREEN (CLEARANCE & MEDICINES)
+ * ========================================================================= */
+.clearance-subpanel,
+.med-subpanel {
+  display: none;
+}
+.clearance-subpanel.active,
+.med-subpanel.active {
+  display: block;
+  animation: fadeIn 0.2s ease;
+}
 
-/* MOBILE OVERLAY */
+/* =========================================================================
+ * STATUS WARNA EXPIRED (LAYAR NEON LINUX -> CETAK KONTRAS TINGGI)
+ * ========================================================================= */
+.exp-ok { color: var(--emerald); font-weight: 600; }
+.exp-warn { color: var(--amber); font-weight: 700; }
+.exp-danger { color: var(--crimson); font-weight: 800; }
+
+/* Mirror teks murni untuk hasil print anti-terpotong (tersembunyi di layar) */
+.print-val { display: none; }
+
+/* =========================================================================
+ * PREVIEW KOP SURAT RESMI (TANPA QR CODE) & BLOK TANDA TANGAN DI LAYAR
+ * ========================================================================= */
+.print-only { display: none; }
+
+.doc-letterhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-bottom: 3.5px double #0f2544;
+  border-radius: 10px 10px 4px 4px;
+  padding: 12px 20px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.lh-logo-cell {
+  width: 78px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lh-logo-cell img {
+  max-width: 74px;
+  max-height: 64px;
+  object-fit: contain;
+}
+
+.lh-center-cell {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+  padding-right: 78px;
+}
+.lh-company {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: #0f2544;
+  line-height: 1.18;
+  margin: 0;
+}
+.lh-vessel {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #c8102e;
+  letter-spacing: 0.5px;
+  margin: 2px 0 3px;
+}
+.lh-meta {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px;
+  color: #334155;
+  line-height: 1.35;
+}
+.lh-gps {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #0b4f6c;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+/* Preview Blok Tanda Tangan di Layar */
+.doc-sig-footer {
+  display: block;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 10px;
+  padding: 14px 20px 10px;
+  margin-top: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.sig-screen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed #cbd5e1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #475569;
+}
+
+.sig-single-wrap {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 14px 2px;
+}
+
+.sig-box-official {
+  width: 255px;
+  text-align: center;
+}
+
+.sig-role {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11.5px;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+.sig-img-wrap {
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.sig-img-wrap img.sig-graphic {
+  max-height: 88px;
+  max-width: 190px;
+  object-fit: contain;
+}
+
+.sig-line {
+  border-top: 1.5px solid #0f172a;
+  padding-top: 4px;
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  font-size: 12px;
+  color: #000000;
+  letter-spacing: 0.3px;
+}
+
+.sig-sub-rank {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10.5px;
+  color: #334155;
+  margin-top: 1px;
+}
+
+.print-dev-credit {
+  margin-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 9.5px;
+  color: #64748b;
+}
+
+/* GPS CARD STYLING */
+.gps-readout-box {
+  background: #060b16;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+}
+.gps-dms {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+.gps-subline {
+  font-size: 11.5px;
+  color: var(--text-main);
+  margin-top: 3px;
+}
+.gps-muted {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* MOBILE OVERLAY (Di bawah sidebar z-index: 200, di atas konten z-index: 100) */
 .sidebar-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  z-index: 45;
+  background: rgba(0, 0, 0, 0.68);
+  z-index: 150;
+  touch-action: none;
+}
+
+button, .btn, .nav-btn, .subtab-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(0, 240, 255, 0.18);
 }
 
 @media (max-width: 960px) {
-  .sidebar { transform: translateX(-100%); }
+  .sidebar {
+    transform: translateX(-100%);
+    width: min(285px, 84vw);
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.7);
+  }
   .sidebar.open { transform: translateX(0); }
+  .sidebar-close-btn { display: inline-flex; }
   .sidebar-overlay.open { display: block; }
   .main-wrap { margin-left: 0; width: 100%; }
-  .menu-toggle { display: inline-flex; }
-  .workspace { padding: 14px 12px 24px; }
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 36px; }
+  .topbar {
+    position: relative;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topbar-left { width: 100%; }
+  .prompt-pill {
+    flex: 1;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar-right {
+    width: 100%;
+    gap: 6px;
+  }
+  .clock-box {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 5px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .topbar-right .btn {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+  .workspace { padding: 12px 10px 24px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .doc-letterhead { padding: 10px; gap: 10px; justify-content: flex-start; }
+  .lh-logo-cell { width: 52px; }
+  .lh-logo-cell img { max-width: 50px; max-height: 46px; }
+  .lh-center-cell { padding-right: 0; text-align: left; }
+  .lh-company { font-size: 13px; }
+  .lh-vessel { font-size: 11px; }
+  .lh-meta { font-size: 9.2px; }
+  .sig-single-wrap { justify-content: center; padding: 4px 0; }
+}
+
+@media (max-width: 540px) {
+  .grid-2-compact { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-value { font-size: 20px; }
 }
 
 /* =========================================================================
- * PIXEL-PERFECT A4 OFFICIAL MARITIME PRINT ENGINE (ZERO-SPLIT / INK-SAVER)
+ * PIXEL-PERFECT 1-PAGE FULL HVS/A4 PRINT ENGINE (v4.4)
+ * Gaya tulisan modern, nyaman dibaca, 1 dokumen = tepat 1 lembar HVS penuh
  * ========================================================================= */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 9mm 9mm 10mm 9mm;
+    margin: 7.5mm 9mm 7.5mm 9mm;
   }
 
   * {
@@ -706,13 +994,14 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
 
   html, body {
     background: #ffffff !important;
-    color: #000000 !important;
-    font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 8.2pt !important;
-    line-height: 1.28 !important;
+    color: #0f172a !important;
+    font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif !important;
+    font-size: 9pt !important;
+    line-height: 1.32 !important;
     width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
   body::before,
@@ -727,7 +1016,8 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   .edit-only-cell,
   .modal-backdrop,
   .toast-container,
-  .dev-footer {
+  .dev-footer,
+  .sig-screen-bar {
     display: none !important;
   }
 
@@ -747,10 +1037,12 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   body[data-print-mode="single"] .module-section.active {
     display: block !important;
   }
-  body[data-print-mode="single"] .clearance-subpanel {
+  body[data-print-mode="single"] .clearance-subpanel,
+  body[data-print-mode="single"] .med-subpanel {
     display: none !important;
   }
-  body[data-print-mode="single"] .clearance-subpanel.active {
+  body[data-print-mode="single"] .clearance-subpanel.active,
+  body[data-print-mode="single"] .med-subpanel.active {
     display: block !important;
   }
 
@@ -760,114 +1052,127 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   body[data-print-mode="all"] .module-section:not(.printable-module) {
     display: none !important;
   }
-  body[data-print-mode="all"] .clearance-subpanel {
+  body[data-print-mode="all"] .clearance-subpanel,
+  body[data-print-mode="all"] .med-subpanel {
     display: block !important;
   }
 
+  /* 1 Dokumen = 1 Lembar HVS/A4 Penuh (Block layout anti-terpotong di semua browser) */
   .print-sheet {
-    page-break-after: always;
-    break-after: page;
+    display: block !important;
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
+    page-break-before: auto;
+    break-before: auto;
   }
-  .print-sheet:last-of-type {
-    page-break-after: auto;
-    break-after: auto;
+  body[data-print-mode="all"] .print-sheet.print-break-before {
+    page-break-before: always !important;
+    break-before: page !important;
   }
-  body[data-print-mode="single"] .print-sheet {
-    page-break-after: auto !important;
-    break-after: auto !important;
+
+  .print-body {
+    display: block !important;
   }
 
   .panel {
     background: #ffffff !important;
     border: none !important;
     padding: 0 !important;
-    margin: 0 0 6px 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
   }
   .panel-header { display: none !important; }
 
-  /* Official Indonesian Maritime Letterhead */
+  /* Kop Surat Resmi Tanpa QR Code — Seimbang & Berwibawa */
   .doc-letterhead {
     display: table !important;
     width: 100% !important;
-    border-bottom: 2.5px double #000000 !important;
-    padding-bottom: 5px !important;
-    margin-bottom: 7px !important;
+    border: none !important;
+    border-bottom: 3px double #0f2544 !important;
+    border-radius: 0 !important;
+    padding: 0 0 5px 0 !important;
+    margin: 0 0 6px 0 !important;
     break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
   .lh-logo-cell {
     display: table-cell !important;
-    width: 62px !important;
+    width: 72px !important;
     vertical-align: middle !important;
+    text-align: left !important;
   }
   .lh-logo-cell img {
-    max-width: 54px !important;
-    max-height: 54px !important;
+    max-width: 66px !important;
+    max-height: 58px !important;
+    width: 66px !important;
+    height: auto !important;
     object-fit: contain !important;
   }
   .lh-center-cell {
     display: table-cell !important;
     text-align: center !important;
     vertical-align: middle !important;
+    padding: 0 72px 0 8px !important;
   }
   .lh-company {
-    font-size: 12pt !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.4px !important;
-    color: #000 !important;
+    font-size: 14.5pt !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.7px !important;
+    color: #0f2544 !important;
     margin: 0 !important;
+    line-height: 1.15 !important;
   }
   .lh-vessel {
-    font-size: 9.5pt !important;
-    font-weight: 700 !important;
-    color: #111 !important;
-    margin: 1px 0 !important;
+    font-size: 10.5pt !important;
+    font-weight: 800 !important;
+    color: #c8102e !important;
+    letter-spacing: 0.5px !important;
+    margin: 2px 0 !important;
   }
   .lh-meta {
-    font-size: 7.5pt !important;
-    color: #222 !important;
+    font-size: 7.8pt !important;
+    color: #334155 !important;
+    line-height: 1.3 !important;
   }
-  .lh-qr-cell {
-    display: table-cell !important;
-    width: 62px !important;
-    text-align: right !important;
-    vertical-align: middle !important;
-  }
-  .lh-qr-cell svg {
-    width: 54px !important;
-    height: 54px !important;
+  .lh-gps {
+    font-size: 7.4pt !important;
+    color: #0f2544 !important;
+    margin-top: 2px !important;
+    font-weight: 700 !important;
   }
 
   .print-doc-title {
     display: block !important;
     text-align: center !important;
-    font-size: 10.5pt !important;
+    font-size: 11pt !important;
     font-weight: 800 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    margin: 4px 0 6px !important;
-    color: #000 !important;
+    letter-spacing: 0.6px !important;
+    margin: 4px 0 7px !important;
+    padding-bottom: 3px !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #cbd5e1 !important;
   }
 
   .print-meta-bar {
     display: table !important;
     width: 100% !important;
-    margin-bottom: 6px !important;
-    font-size: 7.6pt !important;
-    border: 1px solid #000 !important;
+    margin-bottom: 7px !important;
+    font-size: 8.2pt !important;
+    border: 1px solid #1e293b !important;
     border-collapse: collapse !important;
   }
   .print-meta-bar td {
-    border: 1px solid #000 !important;
-    padding: 2.5px 5px !important;
-    color: #000 !important;
+    border: 1px solid #1e293b !important;
+    padding: 3.5px 6px !important;
+    color: #0f172a !important;
+    background: #f8fafc !important;
   }
 
-  /* Tables on Print — Clean, Compact, Zero Clipping, Zero Row Splitting */
+  /* Tabel Standar (Nyaman Dibaca, Rapi, Tidak Terpotong) */
   .table-wrap {
     overflow: visible !important;
     border: none !important;
@@ -879,7 +1184,7 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
     table-layout: fixed !important;
     border-collapse: collapse !important;
     background: #ffffff !important;
-    font-size: 7.2pt !important;
+    font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif !important;
   }
 
   table.data-table thead {
@@ -892,11 +1197,13 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   }
 
   table.data-table thead th {
-    background: #eceff4 !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
-    padding: 3.5px 3px !important;
-    font-size: 7pt !important;
+    background: #0f2544 !important;
+    color: #ffffff !important;
+    border: 1px solid #0f2544 !important;
+    padding: 4.5px 4px !important;
+    font-size: 8.2pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25px !important;
     white-space: normal !important;
     word-wrap: break-word !important;
     text-align: center !important;
@@ -904,104 +1211,175 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
 
   table.data-table tbody td {
     background: #ffffff !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
-    padding: 2.4px 3px !important;
-    font-size: 7.1pt !important;
+    color: #0f172a !important;
+    border: 1px solid #334155 !important;
+    padding: 4px 5px !important;
+    font-size: 8.5pt !important;
+    line-height: 1.28 !important;
     word-wrap: break-word !important;
     overflow-wrap: break-word !important;
+    vertical-align: middle !important;
   }
 
   table.data-table tbody tr:nth-child(even) td {
     background: #f8fafc !important;
   }
 
-  .cell-input, .form-input, .form-select, .form-textarea {
-    border: none !important;
-    background: transparent !important;
-    color: #000000 !important;
-    padding: 0 !important;
+  /* Kalibrasi Proporsi Font Per Jenis Lembar agar Tepat 1 Kertas HVS Penuh & Nyaman Dibaca */
+  .sheet-standard table.data-table thead th {
+    font-size: 8.5pt !important;
+    padding: 5px 5px !important;
+  }
+  .sheet-standard table.data-table tbody td {
+    font-size: 8.8pt !important;
+    padding: 4.5px 6px !important;
+    line-height: 1.3 !important;
+  }
+
+  .sheet-21rows table.data-table thead th {
+    font-size: 8.2pt !important;
+    padding: 4.2px 4px !important;
+  }
+  .sheet-21rows table.data-table tbody td {
+    font-size: 8.4pt !important;
+    padding: 3.4px 4.5px !important;
+    line-height: 1.24 !important;
+  }
+
+  .sheet-24rows table.data-table thead th {
+    font-size: 8pt !important;
+    padding: 3.8px 3.5px !important;
+  }
+  .sheet-24rows table.data-table tbody td {
+    font-size: 8.1pt !important;
+    padding: 2.8px 4px !important;
+    line-height: 1.2 !important;
+  }
+
+  .sheet-docs table.data-table thead th {
+    font-size: 7.4pt !important;
+    padding: 3.5px 2.5px !important;
+  }
+  .sheet-docs table.data-table tbody td {
+    font-size: 7.6pt !important;
+    padding: 2.7px 3px !important;
+    line-height: 1.18 !important;
+  }
+
+  /* Sembunyikan kotak input, tampilkan teks murni yang rapi */
+  .print-sheet input.cell-input,
+  .print-sheet select.cell-input,
+  .print-sheet textarea.cell-input {
+    display: none !important;
+  }
+
+  .print-sheet .print-val {
+    display: inline !important;
+    color: inherit !important;
     font-size: inherit !important;
     font-family: inherit !important;
-    width: 100% !important;
-    appearance: none !important;
-    -webkit-appearance: none !important;
+    white-space: normal !important;
+    word-wrap: break-word !important;
   }
+
+  .print-sheet .nowrap-print {
+    white-space: nowrap !important;
+  }
+
+  /* Warna status kontras tinggi di kertas putih HVS */
+  .exp-ok { color: #0a5c32 !important; font-weight: 700 !important; }
+  .exp-warn { color: #9a4a00 !important; font-weight: 800 !important; }
+  .exp-danger { color: #b91c1c !important; font-weight: 900 !important; }
 
   .pill {
-    border: 1px solid #222 !important;
+    border: 1px solid #1e293b !important;
     background: #ffffff !important;
-    color: #000000 !important;
-    font-size: 6.5pt !important;
-    padding: 1px 3px !important;
+    color: #0f172a !important;
+    font-size: 7pt !important;
+    padding: 1px 4px !important;
   }
 
-  /* Official Signature Footer — Never Splits Across Pages */
+  /* Blok Tanda Tangan Resmi di Bagian Bawah Kertas HVS — Utuh & Tidak Pernah Terpisah */
   .doc-sig-footer {
     display: block !important;
-    margin-top: 8px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 12px 0 0 0 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  .sig-grid-print {
-    display: table !important;
+  .sig-single-wrap {
+    display: block !important;
     width: 100% !important;
-    table-layout: fixed !important;
-    margin-top: 4px !important;
+    padding: 0 10px !important;
   }
 
-  .sig-col-print {
-    display: table-cell !important;
+  .sig-box-official {
+    width: 245px !important;
+    margin-left: auto !important;
     text-align: center !important;
-    vertical-align: bottom !important;
-    padding: 0 8px !important;
+  }
+
+  .sig-role {
+    font-size: 8.4pt !important;
+    color: #0f172a !important;
+    line-height: 1.32 !important;
   }
 
   .sig-img-wrap {
-    height: 50px !important;
+    height: 76px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     margin: 2px 0 !important;
   }
 
-  .sig-img-wrap img {
-    max-height: 48px !important;
-    max-width: 130px !important;
+  .sig-img-wrap img.sig-graphic {
+    max-height: 74px !important;
+    max-width: 175px !important;
     object-fit: contain !important;
   }
 
   .sig-line {
-    border-top: 1px solid #000 !important;
-    padding-top: 2px !important;
-    font-weight: 700 !important;
-    font-size: 7.8pt !important;
-    color: #000 !important;
+    border-top: 1.2px solid #0f172a !important;
+    padding-top: 3px !important;
+    font-weight: 800 !important;
+    font-size: 9pt !important;
+    color: #000000 !important;
   }
 
-  .sig-role {
-    font-size: 7pt !important;
-    color: #222 !important;
+  .sig-sub-rank {
+    font-size: 7.8pt !important;
+    color: #334155 !important;
   }
 
   .print-notice-box {
     display: block !important;
-    margin-top: 5px !important;
-    padding: 4px 6px !important;
-    border: 1px dashed #333 !important;
-    font-size: 6.8pt !important;
-    color: #111 !important;
+    margin-top: 6px !important;
+    padding: 4.5px 8px !important;
+    border: 1px dashed #334155 !important;
+    font-size: 7.5pt !important;
+    color: #1e293b !important;
+    background: #f8fafc !important;
+    break-inside: avoid !important;
   }
 
   .print-dev-credit {
-    display: block !important;
-    margin-top: 6px !important;
-    border-top: 1px solid #ccc !important;
+    display: table !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+    border-top: 1px solid #cbd5e1 !important;
     padding-top: 3px !important;
+    font-size: 7pt !important;
+    color: #475569 !important;
+    font-family: 'Segoe UI', Arial, sans-serif !important;
+  }
+  .print-dev-credit span {
+    display: table-cell !important;
+  }
+  .print-dev-credit span:last-child {
     text-align: right !important;
-    font-size: 6.5pt !important;
-    color: #555 !important;
-    font-family: monospace !important;
   }
 }
