@@ -1,10 +1,10 @@
 ====================================================================
-  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v5.0)
+  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v5.1)
   PT. MANDIRI SEJAHTERA ABADI LINE (JAKARTA)
   Developer: ESRON STEPANUS (Second Officer)
 ====================================================================
 
-PEMBARUAN UTAMA v5.0:
+PEMBARUAN UTAMA v5.1:
 1. KODE SHORT URL DIPERSINGKAT HAMPIR 50% (HANYA 16 KARAKTER!):
    - Tautan QR kini super pendek: HTTPS://ASIKEGLOBAL.MY.ID/V/<16-KARAKTER>
      (Total 44 karakter murni Alphanumeric -> QR Versi 3 ECC-M super tajam).
@@ -28,15 +28,15 @@ PEMBARUAN UTAMA v5.0:
 
 CARA UPDATE KE GITHUB LEWAT TERMUX:
   cd ~/portal-asike
-  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V50_COMPLETE.zip
+  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V51_AUTHENTIC.zip
   rm -rf wa-bot
   git add -A
-  git commit -m "Update v5.0: Short token 16-char, Sertifikat Blangko + TTD Esron, NavCalc, CSV & Pairing Code Bot WA"
+  git commit -m "Update v5.1: Short token 16-char, Sertifikat Blangko + TTD Esron, NavCalc, CSV & Pairing Code Bot WA"
   git push origin main
 
 CARA JALANKAN PAIRING CODE BOT WA DI TERMUX:
   mkdir -p ~/wa-bot && cd ~/wa-bot
-  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V50_COMPLETE.zip "wa-bot/*"
+  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V51_AUTHENTIC.zip "wa-bot/*"
   mv wa-bot/* . && rm -rf wa-bot
   pkg install -y nodejs && npm install
   WA_PHONE=628xxxxxxxxxx node bot.js

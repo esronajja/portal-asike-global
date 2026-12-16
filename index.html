@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0c2340" />
   <link rel="manifest" href="manifest.json" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:;" />
-  <title>ASIKE-OS v5.0 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <title>ASIKE-OS v5.1 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -23,7 +23,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v5.0</span>
+          <span class="kernel-tag">LINUX-OS v5.1</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -340,44 +340,25 @@
             <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_SHIPPART"></div>
           </div>
 
-          <!-- SUB-SHEET 2C: MASTER SAILING DECLARATION (LENGKAP 1 LEMBAR HVS) -->
-          <div class="clearance-subpanel print-sheet sheet-msd" id="cl-msd">
-            <div class="doc-letterhead"></div>
-            <div class="print-only print-doc-title">MASTER SAILING DECLARATION (SURAT PERNYATAAN NAKHODA)</div>
-            <div class="print-body">
-              <div class="panel">
-                <div class="panel-header">
-                  <h2 class="panel-title">⚓ MASTER SAILING DECLARATION — PERNYATAAN KELAIKLAUTAN NAKHODA (TTD KAPTEN)</h2>
-                  <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMsdRow()">+ Tambah Poin</button>
-                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
-                  </div>
+          <!-- SUB-SHEET 2C: MASTER SAILING DECLARATION (TAMPILAN ASLI SESUAI FORM + EDITABLE + QR) -->
+          <div class="clearance-subpanel print-sheet sheet-msd-auth" id="cl-msd">
+            <div class="panel no-print" style="margin-bottom:10px; padding:10px 14px;">
+              <div class="panel-header" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+                <h2 class="panel-title">⚓ MASTER SAILING DECLARATION (TAMPILAN ASLI + EDITABLE + QR)</h2>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMsdRow()">+ Tambah Peralatan</button>
+                  <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.previewCurrentVerify('CL_MSD')">🔍 Lihat Halaman Scan QR</button>
+                  <button type="button" class="btn btn-sm btn-violet" onclick="AsikeVerify.regenerateSinglePreview('CL_MSD')">🔄 Acak Kode</button>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
                 </div>
-                <div class="table-wrap" style="margin-bottom:8px;">
-                  <table class="data-table">
-                    <thead>
-                      <tr><th colspan="4">DATA PELAYARAN &amp; SARAT KAPAL (VOYAGE &amp; DRAFT PARTICULARS)</th></tr>
-                    </thead>
-                    <tbody id="msdMetaBody"></tbody>
-                  </table>
-                </div>
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th style="width:6%;">NO</th>
-                        <th style="width:76%;">PERNYATAAN KELAIKLAUTAN KAPAL (SEAWORTHINESS DECLARATION)</th>
-                        <th style="width:18%;">STATUS</th>
-                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
-                      </tr>
-                    </thead>
-                    <tbody id="msdItemsBody"></tbody>
-                  </table>
-                </div>
-                <div class="print-notice-box" id="msdClosingBox" style="margin-top:8px; font-size:11px; color:var(--text-main); border:1px solid var(--border-dim); padding:7px 10px; border-radius:6px;"></div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_MSD"></div>
+            <div class="authentic-paper-wrap">
+              <div class="authentic-paper msd-paper">
+                <div id="msdAuthenticBody"></div>
+                <div class="doc-sig-footer authentic-footer" data-sig-type="msd_authentic" data-doc-key="CL_MSD"></div>
+              </div>
+            </div>
           </div>
 
           <!-- SUB-SHEET 2D: VOYAGE MEMO -->
@@ -460,24 +441,24 @@
             <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_NILLIST"></div>
           </div>
 
-          <!-- SUB-SHEET 2D: MARITIME DECLARATION OF HEALTH -->
-          <div class="clearance-subpanel print-sheet sheet-standard" id="cl-mdh">
-            <div class="doc-letterhead"></div>
-            <div class="print-only print-doc-title">MARITIME DECLARATION OF HEALTH (MDH BAHASA INDONESIA)</div>
-            <div class="print-body">
-              <div class="panel">
-                <div class="panel-header">
-                  <h2 class="panel-title">🏥 MARITIME DECLARATION OF HEALTH (KKP TELUK BAYUR)</h2>
+          <!-- SUB-SHEET 2D: MARITIME DECLARATION OF HEALTH (TAMPILAN ASLI KKP INDONESIA + EDITABLE + QR) -->
+          <div class="clearance-subpanel print-sheet sheet-mdh-auth" id="cl-mdh">
+            <div class="panel no-print" style="margin-bottom:10px; padding:10px 14px;">
+              <div class="panel-header" style="border-bottom:none; padding-bottom:0; margin-bottom:0;">
+                <h2 class="panel-title">🏥 PERNYATAAN KESEHATAN MARITIM / MDH INDONESIA (TAMPILAN ASLI + EDITABLE + QR)</h2>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.previewCurrentVerify('CL_MDH')">🔍 Lihat Halaman Scan QR</button>
+                  <button type="button" class="btn btn-sm btn-violet" onclick="AsikeVerify.regenerateSinglePreview('CL_MDH')">🔄 Acak Kode</button>
                   <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
-                </div>
-                <div class="table-wrap">
-                  <table class="data-table">
-                    <tbody id="mdhBody"></tbody>
-                  </table>
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_MDH"></div>
+            <div class="authentic-paper-wrap">
+              <div class="authentic-paper mdh-paper">
+                <div id="mdhAuthenticBody"></div>
+                <div class="doc-sig-footer authentic-footer" data-sig-type="mdh_authentic" data-doc-key="CL_MDH"></div>
+              </div>
+            </div>
           </div>
 
           <!-- SUB-SHEET 2E: VACCINATION LIST (AUTO-SYNCED 21 CREW) -->

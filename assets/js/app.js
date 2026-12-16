@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v5.0 — Core Maritime Portal Engine
+ * ASIKE-OS v5.1 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -103,13 +103,16 @@
         clearanceChecklist: Array.isArray(parsed.clearanceChecklist) ? parsed.clearanceChecklist : def.clearanceChecklist,
         shipParticulars: Object.assign({}, def.shipParticulars, parsed.shipParticulars || {}),
         masterSailingDeclaration: (function () {
-          const base = Object.assign({}, def.masterSailingDeclaration, parsed.masterSailingDeclaration || {});
-          if (!Array.isArray(base.items) || !base.items.length) base.items = def.masterSailingDeclaration.items;
-          return base;
+          if (parsed.masterSailingDeclaration && parsed.masterSailingDeclaration.v51) {
+            const base = Object.assign({}, def.masterSailingDeclaration, parsed.masterSailingDeclaration);
+            if (!Array.isArray(base.equipment) || !base.equipment.length) base.equipment = def.masterSailingDeclaration.equipment;
+            return base;
+          }
+          return def.masterSailingDeclaration;
         })(),
         voyageMemo: Array.isArray(parsed.voyageMemo) ? parsed.voyageMemo : def.voyageMemo,
         nilList: Array.isArray(parsed.nilList) ? parsed.nilList : def.nilList,
-        mdh: Object.assign({}, def.mdh, parsed.mdh || {}),
+        mdh: (parsed.mdh && parsed.mdh.v51) ? Object.assign({}, def.mdh, parsed.mdh) : def.mdh,
         crew: Array.isArray(parsed.crew) && parsed.crew.length ? parsed.crew : def.crew,
         medicines: Array.isArray(parsed.medicines) && parsed.medicines.length ? parsed.medicines : def.medicines,
         medicineLogs: Array.isArray(parsed.medicineLogs) ? parsed.medicineLogs : def.medicineLogs,
@@ -450,6 +453,53 @@
       let sigBoxHtml = '';
       let previewLabel = '';
 
+      if (type === 'msd_authentic') {
+        const msd = state.masterSailingDeclaration || {};
+        const dis = isUnlocked ? '' : 'disabled';
+        const signLine = (msd.signPlaceDate || '').trim() || `${docPlace}, ${docDate}`;
+        sf.innerHTML = `
+          <div class="msd-bottom-grid">
+            <div class="msd-bottom-left">
+              <div class="msd-notes-box">
+                <div class="msd-notes-title">Catatan / Notes:</div>
+                <input class="cell-input msd-note-inp" ${dis} value="${escHtml(msd.noteLine1 || '')}" oninput="AsikeApp.updateMsdField('noteLine1', this.value)" />
+                <input class="cell-input msd-note-inp" ${dis} value="${escHtml(msd.noteLine2 || '')}" oninput="AsikeApp.updateMsdField('noteLine2', this.value)" />
+              </div>
+              <div class="msd-qr-wrap">${verifyBoxHtml}</div>
+            </div>
+            <div class="msd-bottom-right">
+              <div class="msd-sign-place">
+                <input class="cell-input msd-sign-place-inp" ${dis} value="${escHtml(signLine)}" oninput="AsikeApp.updateMsdField('signPlaceDate', this.value)" />
+              </div>
+              <div class="msd-sign-label">Nakhoda Kapal / Master's Signature,</div>
+              <div class="msd-sign-img-wrap">
+                <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
+              </div>
+              <div class="msd-sign-name">${escHtml(msd.masterName || m.masterName)}</div>
+              <div class="msd-sign-sub">NAKHODA — ${escHtml(msd.shipName || m.vesselName)}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (type === 'mdh_authentic') {
+        const md = state.mdh || {};
+        sf.innerHTML = `
+          <div class="mdh-bottom-grid">
+            <div class="mdh-bottom-left">${verifyBoxHtml}</div>
+            <div class="mdh-bottom-right">
+              <div class="mdh-sign-label">Tanda Tangan Nakhoda,</div>
+              <div class="mdh-sign-img-wrap">
+                <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
+              </div>
+              <div class="mdh-sign-name">( ${escHtml(md.masterName || m.masterName)} )</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
       if (type === 'master_only') {
         previewLabel = '🖋️ PENGESAHAN & VERIFIKASI QR — TTD KAPTEN (MASTER)';
         sigBoxHtml = `
@@ -645,62 +695,88 @@
       `).join('');
     }
 
-    // Master Sailing Declaration (Lengkap 1 Lembar HVS)
-    const msdMeta = document.getElementById('msdMetaBody');
-    const msdItems = document.getElementById('msdItemsBody');
-    const msdClose = document.getElementById('msdClosingBox');
-    const msd = state.masterSailingDeclaration || { items: [] };
-    if (msdMeta) {
-      msdMeta.innerHTML = `
+    // Master Sailing Declaration (Tampilan Asli 1000209626.jpg + Editable + QR)
+    const msdHost = document.getElementById('msdAuthenticBody');
+    if (msdHost) {
+      const msd = state.masterSailingDeclaration || { equipment: [] };
+      const rows12 = [
+        ['Nama Nakhoda', 'Name of Master', 'masterName', 'Jumlah Muatan Diangkut', 'Total Cargo on Board', 'cargoOnBoard'],
+        ['Nama Kapal', "Ship's Name", 'shipName', 'Muatan di Atas Deck', 'Cargo on Deck', 'cargoOnDeck'],
+        ['Tanda Panggilan', 'Call Sign', 'callSign', 'Barang Berbahaya', 'Dangerous Goods', 'dangerousGoods'],
+        ['Nomor IMO', 'IMO Number', 'imoNumber', 'Draft Kapal Tolak', 'Departure Draft', 'departureDraft'],
+        ['Kebangsaan', 'Nationality / Flag', 'nationality', 'Tinggi Metasentris (GM)', 'Metacentric Height', 'gmHeight'],
+        ['Ukuran Kapal (L × B × D)', "Ship's Dimensions", 'dimensions', 'Lashing Muatan', 'Cargo Securing', 'cargoSecuring'],
+        ['GT / NT', 'Gross / Net Tonnage', 'gtNt', 'Jumlah Awak Kapal', "Total Ship's Crew", 'totalCrew'],
+        ['Pelabuhan Asal', 'Port of Departure', 'portDeparture', 'Jumlah Perwira', 'Number of Officers', 'numOfficers'],
+        ['Pelabuhan Tujuan', 'Next Port of Call', 'nextPort', 'Bawahan & Cadet Bersertifikat', 'Certified Ratings & Cadets', 'ratingsCadets']
+      ];
+      const eqRows = (msd.equipment || []).map((eq, idx) => `
         <tr>
-          <td style="width:20%;"><strong>NAMA KAPAL / IMO</strong></td>
-          <td style="width:30%;">${escHtml(m.vesselName)} / ${escHtml(m.imo)} (${escHtml(m.callSign)})</td>
-          <td style="width:20%;"><strong>DASAR HUKUM</strong></td>
-          <td style="width:30%;"><input class="cell-input" ${dis} value="${escHtml(msd.regulationRef || '')}" oninput="AsikeApp.updateMsdField('regulationRef', this.value)" /></td>
-        </tr>
-        <tr>
-          <td><strong>PELABUHAN TOLAK</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(msd.portDeparture || '')}" oninput="AsikeApp.updateMsdField('portDeparture', this.value)" /></td>
-          <td><strong>PELABUHAN TUJUAN</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(msd.portDestination || '')}" oninput="AsikeApp.updateMsdField('portDestination', this.value)" /></td>
-        </tr>
-        <tr>
-          <td><strong>MUATAN ONBOARD</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(msd.cargoOnboard || '')}" oninput="AsikeApp.updateMsdField('cargoOnboard', this.value)" /></td>
-          <td><strong>JUMLAH AWAK KAPAL</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(msd.totalCrew || '')}" oninput="AsikeApp.updateMsdField('totalCrew', this.value)" /></td>
-        </tr>
-        <tr>
-          <td><strong>DRAFT DEPAN / BELAKANG</strong></td>
-          <td>Fwd: <input class="cell-input" ${dis} style="width:35%; display:inline-block;" value="${escHtml(msd.draftFwd || '')}" oninput="AsikeApp.updateMsdField('draftFwd', this.value)" /> / Aft: <input class="cell-input" ${dis} style="width:35%; display:inline-block;" value="${escHtml(msd.draftAft || '')}" oninput="AsikeApp.updateMsdField('draftAft', this.value)" /></td>
-          <td><strong>DRAFT RATA-RATA</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(msd.draftMean || '')}" oninput="AsikeApp.updateMsdField('draftMean', this.value)" /></td>
-        </tr>
-      `;
-    }
-    if (msdItems) {
-      msdItems.innerHTML = (msd.items || []).map((row, idx) => `
-        <tr>
-          <td style="text-align:center;">${idx + 1}</td>
-          <td><input class="cell-input" ${dis} value="${escHtml(row.statement)}" oninput="AsikeApp.updateMsdItem(${idx}, 'statement', this.value)" /></td>
+          <td>
+            <input class="cell-input msd-eq-id" ${dis} value="${escHtml(eq.nameId)}" oninput="AsikeApp.updateMsdItem(${idx}, 'nameId', this.value)" />
+            <input class="cell-input msd-eq-en" ${dis} value="${escHtml(eq.nameEn)}" oninput="AsikeApp.updateMsdItem(${idx}, 'nameEn', this.value)" />
+          </td>
           <td style="text-align:center;">
-            ${isUnlocked
-              ? `<select class="cell-input" style="text-align:center;" onchange="AsikeApp.updateMsdItem(${idx}, 'status', this.value)">
-                  <option value="SESUAI / YA" ${row.status === 'SESUAI / YA' ? 'selected' : ''}>SESUAI / YA</option>
-                  <option value="DALAM PROSES" ${row.status === 'DALAM PROSES' ? 'selected' : ''}>DALAM PROSES</option>
-                  <option value="TIDAK" ${row.status === 'TIDAK' ? 'selected' : ''}>TIDAK</option>
-                </select>`
-              : `<strong>${escHtml(row.status)}</strong>`
-            }
+            <input class="cell-input msd-eq-time" ${dis} value="${escHtml(eq.testTime)}" oninput="AsikeApp.updateMsdItem(${idx}, 'testTime', this.value)" />
+          </td>
+          <td style="text-align:center;">
+            <input class="cell-input msd-eq-rem" ${dis} value="${escHtml(eq.remarks)}" oninput="AsikeApp.updateMsdItem(${idx}, 'remarks', this.value)" />
           </td>
           <td class="edit-only-cell" style="text-align:center;">
             <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteMsdItem(${idx})">✕</button>
           </td>
         </tr>
       `).join('');
-    }
-    if (msdClose) {
-      msdClose.textContent = msd.closingNote || '';
+
+      msdHost.innerHTML = `
+        <div class="msd-head">
+          <div class="msd-head-co"><input class="cell-input msd-co-inp" ${dis} value="${escHtml(msd.companyTitle || m.company)}" oninput="AsikeApp.updateMsdField('companyTitle', this.value)" /></div>
+          <div class="msd-head-title"><input class="cell-input msd-title-inp" ${dis} value="${escHtml(msd.docTitleId || '')}" oninput="AsikeApp.updateMsdField('docTitleId', this.value)" /></div>
+          <div class="msd-head-sub"><input class="cell-input msd-sub-inp" ${dis} value="${escHtml(msd.docTitleEn || '')}" oninput="AsikeApp.updateMsdField('docTitleEn', this.value)" /></div>
+          <div class="msd-head-rule"></div>
+          <div class="msd-legal">
+            <div><input class="cell-input msd-legal-inp" ${dis} value="${escHtml(msd.legalIntro1 || '')}" oninput="AsikeApp.updateMsdField('legalIntro1', this.value)" /></div>
+            <div><input class="cell-input msd-legal-inp" ${dis} value="${escHtml(msd.legalIntro2 || '')}" oninput="AsikeApp.updateMsdField('legalIntro2', this.value)" /></div>
+          </div>
+        </div>
+
+        <table class="msd-table msd-grid-12">
+          <thead>
+            <tr>
+              <th colspan="2" style="width:50%;">I. DATA KAPAL &amp; NAKHODA / VESSEL &amp; MASTER PARTICULARS</th>
+              <th colspan="2" style="width:50%;">II. PEMUATAN, STABILITAS &amp; PENGAWAKAN / STOWAGE &amp; MANNING</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows12.map(([l1, e1, k1, l2, e2, k2]) => `
+              <tr>
+                <td class="msd-lbl-cell" style="width:22%;"><div class="msd-lbl-id">${l1}</div><div class="msd-lbl-en">${e1}</div></td>
+                <td class="msd-val-cell" style="width:28%;"><input class="cell-input msd-val-inp" ${dis} value="${escHtml(msd[k1] || '')}" oninput="AsikeApp.updateMsdField('${k1}', this.value)" /></td>
+                <td class="msd-lbl-cell" style="width:24%;"><div class="msd-lbl-id">${l2}</div><div class="msd-lbl-en">${e2}</div></td>
+                <td class="msd-val-cell" style="width:26%;"><input class="cell-input msd-val-inp" ${dis} value="${escHtml(msd[k2] || '')}" oninput="AsikeApp.updateMsdField('${k2}', this.value)" /></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="msd-sec3-heading">III. PERALATAN YANG TELAH DIPERIKSA DAN DIUJI SEBELUM KAPAL BERANGKAT <em>(Equipment Inspected &amp; Tested Before Departure)</em></div>
+        <table class="msd-table msd-grid-3">
+          <thead>
+            <tr>
+              <th style="width:44%;">Nama Peralatan / List of Equipment</th>
+              <th style="width:28%;">Waktu Pemeriksaan &amp; Pengujian / Time of Testing</th>
+              <th style="width:28%;">Keterangan / Remarks</th>
+              <th class="edit-only-cell" style="width:6%;">AKSI</th>
+            </tr>
+          </thead>
+          <tbody>${eqRows}</tbody>
+        </table>
+
+        <div class="msd-closing-callout">
+          <div><input class="cell-input msd-close-id" ${dis} value="${escHtml(msd.closingId || '')}" oninput="AsikeApp.updateMsdField('closingId', this.value)" /></div>
+          <div><input class="cell-input msd-close-en" ${dis} value="${escHtml(msd.closingEn || '')}" oninput="AsikeApp.updateMsdField('closingEn', this.value)" /></div>
+        </div>
+      `;
     }
 
     const vmBody = document.getElementById('voyageMemoBody');
@@ -732,46 +808,192 @@
       `).join('');
     }
 
-    const mdhBody = document.getElementById('mdhBody');
-    if (mdhBody) {
-      const md = state.mdh;
-      const qs = [
-        ['q1_death', '1. Apakah ada kematian di atas kapal selama pelayaran selain kecelakaan?'],
-        ['q2_infectious', '2. Apakah terdapat kasus penyakit menular (wabah/karantina) di atas kapal?'],
-        ['q3_sick', '3. Apakah jumlah awak kapal yang sakit melebihi kondisi normal?'],
-        ['q4_medicalConsult', '4. Apakah ada awak kapal sakit saat ini di atas kapal?'],
-        ['q5_sanitary', '5. Apakah ada tindakan sanitasi / karantina khusus selama pelayaran?'],
-        ['q6_stowaways', '6. Apakah ditemukan penumpang gelap (stowaways) di atas kapal?'],
-        ['q7_sickAnimals', '7. Apakah ada hewan sakit / pembawa penyakit di atas kapal?']
-      ];
-      mdhBody.innerHTML = `
-        <tr>
-          <td style="width:24%;"><strong>Pelabuhan Tiba</strong></td>
-          <td style="width:26%;"><input class="cell-input" ${dis} value="${escHtml(md.portArrival)}" oninput="AsikeApp.updateMdh('portArrival', this.value)" /></td>
-          <td style="width:24%;"><strong>Pelabuhan Terakhir</strong></td>
-          <td style="width:26%;"><input class="cell-input" ${dis} value="${escHtml(md.lastPort)}" oninput="AsikeApp.updateMdh('lastPort', this.value)" /></td>
-        </tr>
-        <tr>
-          <td><strong>No. Sertifikat SSCC / SSCEC</strong></td>
-          <td><input class="cell-input" ${dis} value="${escHtml(md.derattingCertNo)}" oninput="AsikeApp.updateMdh('derattingCertNo', this.value)" /></td>
-          <td><strong>Masa Berlaku SSCEC</strong></td>
-          <td><input class="cell-input" ${dis} style="width:45%; display:inline-block;" value="${escHtml(md.derattingIssued)}" oninput="AsikeApp.updateMdh('derattingIssued', this.value)" /> s/d <input class="cell-input" ${dis} style="width:45%; display:inline-block;" value="${escHtml(md.derattingExpiry)}" oninput="AsikeApp.updateMdh('derattingExpiry', this.value)" /></td>
-        </tr>
-        <tr><th colspan="3" style="text-align:left; background:#0f2544; color:#fff; padding:6px;">PERTANYAAN KESEHATAN MARITIM (HEALTH QUESTIONS)</th><th style="text-align:center; background:#0f2544; color:#fff; padding:6px;">JAWABAN</th></tr>
-        ${qs.map(([k, qText]) => `
+    // Pernyataan Kesehatan Maritim / MDH Bahasa Indonesia (Tampilan Asli 1000209627.jpg + Editable + QR)
+    const mdhHost = document.getElementById('mdhAuthenticBody');
+    if (mdhHost) {
+      const md = state.mdh || {};
+      function ynSel(key, yesLabel) {
+        const yL = yesLabel || 'Ya';
+        const cur = md[key] || `${yL} / Tidak`;
+        if (!isUnlocked) {
+          if (cur === 'Tidak') return `<span class="mdh-yn-view"><del>${yL}</del> / <strong>Tidak</strong></span>`;
+          if (cur === yL) return `<span class="mdh-yn-view"><strong>${yL}</strong> / <del>Tidak</del></span>`;
+          return `<span class="mdh-yn-view">${escHtml(cur)}</span>`;
+        }
+        return `<select class="cell-input mdh-yn-sel" onchange="AsikeApp.updateMdh('${key}', this.value)">
+          <option value="${yL} / Tidak" ${cur === `${yL} / Tidak` ? 'selected' : ''}>${yL} / Tidak</option>
+          <option value="Tidak" ${cur === 'Tidak' ? 'selected' : ''}>Tidak (Coret ${yL})</option>
+          <option value="${yL}" ${cur === yL ? 'selected' : ''}>${yL} (Coret Tidak)</option>
+        </select>`;
+      }
+
+      mdhHost.innerHTML = `
+        <div class="mdh-main-title">PERNYATAAN KESEHATAN MARITIM</div>
+
+        <div class="mdh-intro-line">
+          Untuk dilengkapi dan diserahkan kepada Karantina Kesehatan oleh nakhoda kapal di Pelabuhan
+          <input class="cell-input mdh-inline-bold" ${dis} style="width:185px;" value="${escHtml(md.portSubmitted || '')}" oninput="AsikeApp.updateMdh('portSubmitted', this.value)" />
+        </div>
+
+        <table class="mdh-meta-tbl">
           <tr>
-            <td colspan="3">${qText}</td>
-            <td style="text-align:center;">
-              ${isUnlocked
-                ? `<select class="cell-input" style="text-align:center;" onchange="AsikeApp.updateMdh('${k}', this.value)">
-                    <option value="NO" ${md[k] === 'NO' ? 'selected' : ''}>NO (TIDAK)</option>
-                    <option value="YES" ${md[k] === 'YES' ? 'selected' : ''}>YES (YA)</option>
-                  </select>`
-                : `<strong>${escHtml(md[k])}</strong>`
-              }
-            </td>
+            <td style="width:21%;">Tanggal / Jam tiba</td>
+            <td style="width:29%;">: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.arrivalDateTime || '')}" oninput="AsikeApp.updateMdh('arrivalDateTime', this.value)" /></td>
+            <td style="width:17%;">Nama kapal</td>
+            <td style="width:33%;">: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.shipName || '')}" oninput="AsikeApp.updateMdh('shipName', this.value)" /></td>
           </tr>
-        `).join('')}
+          <tr>
+            <td>Nomor Registrasi / IMO</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.regImo || '')}" oninput="AsikeApp.updateMdh('regImo', this.value)" /></td>
+            <td>Bendera kapal</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.flag || '')}" oninput="AsikeApp.updateMdh('flag', this.value)" /></td>
+          </tr>
+          <tr>
+            <td>Datang dari pelabuhan</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.arrivingFrom || '')}" oninput="AsikeApp.updateMdh('arrivingFrom', this.value)" /></td>
+            <td>Berangkat ke</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.sailingTo || '')}" oninput="AsikeApp.updateMdh('sailingTo', this.value)" /></td>
+          </tr>
+          <tr>
+            <td>Gross tonnage (GT)</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.grossTonnage || '')}" oninput="AsikeApp.updateMdh('grossTonnage', this.value)" /></td>
+            <td>Nama Nakhoda</td>
+            <td>: <input class="cell-input mdh-meta-inp" ${dis} value="${escHtml(md.masterName || '')}" oninput="AsikeApp.updateMdh('masterName', this.value)" /></td>
+          </tr>
+        </table>
+
+        <div class="mdh-block">
+          <div class="mdh-line-flex">
+            <span>Apakah SSCEC / SSCC masih berlaku? ${ynSel('sscecValid', 'Ya')} &nbsp; Diterbitkan di</span>
+            <input class="cell-input mdh-dot-inp" ${dis} style="width:155px;" value="${escHtml(md.sscecIssuedAt || '')}" placeholder="..........................." oninput="AsikeApp.updateMdh('sscecIssuedAt', this.value)" />
+            <span>tanggal</span>
+            <input class="cell-input mdh-dot-inp" ${dis} style="width:130px;" value="${escHtml(md.sscecIssuedDate || '')}" placeholder="..........................." oninput="AsikeApp.updateMdh('sscecIssuedDate', this.value)" />
+          </div>
+          <div class="mdh-q-row">
+            <span>Diperlukan pemeriksaan ulang?</span>
+            <span class="mdh-q-ans">${ynSel('reinspectionNeeded', 'Ya')}</span>
+          </div>
+          <div class="mdh-q-row">
+            <span>Apakah kapal mengunjungi wilayah yang diidentifikasi terpapar penyakit oleh Organisasi Kesehatan Dunia (WHO)?</span>
+            <span class="mdh-q-ans">${ynSel('visitedWhoArea', 'Yes')}</span>
+          </div>
+          <div class="mdh-line-flex">
+            <span>Pelabuhan :</span>
+            <input class="cell-input mdh-dot-inp" ${dis} style="flex:1; min-width:140px;" value="${escHtml(md.whoPort || '')}" placeholder="............................................" oninput="AsikeApp.updateMdh('whoPort', this.value)" />
+            <span>Tanggal kunjungan</span>
+            <input class="cell-input mdh-dot-inp" ${dis} style="flex:1; min-width:130px;" value="${escHtml(md.whoVisitDate || '')}" placeholder="............................................" oninput="AsikeApp.updateMdh('whoVisitDate', this.value)" />
+          </div>
+          <div class="mdh-para">
+            Daftar pelabuhan sejak awal perjalanan dengan tanggal keberangkatan atau kurang dari 30 hari, mana yang lebih singkat :
+            <div class="mdh-port-line">
+              <input class="cell-input mdh-dot-inp mdh-full-inp" ${dis} value="${escHtml(md.portList30Days || '')}" oninput="AsikeApp.updateMdh('portList30Days', this.value)" />
+            </div>
+          </div>
+          <div class="mdh-para">
+            Atas permintaan institusi yang berwenang pada pelabuhan kedatangan, daftar ABK, daftar penumpang atau orang lain yang bergabung pada kapal sejak awal perjalanan atau dalam 30 hari terakhir, mana yang lebih singkat, termasuk semua pelabuhan yang dikunjungi selama jangka waktu tersebut (tambahkan nama tambahan pada jadwal terlampir berikut ini)
+          </div>
+          ${[1, 2, 3].map((n) => `
+            <div class="mdh-joined-row">
+              <span>(${n}) Nama</span>
+              <input class="cell-input mdh-dot-inp" ${dis} style="width:210px; font-weight:600;" value="${escHtml(md['joined' + n + 'Name'] || '')}" oninput="AsikeApp.updateMdh('joined${n}Name', this.value)" />
+              <span>bergabung dari (1)</span>
+              <input class="cell-input mdh-dot-inp" ${dis} style="width:72px;" value="${escHtml(md['joined' + n + 'From1'] || '')}" oninput="AsikeApp.updateMdh('joined${n}From1', this.value)" />
+              <span>(2)</span>
+              <input class="cell-input mdh-dot-inp" ${dis} style="width:72px;" value="${escHtml(md['joined' + n + 'From2'] || '')}" oninput="AsikeApp.updateMdh('joined${n}From2', this.value)" />
+              <span>(3)</span>
+              <input class="cell-input mdh-dot-inp" ${dis} style="width:72px;" value="${escHtml(md['joined' + n + 'From3'] || '')}" oninput="AsikeApp.updateMdh('joined${n}From3', this.value)" />
+            </div>
+          `).join('')}
+
+          <div class="mdh-counts-row">
+            <span>Jumlah ABK di dalam kapal : <input class="cell-input mdh-dot-inp" ${dis} style="width:65px; text-align:center; font-weight:700;" value="${escHtml(md.crewCount || '21')}" oninput="AsikeApp.updateMdh('crewCount', this.value)" /> orang</span>
+            <span>Jumlah penumpang : <input class="cell-input mdh-dot-inp" ${dis} style="width:75px; text-align:center; font-weight:700;" value="${escHtml(md.passengerCount || 'NIL')}" oninput="AsikeApp.updateMdh('passengerCount', this.value)" /> Orang</span>
+          </div>
+        </div>
+
+        <div class="mdh-sec-title">Pertanyaan Mengenai Kesehatan</div>
+
+        <table class="mdh-q-tbl">
+          <tr>
+            <td class="mdh-q-no">(1)</td>
+            <td class="mdh-q-txt">
+              Apakah ada orang yang meninggal di atas kapal selama dalam perjalanan yang bukan diakibatkan oleh kecelakaan ?
+              <div class="mdh-q-sub">Bila ya, jelaskan pada tabel terlampir. Jumlah seluruh kematian <input class="cell-input mdh-dot-inp" ${dis} style="width:85px;" value="${escHtml(md.q1Deaths || '')}" oninput="AsikeApp.updateMdh('q1Deaths', this.value)" /></div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q1', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(2)</td>
+            <td class="mdh-q-txt">
+              Apakah di atas kapal selama dalam perjalanan terdapat kasus penyakit yang anda duga karena penyakit menular ? (Dengan gejala demam (≥38°C) atau riwayat demam, batuk pilek, sesak napas, sakit tenggorok)
+              <div class="mdh-q-sub">Bila ya, jelaskan pada tabel terlampir.</div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q2', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(3)</td>
+            <td class="mdh-q-txt">
+              Apakah jumlah penumpang yang sakit selama pelayaran lebih besar dari biasanya/perkiraan?
+              <div class="mdh-q-sub">Berapa banyak orang yang sakit ? <input class="cell-input mdh-dot-inp" ${dis} style="width:85px;" value="${escHtml(md.q3SickCount || '')}" oninput="AsikeApp.updateMdh('q3SickCount', this.value)" /></div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q3', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(4)</td>
+            <td class="mdh-q-txt">
+              Apakah ada orang yang sakit di atas kapal saat ini ?
+              <div class="mdh-q-sub">Bila ya, jelaskan pada tabel terlampir</div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q4', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(5)</td>
+            <td class="mdh-q-txt">
+              Sudahkah dikonsultasikan dengan dokter praktek ?
+              <div class="mdh-q-sub">Bila ya, Jelaskan pengobatan medis dan anjurannya pada tabel terlampir.</div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q5', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(6)</td>
+            <td class="mdh-q-txt">
+              Apakah anda mengetahui kondisi di atas kapal yang dapat menimbulkan infeksi atau penyebaran penyakit ?
+              <div class="mdh-q-sub">Bila ya jelaskan pada table terlampir.</div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q6', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(7)</td>
+            <td class="mdh-q-txt">
+              Apakah tindakan sanitasi (karantina, isolasi, hapus hama, atau dekontaminasi) telah dilaksanakan di atas kapal ?
+              <div class="mdh-q-sub">Bila ya, uraikan jenis, tempat dan tanggal <input class="cell-input mdh-dot-inp" ${dis} style="width:155px;" value="${escHtml(md.q7SanitaryDetail || '')}" oninput="AsikeApp.updateMdh('q7SanitaryDetail', this.value)" /></div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q7', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(8)</td>
+            <td class="mdh-q-txt">
+              Apakah ada penumpang gelap yang ditemukan di atas kapal ?
+              <div class="mdh-q-sub">Bila ya, dimana mereka bergabung ke kapal (bila tahu) <input class="cell-input mdh-dot-inp" ${dis} style="width:140px;" value="${escHtml(md.q8StowawayDetail || '')}" oninput="AsikeApp.updateMdh('q8StowawayDetail', this.value)" /></div>
+            </td>
+            <td class="mdh-q-col">${ynSel('q8', 'Ya')}</td>
+          </tr>
+          <tr>
+            <td class="mdh-q-no">(9)</td>
+            <td class="mdh-q-txt">Apakah ada hewan atau hewan peliharaan yang sakit di atas kapal ?</td>
+            <td class="mdh-q-col">${ynSel('q9', 'Ya')}</td>
+          </tr>
+        </table>
+
+        <div class="mdh-notes-sec">
+          <div>Catatan : bila tidak ada dokter kapal, nakhoda harus menganggap gejala-gejala berikut ini sebagai dasar untuk mencurigai adanya penyakit menular:</div>
+          <div class="mdh-note-item">(a) Demam, menetap beberapa hari atau disertai (i) kelemahan; (ii) penurunan kesadaran; (iii) pembengkakan kelenjar; (iv) Ikterus; (v) batuk atau sesak nafas; (vi) perdarahan luar biasa; atau (vii) kelumpuhan.</div>
+          <div class="mdh-note-item">(b) Dengan atau tanpa demam : (i) kemerahan atau kulit melepuh; (ii) muntah hebat (selain mabuk laut); (iii) diare berat; atau (iv) kejang berulang;</div>
+        </div>
+
+        <div class="mdh-decl-line">
+          Dengan ini saya menyatakan bahwa penjelasan dan jawaban atas pertanyaan yang diberikan dalam Pernyataan Kesehatan Maritim ini (termasuk jawaban dalam table) adalah benar sesuai dengan pengetahuan dan keyakinan saya.
+        </div>
       `;
     }
 
@@ -1021,26 +1243,29 @@
 
   function updateMsdField(key, val) {
     if (!isUnlocked) return;
-    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { items: [] };
+    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { v51: true, equipment: [] };
     state.masterSailingDeclaration[key] = val;
     saveState();
+    if (key === 'masterName' || key === 'shipName') renderLetterheadsAndSignatures();
   }
 
   function updateMsdItem(idx, key, val) {
     if (!isUnlocked) return;
-    if (state.masterSailingDeclaration && state.masterSailingDeclaration.items[idx]) {
-      state.masterSailingDeclaration.items[idx][key] = val;
+    if (state.masterSailingDeclaration && state.masterSailingDeclaration.equipment[idx]) {
+      state.masterSailingDeclaration.equipment[idx][key] = val;
       saveState();
     }
   }
 
   function addMsdRow() {
     if (!isUnlocked) return;
-    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { items: [] };
-    state.masterSailingDeclaration.items.push({
-      no: state.masterSailingDeclaration.items.length + 1,
-      statement: 'Pernyataan tambahan kelaiklautan kapal.',
-      status: 'SESUAI / YA'
+    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { v51: true, equipment: [] };
+    state.masterSailingDeclaration.equipment.push({
+      id: 'eq_' + Date.now(),
+      nameId: 'Peralatan Tambahan',
+      nameEn: 'Additional Equipment',
+      testTime: '16 Des 2026 / ......... WIB',
+      remarks: 'BAIK & SIAP / GOOD'
     });
     saveState();
     renderClearance();
@@ -1048,8 +1273,8 @@
 
   function deleteMsdItem(idx) {
     if (!isUnlocked) return;
-    if (!confirm('Hapus poin pernyataan ini?')) return;
-    state.masterSailingDeclaration.items.splice(idx, 1);
+    if (!confirm('Hapus baris peralatan ini?')) return;
+    state.masterSailingDeclaration.equipment.splice(idx, 1);
     saveState();
     renderClearance();
   }
@@ -1058,6 +1283,7 @@
     if (!isUnlocked) return;
     state.mdh[key] = val;
     saveState();
+    if (key === 'masterName') renderLetterheadsAndSignatures();
   }
 
   function updateArr(arrName, idx, key, val) {
@@ -1370,8 +1596,17 @@
       const sp = document.createElement('span');
       sp.className = 'print-val';
       if (el.tagName === 'SELECT') {
-        const opt = el.options[el.selectedIndex];
-        sp.textContent = opt ? opt.textContent : el.value;
+        if (el.classList.contains('mdh-yn-sel')) {
+          const val = el.value;
+          const firstOpt = el.options[0] ? el.options[0].value : 'Ya / Tidak';
+          const yWord = firstOpt.startsWith('Yes') ? 'Yes' : 'Ya';
+          if (val === 'Tidak') sp.innerHTML = `<del>${yWord}</del> / <strong>Tidak</strong>`;
+          else if (val === yWord) sp.innerHTML = `<strong>${yWord}</strong> / <del>Tidak</del>`;
+          else sp.textContent = val;
+        } else {
+          const opt = el.options[el.selectedIndex];
+          sp.textContent = opt ? opt.textContent : el.value;
+        }
       } else {
         sp.textContent = el.value || '';
       }

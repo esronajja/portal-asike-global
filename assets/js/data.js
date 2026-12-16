@@ -5,7 +5,7 @@
  * ========================================================================= */
 window.ASIKE_DEFAULT_DATA = {
   meta: {
-    version: "5.0.0",
+    version: "5.1.0",
     vesselName: "MV. ASIKE GLOBAL",
     company: "PT. MANDIRI SEJAHTERA ABADI LINE",
     companyAddress: "JAKARTA — INDONESIA",
@@ -114,25 +114,44 @@ window.ASIKE_DEFAULT_DATA = {
   },
 
   masterSailingDeclaration: {
-    regulationRef: "Pasal 138 Undang-Undang Republik Indonesia No. 17 Tahun 2008 tentang Pelayaran",
-    portDeparture: "KRUENG GEUKUEH — LHOKSEUMAWE",
-    portDestination: "TELUK BAYUR — PADANG",
-    cargoOnboard: "PUPUK (FERTILIZER) — 5,500 MT",
-    draftFwd: "6.10 M",
-    draftAft: "6.45 M",
-    draftMean: "6.28 M",
-    totalCrew: "21 ORANG (LENGKAP & BERSERTIFIKAT)",
-    items: [
-      { no: 1, statement: "Kapal dalam keadaan laik laut (seaworthy), lambung, geladak, dan palka dalam kondisi kedap air serta tertutup rapat.", status: "SESUAI / YA" },
-      { no: 2, statement: "Muatan telah dimuat, diatur, dan diikat (lashing/trimming) sesuai dengan Cargo Manifest, Stowage Plan, dan batas garis muat (Load Line).", status: "SESUAI / YA" },
-      { no: 3, statement: "Stabilitas kapal telah dihitung dan memenuhi kriteria stabilitas aman untuk seluruh pelayaran menuju Pelabuhan Teluk Bayur — Padang.", status: "SESUAI / YA" },
-      { no: 4, statement: "Seluruh 21 awak kapal lengkap sesuai Safe Manning Certificate, memiliki Buku Pelaut dan sertifikat kompetensi (CoC/CoE/BST) yang masih berlaku.", status: "SESUAI / YA" },
-      { no: 5, statement: "Mesin induk (Hanshin LH41L), mesin bantu, kemudi, dan sistem permesinan telah diuji coba serta berfungsi dengan baik.", status: "SESUAI / YA" },
-      { no: 6, statement: "Peralatan navigasi (Peta Laut Pushidrosal, Radar, GPS, AIS, GMDSS/VHF) dan Passage Plan telah diperiksa dan siap digunakan.", status: "SESUAI / YA" },
-      { no: 7, statement: "Alat-alat keselamatan jiwa (Lifeboat, Liferaft, Lifejacket), pemadam kebakaran (FFA), dan perlengkapan medis/obat-obatan lengkap dan siap pakai.", status: "SESUAI / YA" },
-      { no: 8, statement: "Persediaan bahan bakar (bunker), minyak pelumas, air tawar, dan perbekalan cukup untuk pelayaran beserta cadangan keamanan.", status: "SESUAI / YA" }
+    v51: true,
+    companyTitle: "PT. MANDIRI SEJAHTERA ABADI LINE",
+    docTitleId: "SURAT PERNYATAAN NAKHODA TENTANG KEBERANGKATAN KAPAL",
+    docTitleEn: "(MASTER SAILING DECLARATION)",
+    legalIntro1: "Berdasarkan Pasal 138 Undang-Undang Pelayaran No. 17 Tahun 2008 / In accordance with Article 138 Shipping Act No. 17 Year 2008",
+    legalIntro2: "Nakhoda kapal yang akan berlayar wajib memastikan kapalnya telah memenuhi persyaratan kelaiklautan kapal dan melaporkan hal tersebut kepada Syahbandar.",
+    masterName: "WENSESLAUS S. ONTHONI",
+    shipName: "MV. ASIKE GLOBAL",
+    callSign: "POOT",
+    imoNumber: "9108582",
+    nationality: "INDONESIA",
+    dimensions: "98.66 × 18.00 × 11.40 / 7.00 m",
+    gtNt: "5,284.00 / 1,771.00",
+    portDeparture: "LHOKSEUMAWE",
+    nextPort: "TELUK BAYUR (PADANG)",
+    cargoOnBoard: "PUPUK (SESUAI MANIFEST)",
+    cargoOnDeck: "NIL",
+    dangerousGoods: "NIL",
+    departureDraft: "F: ......... m   M: ......... m   A: ......... m",
+    gmHeight: ".................. m",
+    cargoSecuring: "TERIKAT BAIK / SECURED",
+    totalCrew: "21 Orang (21 Persons)",
+    numOfficers: "7 Orang (7 Officers)",
+    ratingsCadets: "14 Orang (9 Rating + 5 Cadet)",
+    equipment: [
+      { id: "eq1", nameId: "Pintu-pintu & Bukaan-bukaan", nameEn: "Doors & Openings", testTime: "16 Des 2026 / ......... WIB", remarks: "BAIK & KEDAP / GOOD" },
+      { id: "eq2", nameId: "Permesinan Kapal & Kelistrikan", nameEn: "Machinery & Electricities", testTime: "16 Des 2026 / ......... WIB", remarks: "BAIK & SIAP / GOOD" },
+      { id: "eq3", nameId: "Peralatan Komunikasi & Navigasi", nameEn: "Communication & Navigation Equipment", testTime: "16 Des 2026 / ......... WIB", remarks: "BAIK & SIAP / GOOD" },
+      { id: "eq4", nameId: "Peralatan Keselamatan", nameEn: "Safety Equipment", testTime: "16 Des 2026 / ......... WIB", remarks: "LENGKAP & BAIK / GOOD" },
+      { id: "eq5", nameId: "Peralatan Pemadam Kebakaran", nameEn: "Fire Extinguisher Equipment", testTime: "16 Des 2026 / ......... WIB", remarks: "LENGKAP & BAIK / GOOD" },
+      { id: "eq6", nameId: "Alat Pemisah Minyak (OWS)", nameEn: "Oily Water Separator Equipment", testTime: "16 Des 2026 / ......... WIB", remarks: "BAIK / GOOD" },
+      { id: "eq7", nameId: "Alat Monitor Pembuangan Minyak (Khusus Tanker)", nameEn: "Oil Discharge Monitoring (Tanker)", testTime: "N/A (General Cargo / Bulk)", remarks: "N/A" }
     ],
-    closingNote: "Demikian Surat Pernyataan Nakhoda (Master Sailing Declaration) ini dibuat dengan sebenarnya sebagai pertanggungjawaban kelaiklautan kapal untuk penerbitan Surat Persetujuan Berlayar (SPB) dan proses clearance pelabuhan."
+    closingId: "Berdasarkan keterangan tersebut di atas, kapal telah memenuhi persyaratan kelaiklautan kapal dan memohon kepada Syahbandar untuk dapat diberikan Surat Persetujuan Berlayar (SPB).",
+    closingEn: "Based on the above statement, the ship has fully complied with seaworthiness requirements and requests the Harbour Master to grant a Sailing Permit.",
+    signPlaceDate: "Lhokseumawe, 16 Desember 2026",
+    noteLine1: "- Rute: Lhokseumawe (16 Des 2026) → Teluk Bayur / Padang (ETA 19 Des 2026)",
+    noteLine2: "- Muatan: Pupuk (Sesuai Manifest)"
   },
 
   voyageMemo: [
@@ -153,18 +172,38 @@ window.ASIKE_DEFAULT_DATA = {
   ],
 
   mdh: {
-    portArrival: "TELUK BAYUR — PADANG",
-    lastPort: "KRUENG GEUKUEH — LHOKSEUMAWE",
-    derattingCertNo: "KKP-JKT-2026-08421",
-    derattingIssued: "2026-08-14",
-    derattingExpiry: "2027-02-14",
-    q1_death: "NO",
-    q2_infectious: "NO",
-    q3_sick: "NO",
-    q4_medicalConsult: "NO",
-    q5_sanitary: "NO",
-    q6_stowaways: "NO",
-    q7_sickAnimals: "NO"
+    v51: true,
+    portSubmitted: "Teluk Bayur (Padang)",
+    arrivalDateTime: "19 Desember 2026",
+    shipName: "MV. ASIKE GLOBAL",
+    regImo: "21634-94-C / 9108582",
+    flag: "INDONESIA",
+    arrivingFrom: "LHOKSEUMAWE",
+    sailingTo: "TELUK BAYUR (PADANG)",
+    grossTonnage: "5,284.00 GT",
+    masterName: "WENSESLAUS S. ONTHONI",
+    sscecValid: "Ya / Tidak",
+    sscecIssuedAt: "",
+    sscecIssuedDate: "",
+    reinspectionNeeded: "Ya / Tidak",
+    visitedWhoArea: "Yes / Tidak",
+    whoPort: "",
+    whoVisitDate: "",
+    portList30Days: "Padang (19/11/2026) - Belawan (25/11/2026 s/d 02/12/2026) - Lhokseumawe (03/12/2026 s/d 16/12/2026)",
+    joined1Name: "SANDIKA ARIAN SAPUTRA", joined1From1: "", joined1From2: "", joined1From3: "",
+    joined2Name: "", joined2From1: "", joined2From2: "", joined2From3: "",
+    joined3Name: "", joined3From1: "", joined3From2: "", joined3From3: "",
+    crewCount: "21",
+    passengerCount: "NIL",
+    q1: "Ya / Tidak", q1Deaths: "",
+    q2: "Ya / Tidak",
+    q3: "Ya / Tidak", q3SickCount: "",
+    q4: "Ya / Tidak",
+    q5: "Ya / Tidak",
+    q6: "Ya / Tidak",
+    q7: "Ya / Tidak", q7SanitaryDetail: "",
+    q8: "Ya / Tidak", q8StowawayDetail: "",
+    q9: "Ya / Tidak"
   },
 
   // COMPLETE 21 CREW ROSTER — MV. ASIKE GLOBAL (Updated Dec 2026)
@@ -235,6 +274,6 @@ window.ASIKE_DEFAULT_DATA = {
   verifyHistory: [],
 
   securityLogs: [
-    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v5.0 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
+    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v5.1 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
   ]
 };

@@ -1512,6 +1512,344 @@ body.print-staging-clearance .clearance-subpanel {
   padding: 0 2px;
 }
 
+
+/* =========================================================================
+ * TAMPILAN DOKUMEN ASLI: MASTER SAILING DECLARATION & MDH INDONESIA (v5.1)
+ * ========================================================================= */
+.authentic-paper-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.authentic-paper {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 8px;
+  padding: 22px 24px 18px;
+  min-width: 720px;
+  max-width: 860px;
+  margin: 0 auto;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.authentic-paper .cell-input {
+  background: transparent;
+  border: 1px dashed rgba(19, 41, 75, 0.32);
+  color: #111111;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: inherit;
+}
+.authentic-paper .cell-input[disabled] {
+  border-color: transparent;
+  padding: 0;
+  color: inherit;
+}
+.authentic-paper .cell-input:focus {
+  background: #f0f9ff;
+  border-color: #0284c7;
+  box-shadow: none;
+}
+.authentic-paper .doc-sig-footer.authentic-footer {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 10px 0 0 0;
+  background: transparent;
+}
+
+/* --- MASTER SAILING DECLARATION (SESUAI GAMBAR 1000209626.jpg) --- */
+.msd-head { text-align: center; margin-bottom: 8px; }
+.msd-co-inp {
+  text-align: center;
+  color: #c8102e !important;
+  font-weight: 800 !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.4px;
+}
+.msd-title-inp {
+  text-align: center;
+  color: #0f172a !important;
+  font-weight: 900 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.3px;
+  margin-top: 1px;
+}
+.msd-sub-inp {
+  text-align: center;
+  color: #0e7490 !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  margin-top: 1px;
+}
+.msd-head-rule {
+  height: 2.5px;
+  background: #13294b;
+  margin: 6px 0 5px;
+}
+.msd-legal-inp {
+  text-align: center;
+  font-size: 10.2px !important;
+  color: #334155 !important;
+  line-height: 1.3;
+}
+
+table.msd-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 8px;
+}
+table.msd-table thead th {
+  background: #13294b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #13294b;
+  letter-spacing: 0.25px;
+}
+table.msd-grid-3 thead th:nth-child(2),
+table.msd-grid-3 thead th:nth-child(3) {
+  text-align: center;
+}
+table.msd-table tbody td {
+  border: 1px solid #cbd5e1;
+  padding: 4.5px 7px;
+  vertical-align: middle;
+  background: #ffffff;
+  color: #0f172a;
+}
+.msd-lbl-cell { background: #f8fafc !important; }
+.msd-lbl-id { font-size: 10.5px; font-weight: 700; color: #0f172a; line-height: 1.2; }
+.msd-lbl-en { font-size: 9px; font-style: italic; color: #64748b; line-height: 1.15; }
+.msd-val-inp { font-size: 10.5px !important; font-weight: 700 !important; color: #0f172a !important; }
+
+.msd-sec3-heading {
+  font-size: 10px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 6px 0 4px;
+}
+.msd-sec3-heading em { font-weight: 600; color: #334155; }
+.msd-eq-id { font-size: 10.5px !important; font-weight: 700 !important; color: #0f172a !important; display: block; }
+.msd-eq-en { font-size: 9px !important; font-style: italic; color: #64748b !important; display: block; }
+.msd-eq-time { font-size: 10.2px !important; text-align: center; color: #1e293b !important; }
+.msd-eq-rem { font-size: 10.2px !important; font-weight: 800 !important; text-align: center; color: #0f766e !important; }
+
+.msd-closing-callout {
+  border-left: 3.5px solid #13294b;
+  background: #f8fafc;
+  padding: 6px 10px;
+  margin: 7px 0 10px;
+}
+.msd-close-id { font-size: 10.3px !important; font-weight: 600 !important; color: #0f172a !important; }
+.msd-close-en { font-size: 9.6px !important; font-style: italic; color: #334155 !important; margin-top: 2px; }
+
+.msd-bottom-grid {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.msd-bottom-left {
+  display: table-cell;
+  width: 60%;
+  vertical-align: bottom;
+  padding-right: 16px;
+}
+.msd-bottom-right {
+  display: table-cell;
+  width: 40%;
+  vertical-align: bottom;
+  text-align: center;
+}
+.msd-notes-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  padding: 6px 9px;
+  margin-bottom: 8px;
+}
+.msd-notes-title { font-size: 10px; font-weight: 800; color: #334155; margin-bottom: 2px; }
+.msd-note-inp { font-size: 9.8px !important; color: #334155 !important; display: block; }
+.msd-sign-place-inp { text-align: center; font-size: 10.5px !important; font-weight: 800 !important; color: #0f172a !important; }
+.msd-sign-label { font-size: 10.2px; color: #334155; margin-bottom: 2px; }
+.msd-sign-img-wrap { height: 74px; display: flex; align-items: center; justify-content: center; margin: 2px 0; }
+.msd-sign-img-wrap img { max-height: 72px; max-width: 165px; object-fit: contain; }
+.msd-sign-name {
+  display: inline-block;
+  border-bottom: 1.5px solid #0f172a;
+  padding: 0 8px 1px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.msd-sign-sub { font-size: 9.5px; font-weight: 700; color: #334155; margin-top: 2px; }
+
+/* --- PERNYATAAN KESEHATAN MARITIM / MDH BAHASA INDONESIA (SESUAI GAMBAR 1000209627.jpg) --- */
+.mdh-paper {
+  font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+  color: #111111;
+  font-size: 11px;
+  line-height: 1.38;
+}
+.mdh-main-title {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #000000;
+  margin-bottom: 10px;
+}
+.mdh-intro-line {
+  font-size: 10.8px;
+  margin-bottom: 4px;
+}
+.mdh-inline-bold {
+  display: inline-block !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  color: #000000 !important;
+  border-bottom: 1px dotted #64748b !important;
+}
+table.mdh-meta-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+  font-size: 10.8px;
+}
+table.mdh-meta-tbl td {
+  padding: 1.5px 2px;
+  border: none;
+  color: #000000;
+  vertical-align: middle;
+}
+.mdh-meta-inp {
+  display: inline-block !important;
+  width: 90% !important;
+  font-weight: 700 !important;
+  font-size: 10.8px !important;
+  color: #000000 !important;
+}
+.mdh-block { font-size: 10.5px; line-height: 1.42; }
+.mdh-line-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.mdh-q-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+.mdh-q-ans { white-space: nowrap; flex-shrink: 0; font-size: 10.5px; }
+.mdh-dot-inp {
+  display: inline-block !important;
+  border: none !important;
+  border-bottom: 1px dotted #334155 !important;
+  border-radius: 0 !important;
+  font-size: 10.5px !important;
+  color: #000000 !important;
+  padding: 0 3px !important;
+}
+.mdh-full-inp { width: 100% !important; font-weight: 600 !important; }
+.mdh-para { margin: 4px 0; text-align: justify; }
+.mdh-port-line { margin-top: 2px; }
+.mdh-joined-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-left: 14px;
+  margin-bottom: 2px;
+}
+.mdh-counts-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 4px;
+  padding-right: 40px;
+}
+.mdh-sec-title {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #000000;
+  margin: 6px 0 6px;
+}
+table.mdh-q-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.3px;
+  line-height: 1.32;
+  margin-bottom: 8px;
+}
+table.mdh-q-tbl td {
+  border: none;
+  padding: 2px 2px;
+  vertical-align: top;
+  color: #000000;
+}
+.mdh-q-no { width: 26px; white-space: nowrap; }
+.mdh-q-txt { padding-right: 10px !important; }
+.mdh-q-sub { margin-top: 1px; }
+.mdh-q-col { width: 92px; text-align: right; white-space: nowrap; }
+.mdh-yn-sel {
+  width: auto !important;
+  min-width: 78px;
+  font-size: 10px !important;
+  color: #000000 !important;
+  background: #f8fafc !important;
+  border: 1px solid #94a3b8 !important;
+}
+.mdh-yn-view { white-space: nowrap; }
+
+.mdh-notes-sec {
+  font-size: 10px;
+  line-height: 1.32;
+  margin: 6px 0 8px;
+  color: #111111;
+}
+.mdh-note-item { padding-left: 18px; margin-top: 2px; }
+.mdh-decl-line {
+  font-size: 10.4px;
+  line-height: 1.35;
+  margin: 6px 0 8px;
+  color: #000000;
+}
+.mdh-bottom-grid {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.mdh-bottom-left {
+  display: table-cell;
+  width: 60%;
+  vertical-align: bottom;
+  padding-right: 14px;
+}
+.mdh-bottom-right {
+  display: table-cell;
+  width: 40%;
+  vertical-align: bottom;
+  text-align: center;
+}
+.mdh-sign-label { font-size: 10.5px; font-weight: 700; color: #000000; }
+.mdh-sign-img-wrap { height: 74px; display: flex; align-items: center; justify-content: center; margin: 2px 0; }
+.mdh-sign-img-wrap img { max-height: 72px; max-width: 165px; object-fit: contain; }
+.mdh-sign-name { font-size: 11px; font-weight: 800; color: #000000; }
+
 /* GPS CARD STYLING */
 .gps-readout-box {
   background: #060b16;
@@ -1943,6 +2281,95 @@ button, .btn, .nav-btn, .subtab-btn {
     padding: 3.6px 5px !important;
     line-height: 1.24 !important;
   }
+
+
+  /* =========================================================================
+   * PRINT CALIBRATION: AUTHENTIC MSD (1000209626) & MDH (1000209627) — 1 HVS PAGE
+   * ========================================================================= */
+  .authentic-paper-wrap {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .authentic-paper {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* MSD Print Sizing */
+  .sheet-msd-auth .msd-head { margin-bottom: 5px !important; }
+  .sheet-msd-auth .msd-head-co .print-val { font-size: 10.5pt !important; font-weight: 800 !important; color: #c8102e !important; }
+  .sheet-msd-auth .msd-head-title .print-val { font-size: 12pt !important; font-weight: 900 !important; color: #0f172a !important; }
+  .sheet-msd-auth .msd-head-sub .print-val { font-size: 9.2pt !important; font-weight: 800 !important; color: #0e7490 !important; }
+  .sheet-msd-auth .msd-head-rule { height: 2px !important; margin: 4px 0 4px !important; }
+  .sheet-msd-auth .msd-legal .print-val { font-size: 7.4pt !important; color: #334155 !important; }
+
+  .sheet-msd-auth table.msd-table { margin-bottom: 6px !important; }
+  .sheet-msd-auth table.msd-table thead th {
+    background: #13294b !important;
+    color: #ffffff !important;
+    font-size: 7.6pt !important;
+    padding: 4px 6px !important;
+  }
+  .sheet-msd-auth table.msd-table tbody td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px 5.5px !important;
+  }
+  .sheet-msd-auth .msd-lbl-id { font-size: 7.8pt !important; }
+  .sheet-msd-auth .msd-lbl-en { font-size: 6.6pt !important; }
+  .sheet-msd-auth .msd-val-cell .print-val { font-size: 7.9pt !important; font-weight: 700 !important; }
+  .sheet-msd-auth .msd-sec3-heading { font-size: 7.6pt !important; margin: 5px 0 3px !important; }
+  .sheet-msd-auth .msd-grid-3 .print-val { font-size: 7.6pt !important; }
+  .sheet-msd-auth .msd-eq-id + .print-val { display: block !important; font-weight: 700 !important; }
+  .sheet-msd-auth .msd-eq-en + .print-val { display: block !important; font-size: 6.6pt !important; font-style: italic !important; color: #64748b !important; }
+  .sheet-msd-auth .msd-eq-rem + .print-val { font-weight: 800 !important; color: #0f766e !important; }
+  .sheet-msd-auth .msd-closing-callout { padding: 4.5px 8px !important; margin: 5px 0 7px !important; }
+  .sheet-msd-auth .msd-close-id + .print-val { font-size: 7.6pt !important; font-weight: 600 !important; }
+  .sheet-msd-auth .msd-close-en + .print-val { font-size: 7.1pt !important; font-style: italic !important; color: #334155 !important; }
+  .sheet-msd-auth .msd-notes-box { padding: 4px 7px !important; margin-bottom: 6px !important; }
+  .sheet-msd-auth .msd-notes-title { font-size: 7.4pt !important; }
+  .sheet-msd-auth .msd-note-inp + .print-val { display: block !important; font-size: 7.2pt !important; }
+  .sheet-msd-auth .msd-sign-place-inp + .print-val { font-size: 8pt !important; font-weight: 800 !important; }
+  .sheet-msd-auth .msd-sign-label { font-size: 7.6pt !important; }
+  .sheet-msd-auth .msd-sign-img-wrap { height: 64px !important; }
+  .sheet-msd-auth .msd-sign-img-wrap img { max-height: 62px !important; }
+  .sheet-msd-auth .msd-sign-name { font-size: 8.5pt !important; }
+  .sheet-msd-auth .msd-sign-sub { font-size: 7.3pt !important; }
+
+  /* MDH Print Sizing (Clean 1-Page A4 Fit for All 9 Questions + Notes + QR + Signature) */
+  .sheet-mdh-auth .mdh-paper { font-size: 7.7pt !important; line-height: 1.24 !important; }
+  .sheet-mdh-auth .mdh-main-title { font-size: 11.5pt !important; margin-bottom: 6px !important; }
+  .sheet-mdh-auth .mdh-intro-line { font-size: 7.7pt !important; margin-bottom: 3px !important; }
+  .sheet-mdh-auth .mdh-inline-bold + .print-val { font-weight: 700 !important; border-bottom: 1px dotted #333 !important; padding: 0 3px !important; }
+  .sheet-mdh-auth table.mdh-meta-tbl { font-size: 7.7pt !important; margin-bottom: 6px !important; }
+  .sheet-mdh-auth table.mdh-meta-tbl td { padding: 1px 2px !important; }
+  .sheet-mdh-auth .mdh-meta-inp + .print-val { font-weight: 700 !important; }
+  .sheet-mdh-auth .mdh-block { font-size: 7.5pt !important; line-height: 1.26 !important; }
+  .sheet-mdh-auth .mdh-dot-inp + .print-val {
+    display: inline-block !important;
+    min-width: 48px !important;
+    border-bottom: 1px dotted #333 !important;
+    padding: 0 2px !important;
+  }
+  .sheet-mdh-auth .mdh-full-inp + .print-val { display: block !important; width: 100% !important; font-weight: 600 !important; }
+  .sheet-mdh-auth .mdh-counts-row { margin: 5px 0 3px !important; }
+  .sheet-mdh-auth .mdh-sec-title { font-size: 9.2pt !important; margin: 4px 0 4px !important; }
+  .sheet-mdh-auth table.mdh-q-tbl { font-size: 7.4pt !important; line-height: 1.2 !important; margin-bottom: 5px !important; }
+  .sheet-mdh-auth table.mdh-q-tbl td { padding: 1.2px 2px !important; }
+  .sheet-mdh-auth .mdh-notes-sec { font-size: 7pt !important; line-height: 1.2 !important; margin: 4px 0 5px !important; }
+  .sheet-mdh-auth .mdh-decl-line { font-size: 7.4pt !important; line-height: 1.22 !important; margin: 4px 0 6px !important; }
+  .sheet-mdh-auth .mdh-sign-label { font-size: 7.8pt !important; }
+  .sheet-mdh-auth .mdh-sign-img-wrap { height: 64px !important; }
+  .sheet-mdh-auth .mdh-sign-img-wrap img { max-height: 62px !important; }
+  .sheet-mdh-auth .mdh-sign-name { font-size: 8.2pt !important; }
+  .sheet-mdh-auth .doc-verify-card { padding: 4px 6px !important; }
+  .sheet-mdh-auth .verify-qr-frame { width: 92px !important; }
+  .sheet-mdh-auth .verify-qr-frame img.qr-hd-img { width: 88px !important; height: 88px !important; }
 
   .sheet-21rows table.data-table thead th {
     font-size: 8.2pt !important;
