@@ -1,6 +1,6 @@
 /* =========================================================================
  * ASIKE-OS v4.4 — Core Maritime Portal Engine
- * Password Edit Mode : 301298
+ * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
@@ -8,7 +8,9 @@
   'use strict';
 
   const STORAGE_KEY = 'asike_global_portal_v42';
-  const MASTER_PIN = '301298';
+  const IDLE_LOCK_MS = 15 * 60 * 1000; // Auto-lock Edit Mode after 15 min idle
+  let idleTimer = null;
+  let lockoutInterval = null;
 
   // Official Embedded Maritime Assets (Uploaded by Esron Stepanus)
   const DEFAULT_ASSETS = {
@@ -131,10 +133,56 @@
     }
   }
 
-  // ---------- AUTHENTICATION (PIN: 301298) ----------
+  // ---------- HARDENED CRYPTOGRAPHIC AUTHENTICATION (SHA-256 + BRUTE-FORCE LOCKOUT) ----------
+  function resetIdleAutoLock() {
+    if (idleTimer) clearTimeout(idleTimer);
+    if (!isUnlocked) return;
+    idleTimer = setTimeout(() => {
+      if (isUnlocked) {
+        isUnlocked = false;
+        applyEditLockUI();
+        addSecurityLog('AUTO_IDLE_LOCK', 'OK', 'Sesi edit otomatis dikunci setelah 15 menit tidak aktif');
+        saveState(true);
+        renderAll();
+        showToast('🔒 Sesi edit dikunci otomatis (tidak aktif 15 menit).');
+      }
+    }, IDLE_LOCK_MS);
+  }
+
+  function updateLockoutCountdownUI() {
+    if (lockoutInterval) {
+      clearInterval(lockoutInterval);
+      lockoutInterval = null;
+    }
+    const err = document.getElementById('pinErrorMsg');
+    const btn = document.getElementById('pinSubmitBtn');
+    const input = document.getElementById('pinInput');
+    const check = () => {
+      const rem = global.AsikeSecurity ? global.AsikeSecurity.getLockoutRemainingSec() : 0;
+      if (rem > 0) {
+        if (err) err.textContent = `[TERKUNCI] Terlalu banyak percobaan salah. Coba lagi dalam ${rem} detik.`;
+        if (btn) btn.disabled = true;
+        if (input) input.disabled = true;
+      } else {
+        if (btn) btn.disabled = false;
+        if (input) input.disabled = false;
+        if (lockoutInterval) {
+          clearInterval(lockoutInterval);
+          lockoutInterval = null;
+          if (err) err.textContent = '';
+        }
+      }
+    };
+    check();
+    if (global.AsikeSecurity && global.AsikeSecurity.getLockoutRemainingSec() > 0) {
+      lockoutInterval = setInterval(check, 1000);
+    }
+  }
+
   function handleAuthClick() {
     if (isUnlocked) {
       isUnlocked = false;
+      if (idleTimer) clearTimeout(idleTimer);
       applyEditLockUI();
       addSecurityLog('LOCK_SESSION', 'OK', 'Sesi edit dikunci kembali ke Read-Only Mode');
       saveState(true);
@@ -147,34 +195,55 @@
       if (err) err.textContent = '';
       if (input) input.value = '';
       if (modal) modal.classList.add('show');
-      setTimeout(() => { if (input) input.focus(); }, 60);
+      updateLockoutCountdownUI();
+      setTimeout(() => { if (input && !input.disabled) input.focus(); }, 60);
     }
   }
 
   function closeAuthModal() {
     const modal = document.getElementById('authModal');
     if (modal) modal.classList.remove('show');
+    if (lockoutInterval) {
+      clearInterval(lockoutInterval);
+      lockoutInterval = null;
+    }
   }
 
   function verifyPin() {
     const input = document.getElementById('pinInput');
     const err = document.getElementById('pinErrorMsg');
+    const sec = global.AsikeSecurity;
+    if (!sec) return showToast('Modul keamanan belum termuat.', true);
+
+    const remLock = sec.getLockoutRemainingSec();
+    if (remLock > 0) {
+      updateLockoutCountdownUI();
+      return;
+    }
+
     const val = (input ? input.value : '').trim();
-    if (val === MASTER_PIN) {
+    if (sec.verifyOfficerPin(val)) {
+      sec.resetLockout();
       isUnlocked = true;
       closeAuthModal();
       applyEditLockUI();
-      addSecurityLog('SUDO_UNLOCK', 'SUCCESS', 'Akses ROOT EDIT dibuka oleh Perwira (PIN Valid)');
+      resetIdleAutoLock();
+      addSecurityLog('SUDO_UNLOCK', 'SUCCESS', 'Autentikasi SHA-256 berhasil — Akses ROOT EDIT aktif (auto-lock 15 mnt)');
       saveState(true);
       renderAll();
-      showToast('🔓 ROOT EDIT MODE AKTIF — Semua berkas siap diedit & Auto-Save!');
+      showToast('🔓 ROOT EDIT MODE AKTIF — Dilindungi SHA-256 & Auto-Lock 15 menit!');
     } else {
-      if (err) err.textContent = '[ACCESS DENIED] Password salah! Percobaan dicatat di Security Log.';
-      addSecurityLog('SUDO_FAILED', 'ALERT', `Percobaan PIN salah (${val.length} digit)`);
+      const failInfo = sec.recordFailedAttempt();
+      if (failInfo.locked) {
+        addSecurityLog('BRUTE_FORCE_LOCKOUT', 'ALERT', `5x gagal login — akses terkunci ${failInfo.lockSeconds} detik`);
+        updateLockoutCountdownUI();
+      } else {
+        if (err) err.textContent = `[ACCESS DENIED] Kode login salah! Sisa percobaan: ${failInfo.remainingAttempts}x.`;
+        addSecurityLog('SUDO_FAILED', 'ALERT', `Percobaan kode login salah (${val.length} karakter)`);
+      }
       saveState(true);
       renderSecurityLogs();
-    if (global.AsikeVerify) global.AsikeVerify.renderHistoryTable();
-      if (input) { input.value = ''; input.focus(); }
+      if (input) { input.value = ''; if (!input.disabled) input.focus(); }
     }
   }
 
@@ -365,6 +434,7 @@
     // - second_only (Obat, Pemakaian Obat, Crew List, Dokumen Crew) -> TTD & Stempel Mualim II (Esron Stepanus) SAJA
     const masterSrc = getAssetSrc('master');
     const secondSrc = getAssetSrc('secondOfficer');
+    const docPlace = (global.AsikeGeo && global.AsikeGeo.getActiveDocPlace) ? global.AsikeGeo.getActiveDocPlace() : 'Di Kapal';
     const posFooterText = hasGps ? `GPS: ${loc.dmsLat} / ${loc.dmsLon} | ` : '';
 
     document.querySelectorAll('.doc-sig-footer').forEach((sf) => {
@@ -378,7 +448,7 @@
         previewLabel = '🖋️ PENGESAHAN & VERIFIKASI QR — TTD KAPTEN (MASTER)';
         sigBoxHtml = `
           <div class="sig-box-official">
-            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
+            <div class="sig-role">${escHtml(docPlace)}, ${escHtml(docDate)}<br/>Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
             <div class="sig-img-wrap">
               <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
             </div>
@@ -390,7 +460,7 @@
         previewLabel = '🖋️ PENGESAHAN & VERIFIKASI QR — TTD MUALIM II (SECOND OFFICER)';
         sigBoxHtml = `
           <div class="sig-box-official">
-            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Dibuat / Mengetahui Oleh,<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
+            <div class="sig-role">${escHtml(docPlace)}, ${escHtml(docDate)}<br/>Dibuat / Mengetahui Oleh,<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
             <div class="sig-img-wrap">
               <img class="sig-graphic" src="${secondSrc}" style="transform:scale(${(s.secondScale || 100) / 100});" alt="Tanda Tangan Mualim II" />
             </div>
@@ -693,7 +763,7 @@
   }
 
   function recordMedicineUsage() {
-    if (!isUnlocked) return showToast('Buka Password 301298 terlebih dahulu!', true);
+    if (!isUnlocked) return showToast('Buka Mode Edit (Login Developer) terlebih dahulu!', true);
     const crewName = (document.getElementById('logCrewSelect') || {}).value;
     const medIdx = Number((document.getElementById('logMedSelect') || {}).value);
     const qty = Math.max(1, Number((document.getElementById('logMedQty') || {}).value) || 1);
@@ -819,6 +889,7 @@
     if (nt) { nt.value = state.meta.noticeText || ''; nt.disabled = !isUnlocked; }
 
     renderSecurityLogs();
+    if (global.AsikeVerify) global.AsikeVerify.renderHistoryTable();
   }
 
   function renderSecurityLogs() {
@@ -954,7 +1025,7 @@
 
   // ---------- SIGNATURE UPLOAD & TOUCH DRAW PAD ----------
   function uploadImage(event, slot) {
-    if (!isUnlocked) return showToast('Buka PIN 301298 dulu!', true);
+    if (!isUnlocked) return showToast('Buka Mode Edit (Login Developer) terlebih dahulu!', true);
     const file = event.target.files && event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1215,6 +1286,9 @@
     });
     window.addEventListener('afterprint', function () {
       document.body.dataset.printMode = 'single';
+    });
+    ['click', 'keydown', 'input', 'touchstart'].forEach((evt) => {
+      document.addEventListener(evt, () => { if (isUnlocked) resetIdleAutoLock(); }, { passive: true });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {

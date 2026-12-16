@@ -1,7 +1,9 @@
 /* =========================================================================
- * ASIKE-OS v4.5 — Sistem Verifikasi Keaslian Dokumen Digital (QR + Kode Unik)
- * Vessel   : MV. ASIKE GLOBAL — PT. MANDIRI SEJAHTERA ABADI LINE
- * Developer: ESRON STEPANUS (Second Officer)
+ * ASIKE-OS v4.6 — Sistem Verifikasi Keaslian Dokumen Kriptografi SHA-256
+ * - Kode Unik Acak + Checksum Internal (AG-YYMM-XXXX-XXXX-CCCC)
+ * - Tanda Tangan Digital SHA-256 Anti-Manipulasi pada Tautan QR (?k=...)
+ * - Sertifikat Keaslian Profesional Modern (Non-Linux)
+ * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
 (function (global) {
   'use strict';
@@ -10,63 +12,60 @@
     CL_CHECKLIST: {
       title: 'Berkas Clearance In / Out Pelabuhan Teluk Bayur — Padang',
       category: 'Clearance Pelabuhan',
-      signerRole: 'NAKHODA (MASTER)',
+      signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
     },
     CL_VOYAGE: {
       title: 'Voyage Memo — Riwayat Pelabuhan Terakhir',
       category: 'Clearance Pelabuhan',
-      signerRole: 'NAKHODA (MASTER)',
+      signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
     },
     CL_NILLIST: {
       title: 'General Nil List Declaration',
       category: 'Clearance Pelabuhan',
-      signerRole: 'NAKHODA (MASTER)',
+      signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
     },
     CL_MDH: {
       title: 'Maritime Declaration of Health (MDH)',
       category: 'Clearance Kesehatan Maritim',
-      signerRole: 'NAKHODA (MASTER)',
+      signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
     },
     CL_VACCINE: {
       title: 'Crew Vaccination List (21 Awak Kapal)',
       category: 'Clearance Kesehatan Maritim',
-      signerRole: 'NAKHODA (MASTER)',
+      signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
     },
     MED_INVENTORY: {
       title: 'Daftar Inventaris Obat-Obatan & P3K Kapal (Kamar Mualim 2)',
       category: 'Administrasi Medis Kapal',
-      signerRole: 'MUALIM II (SECOND OFFICER)',
+      signerRole: 'Mualim II (Second Officer)',
       signerKey: 'secondOfficerName'
     },
     MED_USAGE: {
       title: 'Log Pemakaian Obat Harian Awak Kapal',
       category: 'Administrasi Medis Kapal',
-      signerRole: 'MUALIM II (SECOND OFFICER)',
+      signerRole: 'Mualim II (Second Officer)',
       signerKey: 'secondOfficerName'
     },
     CREW_LIST: {
       title: 'Crew List — Daftar Awak Kapal MV. ASIKE GLOBAL (21 Orang)',
       category: 'Administrasi Awak Kapal',
-      signerRole: 'MUALIM II (SECOND OFFICER)',
+      signerRole: 'Mualim II (Second Officer)',
       signerKey: 'secondOfficerName'
     },
     CREW_DOCS: {
       title: 'Rekapitulasi Masa Berlaku Dokumen Awak Kapal',
       category: 'Sertifikasi & Dokumen Kru',
-      signerRole: 'MUALIM II (SECOND OFFICER)',
+      signerRole: 'Mualim II (Second Officer)',
       signerKey: 'secondOfficerName'
     }
   };
 
-  // Unambiguous alphanumeric characters (no 0, O, 1, I, L) for crystal-clear reading
   const CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-
-  // Active in-memory map: docKey -> { code, tsCompact, tsReadable, url }
   const activeCodes = {};
 
   function randomChunk(len) {
@@ -74,13 +73,9 @@
     if (global.crypto && global.crypto.getRandomValues) {
       const buf = new Uint32Array(len);
       global.crypto.getRandomValues(buf);
-      for (let i = 0; i < len; i++) {
-        out += CHARS[buf[i] % CHARS.length];
-      }
+      for (let i = 0; i < len; i++) out += CHARS[buf[i] % CHARS.length];
     } else {
-      for (let i = 0; i < len; i++) {
-        out += CHARS[Math.floor(Math.random() * CHARS.length)];
-      }
+      for (let i = 0; i < len; i++) out += CHARS[Math.floor(Math.random() * CHARS.length)];
     }
     return out;
   }
@@ -91,7 +86,7 @@
   }
 
   function formatReadableFromCompact(ts) {
-    if (!ts || !/^\d{12}$/.test(ts)) return 'Waktu Penerbitan Resmi';
+    if (!ts || !/^\d{12}$/.test(ts)) return 'Terverifikasi Sesuai Kode Unik';
     const months = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -106,7 +101,7 @@
 
   function getBaseVerifyOrigin() {
     if (global.location && /^https?:$/.test(global.location.protocol) && global.location.hostname && global.location.hostname !== 'localhost') {
-      return `${global.location.origin}${global.location.pathname}`;
+      return `https://${global.location.host}${global.location.pathname}`;
     }
     return 'https://asikeglobal.my.id/';
   }
@@ -117,13 +112,22 @@
     const now = new Date();
     const yy = String(now.getFullYear()).slice(-2);
     const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const code = `AG-${yy}${mm}-${randomChunk(4)}-${randomChunk(4)}`;
+    const codeBase = `AG-${yy}${mm}-${randomChunk(4)}-${randomChunk(4)}`;
+    const chk = global.AsikeSecurity ? global.AsikeSecurity.computeCodeChecksum(codeBase, key) : '0000';
+    const code = `${codeBase}-${chk}`;
+
     const tsCompact = formatCompactNow(now);
     const tsReadable = formatReadableFromCompact(tsCompact);
     const signerCode = info.signerKey === 'masterName' ? 'M' : '2O';
+    const rawPlace = (global.AsikeGeo && global.AsikeGeo.getActiveDocPlace) ? global.AsikeGeo.getActiveDocPlace() : 'Di Kapal';
+    const place = String(rawPlace || 'Di Kapal').trim().slice(0, 32);
+
+    const sig = global.AsikeSecurity
+      ? global.AsikeSecurity.signDocumentPayload({ code, docKey: key, tsCompact, signerCode, place })
+      : '';
 
     const base = getBaseVerifyOrigin();
-    const url = `${base}?v=${encodeURIComponent(code)}&d=${encodeURIComponent(key)}&t=${encodeURIComponent(tsCompact)}&s=${signerCode}`;
+    const url = `${base}?v=${encodeURIComponent(code)}&d=${encodeURIComponent(key)}&t=${encodeURIComponent(tsCompact)}&s=${signerCode}&p=${encodeURIComponent(place)}&k=${encodeURIComponent(sig)}`;
 
     const entry = {
       docKey: key,
@@ -132,6 +136,8 @@
       tsCompact,
       tsReadable,
       signerCode,
+      place,
+      sig,
       url
     };
     activeCodes[key] = entry;
@@ -145,9 +151,11 @@
         docTitle: info.title,
         tsCompact,
         tsReadable,
-        signerCode
+        signerCode,
+        place,
+        sig
       });
-      if (st.verifyHistory.length > 35) st.verifyHistory.length = 35;
+      if (st.verifyHistory.length > 40) st.verifyHistory.length = 40;
       global.AsikeApp.saveState(true);
     }
 
@@ -156,9 +164,7 @@
 
   function getOrCreateCode(docKey) {
     const key = DOC_CATALOG[docKey] ? docKey : 'CREW_LIST';
-    if (!activeCodes[key]) {
-      return generateCode(key, false);
-    }
+    if (!activeCodes[key]) return generateCode(key, false);
     return activeCodes[key];
   }
 
@@ -171,12 +177,12 @@
       <div class="doc-verify-card" data-verify-doc="${esc(entry.docKey)}">
         <div class="verify-qr-frame">${qrSvg}</div>
         <div class="verify-meta-col">
-          <div class="verify-badge-mini">VERIFIKASI KEASLIAN DOKUMEN</div>
+          <div class="verify-badge-mini">VERIFIKASI KEASLIAN DOKUMEN • SHA-256</div>
           <div class="verify-code-val">${esc(entry.code)}</div>
           <div class="verify-desc-text">
-            Pindai kode QR untuk memverifikasi keaslian dokumen resmi milik <strong>MV. ASIKE GLOBAL</strong> (PT. Mandiri Sejahtera Abadi Line).
+            Pindai kode QR untuk memastikan keaslian dokumen resmi milik <strong>MV. ASIKE GLOBAL</strong> (PT. Mandiri Sejahtera Abadi Line).
           </div>
-          <div class="verify-stamp-line">STATUS: <strong>ASLI &amp; SAH</strong> • ${esc(entry.tsReadable)}</div>
+          <div class="verify-stamp-line">STATUS: <strong>TERSEGEL DIGITAL</strong> • ${esc(entry.tsReadable)}</div>
         </div>
       </div>
     `;
@@ -190,10 +196,10 @@
   }
 
   function regenerateSinglePreview(docKey) {
-    generateCode(docKey, false);
+    const e = generateCode(docKey, false);
     if (global.AsikeApp) {
       global.AsikeApp.renderLetterheadsAndSignatures();
-      global.AsikeApp.showToast(`🔐 Kode verifikasi acak baru diterbitkan: ${activeCodes[docKey].code}`);
+      global.AsikeApp.showToast(`🔐 Kode unik kriptografi baru: ${e.code}`);
     }
   }
 
@@ -203,15 +209,28 @@
 
     const st = global.AsikeApp && global.AsikeApp.getState ? global.AsikeApp.getState() : global.ASIKE_DEFAULT_DATA;
     const m = st.meta || {};
+    const esc = global.AsikeApp ? global.AsikeApp.escHtml : (x) => String(x || '');
+
     const code = String(params.code || '').trim().toUpperCase();
     const docKey = DOC_CATALOG[params.docKey] ? params.docKey : 'CREW_LIST';
     const docInfo = DOC_CATALOG[docKey];
     const tsReadable = params.tsReadable || formatReadableFromCompact(params.tsCompact);
+    const place = String(params.place || 'Di Kapal').trim();
     const isMaster = params.signerCode === 'M' || docInfo.signerKey === 'masterName';
     const signerName = isMaster ? (m.masterName || 'WENSESLAUS S. ONTHONI') : (m.secondOfficerName || 'ESRON STEPANUS');
     const signerTitle = isMaster ? 'Nakhoda (Master)' : 'Mualim II (Second Officer)';
     const logoSrc = (global.AsikeApp && global.AsikeApp.getAssetSrc) ? global.AsikeApp.getAssetSrc('logo') : 'assets/img/logo-msal.png';
-    const isValidFormat = /^AG-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code);
+
+    const check = global.AsikeSecurity
+      ? global.AsikeSecurity.verifyDocumentPayload({
+          code,
+          docKey,
+          tsCompact: params.tsCompact || '',
+          signerCode: params.signerCode || '',
+          place: params.place || '',
+          sig: params.sig || ''
+        })
+      : { valid: false, level: 'INVALID_FORMAT', reason: 'Modul keamanan belum termuat.' };
 
     const setTxt = (id, txt) => {
       const el = document.getElementById(id);
@@ -221,45 +240,116 @@
     const logoEl = document.getElementById('vrfLogoImg');
     if (logoEl) logoEl.src = logoSrc;
 
-    const statusBox = document.getElementById('vrfStatusPill');
+    const bannerEl = document.getElementById('vrfStatusBanner');
+    const badgeEl = document.getElementById('vrfStatusBadge');
     const titleEl = document.getElementById('vrfHeadline');
     const stmtEl = document.getElementById('vrfStatement');
+    const cryptoEl = document.getElementById('vrfCryptoStatus');
+    const sealEl = document.getElementById('vrfSealStatus');
 
-    if (isValidFormat) {
-      if (statusBox) {
-        statusBox.className = 'vrf-status-pill valid';
-        statusBox.textContent = '✔ DOKUMEN TERVERIFIKASI ASLI & SAH';
-      }
-      if (titleEl) titleEl.textContent = 'Sertifikat Keaslian Dokumen Maritim';
+    if (check.valid) {
+      if (bannerEl) bannerEl.className = 'cert-status-banner is-valid';
+      if (badgeEl) badgeEl.textContent = check.level === 'CRYPTO_VERIFIED'
+        ? 'TERVERIFIKASI ASLI & SAH • SEGEL KRIPTOGRAFI SHA-256'
+        : 'KODE DOKUMEN TERVERIFIKASI VALID';
+      if (titleEl) titleEl.textContent = 'Sertifikat Keaslian Dokumen Resmi';
       if (stmtEl) {
         stmtEl.innerHTML =
-          `Dengan ini dinyatakan bahwa dokumen fisik yang memuat kode verifikasi di bawah ini merupakan ` +
-          `<strong>dokumen resmi dan asli milik MV. ASIKE GLOBAL</strong> yang diterbitkan secara sah melalui ` +
-          `Sistem Administrasi Kapal Terpadu di bawah naungan <strong>${(global.AsikeApp ? global.AsikeApp.escHtml(m.company) : m.company)}</strong>.`;
+          `Dokumen maritim yang memuat kode verifikasi di bawah ini dinyatakan <strong>ASLI, SAH, dan TERCATAT</strong> ` +
+          `sebagai dokumen resmi milik <strong>${esc(m.vesselName || 'MV. ASIKE GLOBAL')}</strong> di bawah pengelolaan ` +
+          `<strong>${esc(m.company || 'PT. MANDIRI SEJAHTERA ABADI LINE')}</strong>.`;
+      }
+      if (cryptoEl) {
+        cryptoEl.textContent = check.level === 'CRYPTO_VERIFIED'
+          ? `LULUS SHA-256 (Segel: ${check.signature})`
+          : `Checksum Kode Valid (${check.signature})`;
+      }
+      if (sealEl) {
+        sealEl.className = 'cert-seal-box is-valid';
+        sealEl.innerHTML = `<div class="cert-seal-title">OFFICIAL VERIFIED</div><div class="cert-seal-sub">MV. ASIKE GLOBAL • IMO ${esc(m.imo || '9108582')}</div>`;
       }
     } else {
-      if (statusBox) {
-        statusBox.className = 'vrf-status-pill invalid';
-        statusBox.textContent = '✖ FORMAT KODE VERIFIKASI TIDAK DIKENALI';
-      }
-      if (titleEl) titleEl.textContent = 'Peringatan Validasi Dokumen';
+      if (bannerEl) bannerEl.className = 'cert-status-banner is-invalid';
+      if (badgeEl) badgeEl.textContent = 'PERINGATAN: DOKUMEN TIDAK VALID / TERINDIKASI PALSU';
+      if (titleEl) titleEl.textContent = 'Validasi Keaslian Dokumen Gagal';
       if (stmtEl) {
         stmtEl.innerHTML =
-          `Kode verifikasi yang dipindai tidak sesuai dengan standar pengamanan dokumen resmi <strong>MV. ASIKE GLOBAL</strong>. ` +
-          `Mohon konfirmasikan langsung ke Anjungan atau Perwira Jaga MV. ASIKE GLOBAL.`;
+          `<strong>${esc(check.reason)}</strong> Apabila Anda menemukan dokumen ini pada pemeriksaan pelabuhan atau instansi terkait, ` +
+          `harap segera melakukan konfirmasi langsung kepada Nakhoda atau Perwira Jaga <strong>MV. ASIKE GLOBAL</strong>.`;
+      }
+      if (cryptoEl) cryptoEl.textContent = 'GAGAL VALIDASI KRIPTOGRAFI (DITOLAK)';
+      if (sealEl) {
+        sealEl.className = 'cert-seal-box is-invalid';
+        sealEl.innerHTML = `<div class="cert-seal-title">TIDAK TERVERIFIKASI</div><div class="cert-seal-sub">CEK ULANG KE ANJUNGAN KAPAL</div>`;
       }
     }
 
     setTxt('vrfUniqueCode', code || 'TIDAK VALID');
-    setTxt('vrfVesselInfo', `${m.vesselName || 'MV. ASIKE GLOBAL'} (IMO: ${m.imo || '9108582'} • Call Sign: ${m.callSign || 'POOT'})`);
-    setTxt('vrfCompanyInfo', `${m.company || 'PT. MANDIRI SEJAHTERA ABADI LINE'} — ${m.companyAddress || 'JAKARTA'}`);
-    setTxt('vrfDocTitle', docInfo.title);
-    setTxt('vrfDocCat', docInfo.category);
-    setTxt('vrfSigner', `${signerName} — ${signerTitle}`);
-    setTxt('vrfIssuedAt', tsReadable);
+    setTxt('vrfVesselInfo', `${m.vesselName || 'MV. ASIKE GLOBAL'} • IMO ${m.imo || '9108582'} • Call Sign ${m.callSign || 'POOT'}`);
+    setTxt('vrfCompanyInfo', `${m.company || 'PT. MANDIRI SEJAHTERA ABADI LINE'} (${m.companyAddress || 'JAKARTA'})`);
+    setTxt('vrfDocTitle', check.valid ? docInfo.title : 'Dokumen Tidak Terverifikasi');
+    setTxt('vrfDocPlace', check.valid ? place : '—');
+    setTxt('vrfSigner', check.valid ? `${signerName} — ${signerTitle}` : '—');
+    setTxt('vrfIssuedAt', check.valid ? tsReadable : '—');
+
+    const manualBox = document.getElementById('vrfManualCheckWrap');
+    if (manualBox) manualBox.style.display = 'none';
 
     overlay.classList.add('show');
     document.body.classList.add('sidebar-open');
+  }
+
+  function toggleManualChecker() {
+    const box = document.getElementById('vrfManualCheckWrap');
+    if (!box) return;
+    const show = box.style.display !== 'block';
+    box.style.display = show ? 'block' : 'none';
+    if (show) {
+      const inp = document.getElementById('vrfManualCodeInput');
+      if (inp) { inp.value = ''; inp.focus(); }
+    }
+  }
+
+  function runManualCodeCheck(inputId) {
+    const inp = document.getElementById(inputId || 'vrfManualCodeInput');
+    const raw = (inp ? inp.value : '').trim().toUpperCase();
+    if (!raw) {
+      if (global.AsikeApp) global.AsikeApp.showToast('Masukkan kode unik dokumen terlebih dahulu.', true);
+      return;
+    }
+    const keys = Object.keys(DOC_CATALOG);
+    const res = global.AsikeSecurity
+      ? global.AsikeSecurity.verifyManualCodeAcrossCatalog(raw, keys)
+      : { valid: false, matchedDocKey: null };
+
+    if (res.valid) {
+      // Check if we also have full history details locally
+      const st = global.AsikeApp && global.AsikeApp.getState ? global.AsikeApp.getState() : null;
+      const found = st && Array.isArray(st.verifyHistory)
+        ? st.verifyHistory.find((x) => String(x.code || '').toUpperCase() === res.code)
+        : null;
+      if (found) {
+        openVerifyOverlay(found);
+      } else {
+        openVerifyOverlay({
+          code: res.code,
+          docKey: res.matchedDocKey,
+          tsCompact: '',
+          signerCode: DOC_CATALOG[res.matchedDocKey].signerKey === 'masterName' ? 'M' : '2O',
+          place: 'Sesuai Dokumen Fisik',
+          sig: ''
+        });
+      }
+    } else {
+      openVerifyOverlay({
+        code: raw,
+        docKey: 'CREW_LIST',
+        tsCompact: '',
+        signerCode: '2O',
+        place: '',
+        sig: 'INVALID'
+      });
+    }
   }
 
   function previewCurrentVerify(docKey) {
@@ -277,7 +367,6 @@
     const overlay = document.getElementById('verifyOverlay');
     if (overlay) overlay.classList.remove('show');
     document.body.classList.remove('sidebar-open');
-    // Clean ?v=... query string cleanly without reloading page
     if (global.history && global.history.replaceState && global.location && global.location.search) {
       try {
         const cleanUrl = global.location.origin + global.location.pathname;
@@ -304,15 +393,15 @@
     const esc = global.AsikeApp.escHtml;
     const hist = Array.isArray(st.verifyHistory) ? st.verifyHistory : [];
     if (!hist.length) {
-      body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:12px; color:var(--text-muted);">Belum ada riwayat cetak. Setiap kali Anda mencetak dokumen, kode unik acak otomatis tercatat di sini.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:12px; color:var(--text-muted);">Belum ada riwayat cetak. Setiap kali Anda mencetak dokumen, kode unik kriptografi baru otomatis tercatat di sini.</td></tr>`;
       return;
     }
     body.innerHTML = hist.map((item, idx) => `
       <tr>
-        <td style="font-family:var(--font-mono); font-weight:700; color:var(--cyan);">${esc(item.code)}</td>
+        <td style="font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--cyan);">${esc(item.code)}</td>
         <td style="font-size:11.5px;">${esc(item.docTitle)}</td>
         <td style="font-size:11px;">${esc(item.tsReadable)}</td>
-        <td style="text-align:center;"><button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.openHistoryEntry(${idx})">Lihat</button></td>
+        <td style="text-align:center;"><button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.openHistoryEntry(${idx})">Cek</button></td>
       </tr>
     `).join('');
   }
@@ -327,7 +416,9 @@
         code,
         docKey: qs.get('d') || 'CREW_LIST',
         tsCompact: qs.get('t') || '',
-        signerCode: qs.get('s') || '2O'
+        signerCode: qs.get('s') || '2O',
+        place: qs.get('p') || 'Di Kapal',
+        sig: qs.get('k') || ''
       });
     } catch (e) {}
   }
@@ -344,6 +435,8 @@
     regenerateAllForPrint,
     regenerateSinglePreview,
     openVerifyOverlay,
+    toggleManualChecker,
+    runManualCodeCheck,
     previewCurrentVerify,
     openHistoryEntry,
     closeVerifyOverlay,

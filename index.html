@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASIKE-OS v4.5 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://get.geojs.io https://ipwho.is;" />
+  <title>ASIKE-OS v4.6 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -19,7 +21,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.5</span>
+          <span class="kernel-tag">LINUX-OS v4.6</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -155,20 +157,42 @@
 
           <div class="panel">
             <div class="panel-header">
-              <h2 class="panel-title">📍 POSISI KAPAL &amp; IZIN AKSES LOKASI (GPS REALTIME)</h2>
-              <span class="pill pill-warn" id="gpsStatusBadge">BELUM AKTIF</span>
+              <h2 class="panel-title">📍 POSISI KAPAL &amp; LOKASI PEMBUATAN DOKUMEN (OTOMATIS / MANUAL)</h2>
+              <span class="pill pill-warn" id="gpsStatusBadge">SIAP DIAKTIFKAN</span>
             </div>
             <div class="gps-readout-box">
-              <div class="gps-dms" id="gpsDmsDisplay">Menunggu Izin Akses Lokasi GPS...</div>
-              <div class="gps-subline" id="gpsDecDisplay">Tekan tombol "📍 Izinkan &amp; Ambil Lokasi Sekarang" agar sistem membaca koordinat kapal otomatis.</div>
+              <div class="gps-dms" id="gpsDmsDisplay">Lokasi Dokumen Aktif: Di Kapal</div>
+              <div class="gps-subline" id="gpsDecDisplay">Tekan "📍 Deteksi Lokasi Otomatis" (GPS Satelit + Fallback Seluler &amp; Jaringan) atau pilih Pelabuhan di bawah.</div>
               <div class="gps-subline" style="color:var(--emerald);" id="gpsPortDisplay">Deteksi pelabuhan terdekat &amp; sisa jarak ke Teluk Bayur (NM) aktif otomatis.</div>
               <div class="gps-muted" id="gpsMetaDisplay">Status GPS siap diaktifkan.</div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
-              <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeGeo.requestLocation(false)">📍 Izinkan &amp; Ambil Lokasi Sekarang</button>
+
+            <div class="grid-2-compact" style="margin-top:12px;">
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Mode Lokasi Pembuatan Dokumen (di atas TTD)</label>
+                <select class="form-select" id="dashPlaceMode" onchange="AsikeGeo.setDocPlaceMode(this.value)">
+                  <option value="auto">📍 Otomatis (Ikuti GPS / Lokasi Aktif)</option>
+                  <option value="manual">✍️ Manual (Ketik Nama Kota / Pelabuhan)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Pilih Cepat Pelabuhan Indonesia (Anti-Gagal)</label>
+                <select class="form-select" id="dashPortPreset" onchange="AsikeGeo.applyPortPreset(this.value)">
+                  <option value="">-- Pilih Cepat Pelabuhan Indonesia --</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:8px;">
+              <input type="text" class="form-input" id="dashPlaceManual" placeholder="Ketik lokasi pembuatan dokumen, contoh: Teluk Bayur, Padang" style="display:none;" oninput="AsikeGeo.setDocPlaceManual(this.value)" />
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeGeo.requestLocation(false)">📍 Deteksi Lokasi Otomatis</button>
+              <button type="button" class="btn btn-sm btn-amber" id="gpsHttpsBtn" style="display:none;" onclick="AsikeGeo.redirectToHttps()">🔒 Buka via HTTPS (Aktifkan GPS)</button>
               <button type="button" class="btn btn-sm btn-violet" id="gpsLiveToggleBtn" onclick="AsikeGeo.toggleLiveWatch()">📡 Pantau Live GPS</button>
-              <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.openGoogleMaps()">🗺️ Buka di Google Maps</button>
-              <button type="button" class="btn btn-sm" onclick="AsikeApp.switchModule('system')">⚙️ Koordinat Manual / Print GPS</button>
+              <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.openGoogleMaps()">🗺️ Google Maps</button>
+              <span class="pill pill-info" id="docPlaceActiveBadge" style="margin-left:auto;">Lokasi TTD Dokumen: Di Kapal</span>
             </div>
           </div>
 
@@ -833,26 +857,40 @@
                 </div>
 
                 <div style="padding:10px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px;">
-                  <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:6px;">📍 PENGATURAN LOKASI GPS &amp; KOORDINAT MANUAL</div>
+                  <div style="font-family:var(--font-mono); font-size:11px; color:var(--cyan); margin-bottom:8px;">📍 LOKASI PEMBUATAN DOKUMEN (OTOMATIS / MANUAL) &amp; GPS</div>
+                  <div class="grid-2-compact" style="margin-bottom:8px;">
+                    <div>
+                      <label style="font-size:10.5px; color:var(--text-muted);">Mode Lokasi Dokumen</label>
+                      <select class="form-select" id="sysPlaceMode" onchange="AsikeGeo.setDocPlaceMode(this.value)">
+                        <option value="auto">📍 Otomatis (GPS / Jaringan)</option>
+                        <option value="manual">✍️ Manual (Input Teks Bebas)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style="font-size:10.5px; color:var(--text-muted);">Preset Pelabuhan</label>
+                      <select class="form-select" id="sysPortPreset" onchange="AsikeGeo.applyPortPreset(this.value)">
+                        <option value="">-- Pilih Cepat Pelabuhan --</option>
+                      </select>
+                    </div>
+                  </div>
+                  <input type="text" class="form-input" id="sysPlaceManual" placeholder="Contoh: Teluk Bayur, Padang atau Krueng Geukueh, Lhokseumawe" style="display:none; margin-bottom:8px;" oninput="AsikeGeo.setDocPlaceManual(this.value)" />
                   <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; margin-bottom:8px; cursor:pointer;">
                     <input type="checkbox" id="sysIncludeGpsPrint" onchange="AsikeGeo.toggleIncludeOnPrint(this.checked)" />
                     <span>Cetak Koordinat Posisi Kapal di Kop Surat &amp; Footer Dokumen</span>
                   </label>
-                  <div class="edit-only-block">
-                    <div class="grid-2-compact">
-                      <div>
-                        <label style="font-size:10.5px; color:var(--text-muted);">Latitude Desimal (Contoh: -1.0005)</label>
-                        <input type="number" step="0.000001" class="form-input" id="manualLatInput" placeholder="-1.0005" />
-                      </div>
-                      <div>
-                        <label style="font-size:10.5px; color:var(--text-muted);">Longitude Desimal (Contoh: 100.3705)</label>
-                        <input type="number" step="0.000001" class="form-input" id="manualLonInput" placeholder="100.3705" />
-                      </div>
+                  <div class="grid-2-compact">
+                    <div>
+                      <label style="font-size:10.5px; color:var(--text-muted);">Latitude Desimal (Contoh: -1.0005)</label>
+                      <input type="number" step="0.000001" class="form-input" id="manualLatInput" placeholder="-1.0005" />
+                    </div>
+                    <div>
+                      <label style="font-size:10.5px; color:var(--text-muted);">Longitude Desimal (Contoh: 100.3705)</label>
+                      <input type="number" step="0.000001" class="form-input" id="manualLonInput" placeholder="100.3705" />
                     </div>
                   </div>
                   <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.requestLocation(false)">📍 Ambil GPS Otomatis</button>
-                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeGeo.saveManualLocation()">💾 Simpan Koordinat Manual</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeGeo.requestLocation(false)">📍 Deteksi Lokasi Otomatis</button>
+                    <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeGeo.saveManualLocation()">💾 Simpan Koordinat Manual</button>
                   </div>
                 </div>
 
@@ -879,7 +917,11 @@
               
             <div class="panel" style="margin-top:0;">
               <div class="panel-header">
-                <h2 class="panel-title">🔐 RIWAYAT KODE VERIFIKASI QR CETAK (OTOMATIS)</h2>
+                <h2 class="panel-title">🔐 CEK &amp; RIWAYAT KODE VERIFIKASI SHA-256</h2>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <input type="text" class="form-input" id="sysManualVerifyInput" placeholder="Cek kode dokumen: AG-2612-XXXX-XXXX-CCCC" style="font-family:var(--font-mono);" onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('sysManualVerifyInput')" />
+                <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.runManualCodeCheck('sysManualVerifyInput')">✔ Verifikasi</button>
               </div>
               <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
                 <table class="data-table">
@@ -944,92 +986,113 @@
       </div>
       <h3 style="margin:0 0 6px; font-family:var(--font-mono); color:var(--cyan);">root@mv-asike-global:~# sudo su</h3>
       <p style="margin:0 0 14px; font-size:12px; color:var(--text-muted);">
-        Masukkan Password Perwira untuk membuka akses <strong>Edit Semua Berkas</strong>, <strong>Ubah Logo/TTD</strong>, dan <strong>Auto-Save</strong>.
+        Autentikasi terenkripsi <strong>SHA-256 (1.000 putaran)</strong> dengan proteksi brute-force &amp; kunci otomatis 15 menit. Masukkan kode akses Developer/Perwira:
       </p>
-      <input type="password" inputmode="numeric" class="form-input" id="pinInput" placeholder="Masukkan Password PIN..." style="font-family:var(--font-mono); font-size:16px; text-align:center; letter-spacing:0.25em; padding:10px;" onkeydown="if(event.key==='Enter') AsikeApp.verifyPin()" />
+      <input type="password" inputmode="numeric" autocomplete="off" class="form-input" id="pinInput" placeholder="••••••••" style="font-family:var(--font-mono); font-size:16px; text-align:center; letter-spacing:0.28em; padding:10px;" onkeydown="if(event.key==='Enter') AsikeApp.verifyPin()" />
       <div id="pinErrorMsg" style="color:var(--crimson); font-family:var(--font-mono); font-size:11.5px; margin-top:8px; min-height:16px;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeApp.verifyPin()">🔓 UNLOCK EDIT MODE</button>
+        <button type="button" class="btn btn-emerald" id="pinSubmitBtn" style="flex:1; justify-content:center;" onclick="AsikeApp.verifyPin()">🔓 VERIFIKASI &amp; BUKA AKSES</button>
         <button type="button" class="btn" onclick="AsikeApp.closeAuthModal()">Batal</button>
       </div>
     </div>
   </div>
 
 
-  <!-- ==================== HALAMAN VERIFIKASI KEASLIAN QR (MODERN) ==================== -->
+  <!-- ==================== SERTIFIKAT KEASLIAN DOKUMEN (PROFESIONAL MODERN — NON-LINUX) ==================== -->
   <div class="verify-overlay" id="verifyOverlay" onclick="if(event.target===this) AsikeVerify.closeVerifyOverlay()">
-    <div class="vrf-card">
-      <div class="vrf-top-bar">
-        <div class="linux-dots" style="margin:0;">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <span class="vrf-sys-tag">ASIKE-OS // VERIFIKASI KEASLIAN DIGITAL</span>
-        <button type="button" class="vrf-close-x" onclick="AsikeVerify.closeVerifyOverlay()" aria-label="Tutup">✕</button>
+    <article class="cert-sheet" role="dialog" aria-modal="true" aria-labelledby="vrfHeadline">
+      <div class="cert-top-ribbon">
+        <span class="cert-ribbon-text">SISTEM VERIFIKASI KEASLIAN DOKUMEN MARITIM RESMI</span>
+        <button type="button" class="cert-close-btn" onclick="AsikeVerify.closeVerifyOverlay()" aria-label="Tutup Sertifikat">✕</button>
       </div>
 
-      <div class="vrf-hero">
-        <div class="vrf-logo-ring">
-          <img id="vrfLogoImg" src="assets/img/logo-msal.png" alt="Logo PT. Mandiri Sejahtera Abadi Line" />
+      <div class="cert-body">
+        <div class="cert-header">
+          <div class="cert-logo-wrap">
+            <img id="vrfLogoImg" src="assets/img/logo-msal.png" alt="Logo PT. Mandiri Sejahtera Abadi Line" />
+          </div>
+          <div class="cert-org-name">PT. MANDIRI SEJAHTERA ABADI LINE</div>
+          <div class="cert-vessel-sub">MV. ASIKE GLOBAL • ARMADA NIAGA NASIONAL INDONESIA</div>
         </div>
-        <div class="vrf-status-pill valid" id="vrfStatusPill">✔ DOKUMEN TERVERIFIKASI ASLI &amp; SAH</div>
-        <h2 class="vrf-headline" id="vrfHeadline">Sertifikat Keaslian Dokumen Maritim</h2>
-        <p class="vrf-statement" id="vrfStatement"></p>
+
+        <div class="cert-status-banner is-valid" id="vrfStatusBanner">
+          <span class="cert-status-dot"></span>
+          <span id="vrfStatusBadge">TERVERIFIKASI ASLI &amp; SAH • SEGEL KRIPTOGRAFI SHA-256</span>
+        </div>
+
+        <h2 class="cert-title" id="vrfHeadline">Sertifikat Keaslian Dokumen Resmi</h2>
+        <p class="cert-statement" id="vrfStatement"></p>
+
+        <div class="cert-code-box">
+          <div class="cert-code-caption">KODE UNIK IDENTITAS DOKUMEN</div>
+          <div class="cert-code-flex">
+            <span class="cert-code-value" id="vrfUniqueCode">AG-2612-XXXX-XXXX-CCCC</span>
+            <button type="button" class="cert-copy-btn" onclick="AsikeVerify.copyVerifiedCode()">Salin Kode</button>
+          </div>
+          <div class="cert-crypto-line">Validasi Integritas: <strong id="vrfCryptoStatus">LULUS SHA-256</strong></div>
+        </div>
+
+        <div class="cert-details-grid">
+          <div class="cert-field">
+            <span class="cert-field-label">Kapal &amp; Nomor Registrasi</span>
+            <strong class="cert-field-val" id="vrfVesselInfo">MV. ASIKE GLOBAL</strong>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Perusahaan Pelayaran</span>
+            <strong class="cert-field-val" id="vrfCompanyInfo">PT. MANDIRI SEJAHTERA ABADI LINE</strong>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Jenis Dokumen Resmi</span>
+            <strong class="cert-field-val" id="vrfDocTitle">-</strong>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Lokasi Pembuatan Dokumen</span>
+            <strong class="cert-field-val" id="vrfDocPlace">-</strong>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Pejabat Pengesah</span>
+            <strong class="cert-field-val" id="vrfSigner">-</strong>
+          </div>
+          <div class="cert-field">
+            <span class="cert-field-label">Waktu Penerbitan / Cetak</span>
+            <strong class="cert-field-val" id="vrfIssuedAt">-</strong>
+          </div>
+        </div>
+
+        <div class="cert-seal-row">
+          <div class="cert-seal-box is-valid" id="vrfSealStatus">
+            <div class="cert-seal-title">OFFICIAL VERIFIED</div>
+            <div class="cert-seal-sub">MV. ASIKE GLOBAL • IMO 9108582</div>
+          </div>
+          <div class="cert-security-note">
+            <strong>Perlindungan Anti-Pemalsuan:</strong> Setiap cetakan dokumen diterbitkan dengan kode unik acak serta segel kriptografi SHA-256. Segala perubahan pada tautan atau kode akan otomatis ditolak oleh sistem.
+          </div>
+        </div>
+
+        <div id="vrfManualCheckWrap" class="cert-manual-box" style="display:none;">
+          <label class="cert-manual-label">Periksa Kode Dokumen Lain Secara Manual:</label>
+          <div class="cert-manual-row">
+            <input type="text" id="vrfManualCodeInput" class="cert-manual-input" placeholder="AG-2612-XXXX-XXXX-CCCC" onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('vrfManualCodeInput')" />
+            <button type="button" class="cert-btn-primary" onclick="AsikeVerify.runManualCodeCheck('vrfManualCodeInput')">Verifikasi</button>
+          </div>
+        </div>
+
+        <div class="cert-actions">
+          <button type="button" class="cert-btn-secondary" onclick="AsikeVerify.toggleManualChecker()">Cek Kode Lain</button>
+          <button type="button" class="cert-btn-primary" onclick="AsikeVerify.closeVerifyOverlay()">Tutup &amp; Buka Portal Kapal</button>
+        </div>
       </div>
 
-      <div class="vrf-code-banner">
-        <div class="vrf-code-label">KODE UNIK VERIFIKASI DOKUMEN</div>
-        <div class="vrf-code-row">
-          <span class="vrf-code-text" id="vrfUniqueCode">AG-2612-XXXX-XXXX</span>
-          <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeVerify.copyVerifiedCode()">📋 Salin</button>
-        </div>
+      <div class="cert-footer">
+        Verifikasi Elektronik Resmi • <strong>MV. ASIKE GLOBAL</strong> — PT. Mandiri Sejahtera Abadi Line • Sistem oleh <strong>Esron Stepanus</strong>
       </div>
-
-      <div class="vrf-details-grid">
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Nama Kapal &amp; Identitas</span>
-          <strong class="vrf-d-val" id="vrfVesselInfo">MV. ASIKE GLOBAL</strong>
-        </div>
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Perusahaan Pelayaran</span>
-          <strong class="vrf-d-val" id="vrfCompanyInfo">PT. MANDIRI SEJAHTERA ABADI LINE</strong>
-        </div>
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Jenis Dokumen Resmi</span>
-          <strong class="vrf-d-val" id="vrfDocTitle">-</strong>
-        </div>
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Kategori Administrasi</span>
-          <strong class="vrf-d-val" id="vrfDocCat">-</strong>
-        </div>
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Pejabat Pengesah</span>
-          <strong class="vrf-d-val" id="vrfSigner">-</strong>
-        </div>
-        <div class="vrf-detail-item">
-          <span class="vrf-d-label">Waktu Penerbitan / Cetak</span>
-          <strong class="vrf-d-val" id="vrfIssuedAt">-</strong>
-        </div>
-      </div>
-
-      <div class="vrf-security-note">
-        <strong>Catatan Keamanan:</strong> Setiap cetakan dokumen menghasilkan kode unik acak tersendiri yang tercatat pada sistem kapal guna menjamin keaslian berkas serta mencegah penggandaan tanpa izin.
-      </div>
-
-      <div class="vrf-actions">
-        <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeVerify.closeVerifyOverlay()">⚓ Buka Portal MV. ASIKE GLOBAL</button>
-      </div>
-
-      <div class="vrf-footer-credit">
-        Sistem Verifikasi Keaslian Digital • Dikembangkan oleh <strong>ESRON STEPANUS</strong> (Second Officer — MV. ASIKE GLOBAL)
-      </div>
-    </div>
+    </article>
   </div>
 
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- SCRIPTS (100% OFFLINE — QR VERIFIKASI KEASLIAN DOKUMEN) -->
+  <script src="assets/js/security.js"></script>
   <script src="assets/js/qrcode.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/verify.js"></script>

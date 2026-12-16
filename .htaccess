@@ -1,4 +1,4 @@
-# MV. ASIKE GLOBAL — InfinityFree Optimized Configuration
+# MV. ASIKE GLOBAL (v4.6) — Hardened Security & Geolocation Configuration
 Options -Indexes
 DirectoryIndex index.html
 
@@ -11,6 +11,8 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
 </IfModule>
 
 AddDefaultCharset UTF-8

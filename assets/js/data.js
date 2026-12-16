@@ -5,7 +5,7 @@
  * ========================================================================= */
 window.ASIKE_DEFAULT_DATA = {
   meta: {
-    version: "4.5.0",
+    version: "4.6.0",
     vesselName: "MV. ASIKE GLOBAL",
     company: "PT. MANDIRI SEJAHTERA ABADI LINE",
     companyAddress: "JAKARTA — INDONESIA",
@@ -34,6 +34,8 @@ window.ASIKE_DEFAULT_DATA = {
     secondOfficerName: "ESRON STEPANUS",
     medicineLocation: "KAMAR MUALIM 2 (SHIP HOSPITAL LOCKER)",
     customDateOverride: "",
+    docPlaceMode: "auto",
+    docPlaceManual: "Teluk Bayur, Padang",
     noticeText: "PERHATIAN: Apabila terdapat kesalahan penulisan data atau masa berlaku sertifikat/dokumen awak kapal yang mendekati kadaluarsa (< 90 hari), harap segera melaporkan kepada Mualim II (Second Officer) untuk proses pembaharuan (renewal) melalui kantor PT. Mandiri Sejahtera Abadi Line."
   },
 
@@ -55,12 +57,14 @@ window.ASIKE_DEFAULT_DATA = {
     heading: null,
     dmsLat: "",
     dmsLon: "",
+    cityLabel: "",
     nearestPort: "",
     nearestDistNm: null,
     distToPadangNm: null,
     updatedAt: "",
     includeOnPrint: true,
-    source: "GPS"
+    source: "GPS",
+    lastError: ""
   },
 
   clearanceChecklist: [
@@ -178,6 +182,6 @@ window.ASIKE_DEFAULT_DATA = {
   verifyHistory: [],
 
   securityLogs: [
-    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v4.5 initialized — Sistem Verifikasi QR & Read-Only Mode aktif" }
+    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v4.6 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
   ]
 };
