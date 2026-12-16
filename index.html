@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://get.geojs.io https://ipwho.is;" />
-  <title>ASIKE-OS v4.6 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <title>ASIKE-OS v4.7 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -21,7 +21,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.6</span>
+          <span class="kernel-tag">LINUX-OS v4.7</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -1026,8 +1026,9 @@
         <div class="cert-code-box">
           <div class="cert-code-caption">KODE UNIK IDENTITAS DOKUMEN</div>
           <div class="cert-code-flex">
-            <span class="cert-code-value" id="vrfUniqueCode">AG-2612-XXXX-XXXX-CCCC</span>
-            <button type="button" class="cert-copy-btn" onclick="AsikeVerify.copyVerifiedCode()">Salin Kode</button>
+            <span class="cert-code-value" id="vrfUniqueCode">AG-26**-****-****-****</span>
+            <button type="button" class="cert-copy-btn" onclick="AsikeVerify.copyVerifiedCode()">Salin</button>
+            <button type="button" class="cert-copy-btn" id="vrfRevealBtn" style="display:none; background:#065f46;" onclick="AsikeVerify.toggleRevealFullCode()">Lihat Penuh</button>
           </div>
           <div class="cert-crypto-line">Validasi Integritas: <strong id="vrfCryptoStatus">LULUS SHA-256</strong></div>
         </div>
@@ -1087,6 +1088,21 @@
         Verifikasi Elektronik Resmi • <strong>MV. ASIKE GLOBAL</strong> — PT. Mandiri Sejahtera Abadi Line • Sistem oleh <strong>Esron Stepanus</strong>
       </div>
     </article>
+  </div>
+
+  
+  <!-- ==================== MODAL PERBESAR QR CODE (240px ULTRA-SCAN) ==================== -->
+  <div class="modal-backdrop" id="qrZoomModal" onclick="if(event.target===this) AsikeVerify.closeQrZoom()">
+    <div class="modal-card" style="background:#ffffff; color:#0f172a; border:2px solid #0c2340; text-align:center; max-width:340px;">
+      <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; color:#c8102e; margin-bottom:4px;">PINDAI QR VERIFIKASI KEASLIAN</div>
+      <div id="qrZoomDocTitle" style="font-size:12px; font-weight:700; color:#0c2340; margin-bottom:10px;">MV. ASIKE GLOBAL</div>
+      <div id="qrZoomSvgBox" style="display:inline-block; padding:8px; background:#ffffff; border:2px solid #0c2340; border-radius:10px; line-height:0;"></div>
+      <div id="qrZoomCodeText" style="margin-top:10px; font-family:monospace; font-size:14px; font-weight:800; color:#0c2340; background:#f1f5f9; padding:5px 10px; border-radius:6px; display:inline-block;">AG-26**-****-****-****</div>
+      <div style="font-size:11px; color:#475569; margin-top:8px;">Arahkan kamera HP atau Google Lens ke kotak QR besar di atas.</div>
+      <div style="margin-top:12px;">
+        <button type="button" class="cert-btn-primary" style="width:100%;" onclick="AsikeVerify.closeQrZoom()">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <div class="toast-container" id="toastContainer"></div>

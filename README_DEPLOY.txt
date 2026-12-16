@@ -1,10 +1,10 @@
 ====================================================================
-  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v4.6)
+  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v4.7)
   PT. MANDIRI SEJAHTERA ABADI LINE (JAKARTA)
   Developer: ESRON STEPANUS (Second Officer)
 ====================================================================
 
-PEMBARUAN UTAMA v4.6:
+PEMBARUAN UTAMA v4.7:
 1. LOKASI ANTI-GAGAL (4-LAPIS) + LOKASI PEMBUATAN DOKUMEN (OTOMATIS / MANUAL):
    - Lapis 1: GPS Satelit akurasi tinggi (7 detik).
    - Lapis 2: Fallback otomatis ke GPS Seluler/Wi-Fi (stabil di dalam kapal/ruangan).
@@ -27,8 +27,8 @@ PEMBARUAN UTAMA v4.6:
 
 CARA UPDATE KE GITHUB LEWAT TERMUX:
   cd ~/portal-asike
-  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V46_SECURE.zip
+  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V47_QR_SCANFIX.zip
   rm -rf wa-bot
   git add -A
-  git commit -m "Update v4.6: Perbaikan lokasi anti-gagal, keamanan SHA-256, sertifikat keaslian profesional"
+  git commit -m "Update v4.7: Perbaikan lokasi anti-gagal, keamanan SHA-256, sertifikat keaslian profesional"
   git push origin main

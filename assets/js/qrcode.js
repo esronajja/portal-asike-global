@@ -1,12 +1,12 @@
 /* =========================================================================
- * ASIKE-OS Offline QR Code Generator (Pure JS, ISO/IEC 18004 Byte Mode, ECC L)
- * Zero External Dependency - Works 100% Offline, GitHub Pages & InfinityFree
- * Developed for MV. ASIKE GLOBAL by ESRON STEPANUS
+ * ASIKE-OS v4.7 — High-Readability Offline QR Code Engine
+ * ISO/IEC 18004 Byte Mode | ECC Level M (15% Error Recovery) | Auto Best-Mask (0..7)
+ * Zero External Dependencies — Crisp Scanning on Mobile Screens & A4/HVS Print
+ * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
 (function (global) {
   'use strict';
 
-  // GF(256) log & antilog tables (primitive polynomial 0x11d)
   const EXP = new Uint8Array(512);
   const LOG = new Uint8Array(256);
   (function initGF() {
@@ -25,7 +25,7 @@
     return EXP[LOG[a] + LOG[b]];
   }
 
-  function rsGeneratorPoly(ecLen) {
+  function rsCompute(data, ecLen) {
     let poly = [1];
     for (let i = 0; i < ecLen; i++) {
       const next = new Array(poly.length + 1).fill(0);
@@ -36,84 +36,117 @@
       }
       poly = next;
     }
-    return poly;
-  }
-
-  function rsCompute(data, ecLen) {
-    const gen = rsGeneratorPoly(ecLen);
     const res = new Uint8Array(data.length + ecLen);
     res.set(data);
     for (let i = 0; i < data.length; i++) {
       const coef = res[i];
       if (coef !== 0) {
-        for (let j = 0; j < gen.length; j++) {
-          res[i + j] ^= gfMul(gen[j], coef);
+        for (let j = 0; j < poly.length; j++) {
+          res[i + j] ^= gfMul(poly[j], coef);
         }
       }
     }
     return Array.from(res.slice(data.length));
   }
 
-  // Version table for ECC Level L: [version, size, totalDataCW, ecPerBlock, blocks1, dataCW1, blocks2, dataCW2, alignCoords]
-  const VERSIONS = [
+  // ISO/IEC 18004 Version Table for ECC Level M (Versions 1..10)
+  const VERSIONS_M = [
     null,
-    { v: 1,  sz: 21, cap: 19,  ec: 7,  b1: 1, d1: 19, b2: 0, d2: 0,  align: [] },
-    { v: 2,  sz: 25, cap: 34,  ec: 10, b1: 1, d1: 34, b2: 0, d2: 0,  align: [6, 18] },
-    { v: 3,  sz: 29, cap: 55,  ec: 15, b1: 1, d1: 55, b2: 0, d2: 0,  align: [6, 22] },
-    { v: 4,  sz: 33, cap: 80,  ec: 20, b1: 1, d1: 80, b2: 0, d2: 0,  align: [6, 26] },
-    { v: 5,  sz: 37, cap: 108, ec: 26, b1: 1, d1: 108,b2: 0, d2: 0,  align: [6, 30] },
-    { v: 6,  sz: 41, cap: 136, ec: 18, b1: 2, d1: 68, b2: 0, d2: 0,  align: [6, 34] },
-    { v: 7,  sz: 45, cap: 156, ec: 20, b1: 2, d1: 78, b2: 0, d2: 0,  align: [6, 22, 38] },
-    { v: 8,  sz: 49, cap: 194, ec: 24, b1: 2, d1: 97, b2: 0, d2: 0,  align: [6, 24, 42] },
-    { v: 9,  sz: 53, cap: 232, ec: 30, b1: 2, d1: 116,b2: 0, d2: 0,  align: [6, 26, 46] },
-    { v: 10, sz: 57, cap: 274, ec: 18, b1: 2, d1: 68, b2: 2, d2: 69, align: [6, 28, 50] }
+    { v: 1,  sz: 21, cap: 16,  ec: 10, b1: 1, d1: 16, b2: 0, d2: 0,  align: [] },
+    { v: 2,  sz: 25, cap: 28,  ec: 16, b1: 1, d1: 28, b2: 0, d2: 0,  align: [6, 18] },
+    { v: 3,  sz: 29, cap: 44,  ec: 26, b1: 1, d1: 44, b2: 0, d2: 0,  align: [6, 22] },
+    { v: 4,  sz: 33, cap: 64,  ec: 18, b1: 2, d1: 32, b2: 0, d2: 0,  align: [6, 26] },
+    { v: 5,  sz: 37, cap: 86,  ec: 24, b1: 2, d1: 43, b2: 0, d2: 0,  align: [6, 30] },
+    { v: 6,  sz: 41, cap: 108, ec: 16, b1: 4, d1: 27, b2: 0, d2: 0,  align: [6, 34] },
+    { v: 7,  sz: 45, cap: 124, ec: 18, b1: 4, d1: 31, b2: 0, d2: 0,  align: [6, 22, 38] },
+    { v: 8,  sz: 49, cap: 154, ec: 22, b1: 2, d1: 38, b2: 2, d2: 39, align: [6, 24, 42] },
+    { v: 9,  sz: 53, cap: 182, ec: 22, b1: 3, d1: 36, b2: 2, d2: 37, align: [6, 26, 46] },
+    { v: 10, sz: 57, cap: 216, ec: 26, b1: 4, d1: 43, b2: 1, d2: 44, align: [6, 28, 50] }
   ];
 
-  // Version info bits for v7..v10 (18-bit Golay code)
-  const VER_BITS = {
-    7:  0x07c94,
-    8:  0x085bc,
-    9:  0x09a99,
-    10: 0x0a4d3
-  };
+  const VER_BITS = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
 
-  // Format info for ECC Level L (01), Mask 0..7
-  const FORMAT_L = [
-    0x77c4, 0x72f3, 0x7daa, 0x789d, 0x662f, 0x6318, 0x6c41, 0x6976
+  // Format Info for ECC Level M (00), Mask 0..7
+  const FORMAT_M = [
+    0x5412, 0x5125, 0x5e7c, 0x5b4b, 0x45f9, 0x40ce, 0x4f97, 0x4aa0
+  ];
+
+  const MASK_FNS = [
+    (r, c) => (r + c) % 2 === 0,
+    (r, c) => r % 2 === 0,
+    (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+    (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
   ];
 
   function toUtf8Bytes(str) {
     const out = [];
     for (let i = 0; i < str.length; i++) {
-      let c = str.charCodeAt(i);
-      if (c < 0x80) {
-        out.push(c);
-      } else if (c < 0x800) {
-        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
-      } else {
-        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
-      }
+      const c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
     }
     return out;
   }
 
-  function makeMatrix(text) {
-    let bytes = toUtf8Bytes(String(text || 'MV. ASIKE GLOBAL'));
-    // Truncate safely if > max v10 capacity (271 bytes)
-    if (bytes.length > 270) bytes = bytes.slice(0, 270);
+  function penaltyScore(mat, sz) {
+    let score = 0;
+    let dark = 0;
+    for (let r = 0; r < sz; r++) {
+      let run = 1;
+      dark += mat[r][0];
+      for (let c = 1; c < sz; c++) {
+        dark += mat[r][c];
+        if (mat[r][c] === mat[r][c - 1]) {
+          run++;
+          if (run === 5) score += 3;
+          else if (run > 5) score += 1;
+        } else {
+          run = 1;
+        }
+      }
+    }
+    for (let c = 0; c < sz; c++) {
+      let run = 1;
+      for (let r = 1; r < sz; r++) {
+        if (mat[r][c] === mat[r - 1][c]) {
+          run++;
+          if (run === 5) score += 3;
+          else if (run > 5) score += 1;
+        } else {
+          run = 1;
+        }
+      }
+    }
+    for (let r = 0; r < sz - 1; r++) {
+      for (let c = 0; c < sz - 1; c++) {
+        const s = mat[r][c] + mat[r][c + 1] + mat[r + 1][c] + mat[r + 1][c + 1];
+        if (s === 0 || s === 4) score += 3;
+      }
+    }
+    const pct = (dark * 100) / (sz * sz);
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return score;
+  }
 
-    let ver = null;
-    for (let i = 1; i < VERSIONS.length; i++) {
-      const lenBits = VERSIONS[i].v >= 10 ? 16 : 8;
-      const neededBytes = Math.ceil((4 + lenBits + bytes.length * 8) / 8);
-      if (neededBytes <= VERSIONS[i].cap) {
-        ver = VERSIONS[i];
+  function makeMatrix(text) {
+    let bytes = toUtf8Bytes(String(text || 'https://asikeglobal.my.id/'));
+    if (bytes.length > 212) bytes = bytes.slice(0, 212);
+
+    let ver = VERSIONS_M[10];
+    for (let i = 1; i < VERSIONS_M.length; i++) {
+      const lenBits = VERSIONS_M[i].v >= 10 ? 16 : 8;
+      const neededCW = Math.ceil((4 + lenBits + bytes.length * 8) / 8);
+      if (neededCW <= VERSIONS_M[i].cap) {
+        ver = VERSIONS_M[i];
         break;
       }
     }
-    if (!ver) ver = VERSIONS[10];
 
-    // Encode bit stream (Mode 0100 = Byte)
     const bits = [];
     function pushBits(val, count) {
       for (let i = count - 1; i >= 0; i--) bits.push((val >> i) & 1);
@@ -122,8 +155,7 @@
     pushBits(bytes.length, ver.v >= 10 ? 16 : 8);
     for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
 
-    const totalDataBits = ver.cap * 8;
-    const term = Math.min(4, totalDataBits - bits.length);
+    const term = Math.min(4, ver.cap * 8 - bits.length);
     for (let i = 0; i < term; i++) bits.push(0);
     while (bits.length % 8 !== 0) bits.push(0);
 
@@ -140,7 +172,6 @@
       pIdx++;
     }
 
-    // Split into blocks & compute RS ECC
     const dataBlocks = [];
     const ecBlocks = [];
     let offset = 0;
@@ -157,31 +188,27 @@
       ecBlocks.push(rsCompute(blk, ver.ec));
     }
 
-    // Interleave data and EC codewords
     const finalCW = [];
-    const maxDataLen = Math.max(ver.d1, ver.d2);
-    for (let i = 0; i < maxDataLen; i++) {
+    const maxD = Math.max(ver.d1, ver.d2);
+    for (let i = 0; i < maxD; i++) {
       for (let b = 0; b < dataBlocks.length; b++) {
         if (i < dataBlocks[b].length) finalCW.push(dataBlocks[b][i]);
       }
     }
     for (let i = 0; i < ver.ec; i++) {
-      for (let b = 0; b < ecBlocks.length; b++) {
-        finalCW.push(ecBlocks[b][i]);
-      }
+      for (let b = 0; b < ecBlocks.length; b++) finalCW.push(ecBlocks[b][i]);
     }
 
     const sz = ver.sz;
-    const mat = Array.from({ length: sz }, () => new Int8Array(sz));
+    const base = Array.from({ length: sz }, () => new Uint8Array(sz));
     const isFunc = Array.from({ length: sz }, () => new Uint8Array(sz));
 
-    function setMod(r, c, val, fn) {
+    function setMod(m, r, c, val, fn) {
       if (r < 0 || c < 0 || r >= sz || c >= sz) return;
-      mat[r][c] = val ? 1 : 0;
+      m[r][c] = val ? 1 : 0;
       if (fn) isFunc[r][c] = 1;
     }
 
-    // Finder patterns + separators
     function drawFinder(r, c) {
       for (let dr = -1; dr <= 7; dr++) {
         for (let dc = -1; dc <= 7; dc++) {
@@ -190,7 +217,7 @@
           const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
           const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
           const inner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-          setMod(rr, cc, inOuter && (border || inner), true);
+          setMod(base, rr, cc, inOuter && (border || inner), true);
         }
       }
     }
@@ -198,7 +225,6 @@
     drawFinder(0, sz - 7);
     drawFinder(sz - 7, 0);
 
-    // Alignment patterns
     const coords = ver.align;
     for (let i = 0; i < coords.length; i++) {
       for (let j = 0; j < coords.length; j++) {
@@ -206,21 +232,18 @@
         if (isFunc[cr][cc]) continue;
         for (let dr = -2; dr <= 2; dr++) {
           for (let dc = -2; dc <= 2; dc++) {
-            const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
-            setMod(cr + dr, cc + dc, on, true);
+            setMod(base, cr + dr, cc + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true);
           }
         }
       }
     }
 
-    // Timing patterns
     for (let i = 8; i < sz - 8; i++) {
-      if (!isFunc[6][i]) setMod(6, i, i % 2 === 0, true);
-      if (!isFunc[i][6]) setMod(i, 6, i % 2 === 0, true);
+      if (!isFunc[6][i]) setMod(base, 6, i, i % 2 === 0, true);
+      if (!isFunc[i][6]) setMod(base, i, 6, i % 2 === 0, true);
     }
 
-    // Dark module & reserve format info areas
-    setMod(sz - 8, 8, 1, true);
+    setMod(base, sz - 8, 8, 1, true);
     for (let i = 0; i < 9; i++) {
       if (!isFunc[8][i]) isFunc[8][i] = 1;
       if (!isFunc[i][8]) isFunc[i][8] = 1;
@@ -230,56 +253,64 @@
       if (!isFunc[i][8]) isFunc[i][8] = 1;
     }
 
-    // Version info areas for v >= 7
     if (ver.v >= 7) {
       const vb = VER_BITS[ver.v];
       for (let i = 0; i < 18; i++) {
         const bit = (vb >> i) & 1;
         const r = Math.floor(i / 3);
         const c = sz - 11 + (i % 3);
-        setMod(r, c, bit, true);
-        setMod(c, r, bit, true);
+        setMod(base, r, c, bit, true);
+        setMod(base, c, r, bit, true);
       }
     }
 
-    // Place data bits (zigzag upwards/downwards)
     const allBits = [];
     for (let i = 0; i < finalCW.length; i++) {
       for (let b = 7; b >= 0; b--) allBits.push((finalCW[i] >> b) & 1);
     }
 
-    let bitIdx = 0;
-    let upward = true;
-    for (let right = sz - 1; right >= 1; right -= 2) {
-      if (right === 6) right = 5;
-      for (let step = 0; step < sz; step++) {
-        const r = upward ? sz - 1 - step : step;
-        for (let dx = 0; dx < 2; dx++) {
-          const c = right - dx;
-          if (!isFunc[r][c]) {
-            const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
-            // Apply Mask 0: (r + c) % 2 === 0
-            const masked = ((r + c) % 2 === 0) ? (bit ^ 1) : bit;
-            mat[r][c] = masked;
+    // Evaluate all 8 ISO masks and pick the cleanest, easiest-to-scan pattern
+    let bestMat = null;
+    let bestScore = Infinity;
+
+    for (let mIdx = 0; mIdx < 8; mIdx++) {
+      const mat = Array.from({ length: sz }, (_, r) => new Uint8Array(base[r]));
+      const maskFn = MASK_FNS[mIdx];
+      let bitIdx = 0;
+      let upward = true;
+      for (let right = sz - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let step = 0; step < sz; step++) {
+          const r = upward ? sz - 1 - step : step;
+          for (let dx = 0; dx < 2; dx++) {
+            const c = right - dx;
+            if (!isFunc[r][c]) {
+              const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              mat[r][c] = maskFn(r, c) ? (bit ^ 1) : bit;
+            }
           }
         }
+        upward = !upward;
       }
-      upward = !upward;
+
+      const fmt = FORMAT_M[mIdx];
+      for (let i = 0; i <= 5; i++) setMod(mat, 8, i, (fmt >> (14 - i)) & 1, false);
+      setMod(mat, 8, 7, (fmt >> 8) & 1, false);
+      setMod(mat, 8, 8, (fmt >> 7) & 1, false);
+      setMod(mat, 7, 8, (fmt >> 6) & 1, false);
+      for (let i = 9; i < 15; i++) setMod(mat, 14 - i, 8, (fmt >> (14 - i)) & 1, false);
+      for (let i = 0; i < 8; i++) setMod(mat, 8, sz - 1 - i, (fmt >> i) & 1, false);
+      for (let i = 8; i < 15; i++) setMod(mat, sz - 15 + i, 8, (fmt >> i) & 1, false);
+      setMod(mat, sz - 8, 8, 1, false);
+
+      const sc = penaltyScore(mat, sz);
+      if (sc < bestScore) {
+        bestScore = sc;
+        bestMat = mat;
+      }
     }
 
-    // Write Format Info for ECC L, Mask 0
-    const fmt = FORMAT_L[0];
-    for (let i = 0; i <= 5; i++) setMod(8, i, (fmt >> (14 - i)) & 1, true);
-    setMod(8, 7, (fmt >> 8) & 1, true);
-    setMod(8, 8, (fmt >> 7) & 1, true);
-    setMod(7, 8, (fmt >> 6) & 1, true);
-    for (let i = 9; i < 15; i++) setMod(14 - i, 8, (fmt >> (14 - i)) & 1, true);
-
-    for (let i = 0; i < 8; i++) setMod(8, sz - 1 - i, (fmt >> i) & 1, true);
-    for (let i = 8; i < 15; i++) setMod(sz - 15 + i, 8, (fmt >> i) & 1, true);
-    setMod(sz - 8, 8, 1, true);
-
-    return mat;
+    return bestMat;
   }
 
   function renderSVG(text, sizePx) {
@@ -287,7 +318,7 @@
     const n = mat.length;
     const quiet = 4;
     const total = n + quiet * 2;
-    const px = sizePx || 110;
+    const px = sizePx || 120;
     let paths = '';
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {

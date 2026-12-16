@@ -236,7 +236,10 @@
         signerCode: payload.signerCode || '',
         place: payload.place || ''
       });
-      if (!safeEqual(sig, expectedSig)) {
+      const sigOk = (sig.length === 8)
+        ? safeEqual(sig, expectedSig.slice(0, 8))
+        : safeEqual(sig, expectedSig);
+      if (!sigOk) {
         return {
           valid: false,
           level: 'TAMPERED',

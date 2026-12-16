@@ -913,14 +913,15 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
 .verify-qr-frame {
   flex-shrink: 0;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: 1.5px solid #0f2544;
   border-radius: 6px;
-  padding: 3px;
+  padding: 4px;
   line-height: 0;
+  cursor: zoom-in;
 }
 .verify-qr-frame svg {
-  width: 72px;
-  height: 72px;
+  width: 96px;
+  height: 96px;
   display: block;
 }
 
@@ -1442,7 +1443,8 @@ button, .btn, .nav-btn, .subtab-btn {
   .toast-container,
   .dev-footer,
   .sig-screen-bar,
-  .verify-overlay {
+  .verify-overlay,
+  #qrZoomModal {
     display: none !important;
   }
 
@@ -1744,14 +1746,14 @@ button, .btn, .nav-btn, .subtab-btn {
 
   .sig-footer-left {
     display: table-cell !important;
-    width: 56% !important;
+    width: 59% !important;
     vertical-align: bottom !important;
-    padding-right: 14px !important;
+    padding-right: 12px !important;
   }
 
   .sig-footer-right {
     display: table-cell !important;
-    width: 44% !important;
+    width: 41% !important;
     vertical-align: bottom !important;
     text-align: right !important;
   }
@@ -1768,16 +1770,16 @@ button, .btn, .nav-btn, .subtab-btn {
 
   .verify-qr-frame {
     display: table-cell !important;
-    width: 68px !important;
+    width: 90px !important;
     vertical-align: middle !important;
     background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #0f2544 !important;
     border-radius: 4px !important;
     padding: 2px !important;
   }
   .verify-qr-frame svg {
-    width: 64px !important;
-    height: 64px !important;
+    width: 86px !important;
+    height: 86px !important;
   }
 
   .verify-meta-col {
