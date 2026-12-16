@@ -1,0 +1,18 @@
+{
+  "name": "MV. ASIKE GLOBAL \u2014 Portal Operasional Kapal Terpadu",
+  "short_name": "ASIKE GLOBAL",
+  "description": "Sistem Operasional, Clearance Padang, Inventaris Obat, Crew List, Dokumen Crew & Verifikasi SHA-256 MV. ASIKE GLOBAL \u2014 PT. Mandiri Sejahtera Abadi Line.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060911",
+  "theme_color": "#0c2340",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/img/logo-msal.png",
+      "sizes": "360x309",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
  * ========================================================================= */
 window.ASIKE_DEFAULT_DATA = {
   meta: {
-    version: "4.8.0",
+    version: "5.0.0",
     vesselName: "MV. ASIKE GLOBAL",
     company: "PT. MANDIRI SEJAHTERA ABADI LINE",
     companyAddress: "JAKARTA — INDONESIA",
@@ -36,6 +36,8 @@ window.ASIKE_DEFAULT_DATA = {
     customDateOverride: "",
     docPlaceMode: "auto",
     docPlaceManual: "Teluk Bayur, Padang",
+    waBotUrl: "http://localhost:3000",
+    waBotPhone: "",
     noticeText: "PERHATIAN: Apabila terdapat kesalahan penulisan data atau masa berlaku sertifikat/dokumen awak kapal yang mendekati kadaluarsa (< 90 hari), harap segera melaporkan kepada Mualim II (Second Officer) untuk proses pembaharuan (renewal) melalui kantor PT. Mandiri Sejahtera Abadi Line."
   },
 
@@ -73,7 +75,7 @@ window.ASIKE_DEFAULT_DATA = {
     { id: "cl3",  code: "DOC-03", name: "Maritime Declaration of Health (MDH)", status: "READY", pic: "Mualim II", notes: "Seluruh 21 Kru Sehat — Bebas Wabah" },
     { id: "cl4",  code: "DOC-04", name: "Buku Kesehatan Kapal (Port Health Book)", status: "READY", pic: "Mualim II", notes: "Masa berlaku aktif KKP" },
     { id: "cl5",  code: "DOC-05", name: "Manifest Muatan & Bill of Lading (Pupuk)", status: "READY", pic: "Mualim I", notes: "Rute Krueng Geukueh → Teluk Bayur" },
-    { id: "cl6",  code: "DOC-06", name: "Ship Particulars & Sertifikat Kapal", status: "READY", pic: "Nakhoda", notes: "IMO 9108582 / Call Sign POOT / GT 5,284" },
+    { id: "cl6",  code: "DOC-06", name: "Ship Particulars & Master Sailing Declaration", status: "READY", pic: "Nakhoda", notes: "IMO 9108582 / Call Sign POOT / BKI / Hanshin LH41L" },
     { id: "cl7",  code: "DOC-07", name: "Vaccination List (21 Awak Kapal)", status: "READY", pic: "Mualim II", notes: "Sinkron otomatis dengan Crew List" },
     { id: "cl8",  code: "DOC-08", name: "General Nil List (Stowaways, Narcotics, Arms)", status: "READY", pic: "Nakhoda", notes: "Status: NIL" },
     { id: "cl9",  code: "DOC-09", name: "Voyage Memo (Riwayat Pelabuhan Terakhir)", status: "READY", pic: "Mualim II", notes: "Padang – Belawan – Lhokseumawe – Padang" },
@@ -81,6 +83,57 @@ window.ASIKE_DEFAULT_DATA = {
     { id: "cl11", code: "DOC-11", name: "Passage Plan Krueng Geukueh – Teluk Bayur (648.27 NM)", status: "READY", pic: "Mualim II", notes: "22 Waypoints (GEUKUE – BAYUR3)" },
     { id: "cl12", code: "DOC-12", name: "Laporan Bunker, Air Tawar & Limbah (Garbage Log)", status: "VERIFIKASI", pic: "KKM / Mualim I", notes: "Update harian sebelum tiba Teluk Bayur" }
   ],
+
+  shipParticulars: {
+    vesselName: "MV. ASIKE GLOBAL",
+    exName: "-",
+    ownerOperator: "PT. MANDIRI SEJAHTERA ABADI LINE",
+    ownerAddress: "JAKARTA — INDONESIA",
+    flag: "INDONESIA",
+    portOfRegistry: "JAKARTA",
+    imo: "9108582",
+    mmsi: "525005105",
+    callSign: "POOT",
+    vesselType: "GENERAL CARGO SHIP",
+    classification: "BIRO KLASIFIKASI INDONESIA (BKI)",
+    builder: "HIGAKI ZOSEN SHIPBUILDING CO., LTD., JAPAN",
+    yearBuilt: "1995",
+    loa: "98.66 METERS",
+    lbp: "91.50 METERS",
+    breadth: "18.00 METERS",
+    depth: "11.40 / 7.00 METERS",
+    summerDraft: "6.654 METERS",
+    gt: "5,284.00 TONS",
+    nt: "1,771.00 TONS",
+    dwt: "6,174.23 K/T",
+    mainEngine: "HANSHIN LH41L (MCO 3,300 PS / NCO 2,805 PS)",
+    serviceSpeed: "8.0 — 9.5 KNOTS",
+    holdsHatches: "2 HOLDS / 2 HATCHES (TWEEN DECK / GENERAL CARGO)",
+    cargoGear: "DERRICK / SHIP CRANE",
+    crewComplement: "21 PERSONS (INDONESIAN CREW)"
+  },
+
+  masterSailingDeclaration: {
+    regulationRef: "Pasal 138 Undang-Undang Republik Indonesia No. 17 Tahun 2008 tentang Pelayaran",
+    portDeparture: "KRUENG GEUKUEH — LHOKSEUMAWE",
+    portDestination: "TELUK BAYUR — PADANG",
+    cargoOnboard: "PUPUK (FERTILIZER) — 5,500 MT",
+    draftFwd: "6.10 M",
+    draftAft: "6.45 M",
+    draftMean: "6.28 M",
+    totalCrew: "21 ORANG (LENGKAP & BERSERTIFIKAT)",
+    items: [
+      { no: 1, statement: "Kapal dalam keadaan laik laut (seaworthy), lambung, geladak, dan palka dalam kondisi kedap air serta tertutup rapat.", status: "SESUAI / YA" },
+      { no: 2, statement: "Muatan telah dimuat, diatur, dan diikat (lashing/trimming) sesuai dengan Cargo Manifest, Stowage Plan, dan batas garis muat (Load Line).", status: "SESUAI / YA" },
+      { no: 3, statement: "Stabilitas kapal telah dihitung dan memenuhi kriteria stabilitas aman untuk seluruh pelayaran menuju Pelabuhan Teluk Bayur — Padang.", status: "SESUAI / YA" },
+      { no: 4, statement: "Seluruh 21 awak kapal lengkap sesuai Safe Manning Certificate, memiliki Buku Pelaut dan sertifikat kompetensi (CoC/CoE/BST) yang masih berlaku.", status: "SESUAI / YA" },
+      { no: 5, statement: "Mesin induk (Hanshin LH41L), mesin bantu, kemudi, dan sistem permesinan telah diuji coba serta berfungsi dengan baik.", status: "SESUAI / YA" },
+      { no: 6, statement: "Peralatan navigasi (Peta Laut Pushidrosal, Radar, GPS, AIS, GMDSS/VHF) dan Passage Plan telah diperiksa dan siap digunakan.", status: "SESUAI / YA" },
+      { no: 7, statement: "Alat-alat keselamatan jiwa (Lifeboat, Liferaft, Lifejacket), pemadam kebakaran (FFA), dan perlengkapan medis/obat-obatan lengkap dan siap pakai.", status: "SESUAI / YA" },
+      { no: 8, statement: "Persediaan bahan bakar (bunker), minyak pelumas, air tawar, dan perbekalan cukup untuk pelayaran beserta cadangan keamanan.", status: "SESUAI / YA" }
+    ],
+    closingNote: "Demikian Surat Pernyataan Nakhoda (Master Sailing Declaration) ini dibuat dengan sebenarnya sebagai pertanggungjawaban kelaiklautan kapal untuk penerbitan Surat Persetujuan Berlayar (SPB) dan proses clearance pelabuhan."
+  },
 
   voyageMemo: [
     { no: 1, port: "PADANG (TELUK BAYUR)", arrival: "2026-11-26", departure: "2026-12-01", cargo: "SEMEN (CEMENT)", status: "DISCHARGE / LOAD" },
@@ -182,6 +235,6 @@ window.ASIKE_DEFAULT_DATA = {
   verifyHistory: [],
 
   securityLogs: [
-    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v4.8 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
+    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v5.0 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
   ]
 };

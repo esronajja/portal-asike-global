@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v4.8 — Core Maritime Portal Engine
+ * ASIKE-OS v5.0 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -101,6 +101,12 @@
         signatures: Object.assign({}, def.signatures, parsed.signatures || {}),
         location: Object.assign({}, def.location, parsed.location || {}),
         clearanceChecklist: Array.isArray(parsed.clearanceChecklist) ? parsed.clearanceChecklist : def.clearanceChecklist,
+        shipParticulars: Object.assign({}, def.shipParticulars, parsed.shipParticulars || {}),
+        masterSailingDeclaration: (function () {
+          const base = Object.assign({}, def.masterSailingDeclaration, parsed.masterSailingDeclaration || {});
+          if (!Array.isArray(base.items) || !base.items.length) base.items = def.masterSailingDeclaration.items;
+          return base;
+        })(),
         voyageMemo: Array.isArray(parsed.voyageMemo) ? parsed.voyageMemo : def.voyageMemo,
         nilList: Array.isArray(parsed.nilList) ? parsed.nilList : def.nilList,
         mdh: Object.assign({}, def.mdh, parsed.mdh || {}),
@@ -609,6 +615,94 @@
       `).join('');
     }
 
+
+    // Ship Particulars (Lengkap 1 Lembar HVS)
+    const spBody = document.getElementById('shipPartBody');
+    if (spBody) {
+      const sp = state.shipParticulars || {};
+      const pairs = [
+        ['NAMA KAPAL', 'vesselName', 'IMO NUMBER', 'imo'],
+        ['NAMA SEBELUMNYA', 'exName', 'MMSI NUMBER', 'mmsi'],
+        ['PEMILIK / OPERATOR', 'ownerOperator', 'CALL SIGN', 'callSign'],
+        ['ALAMAT PERUSAHAAN', 'ownerAddress', 'KLASIFIKASI', 'classification'],
+        ['BENDERA (FLAG)', 'flag', 'GALANGAN (BUILDER)', 'builder'],
+        ['PELABUHAN DAFTAR', 'portOfRegistry', 'TAHUN PEMBUATAN', 'yearBuilt'],
+        ['JENIS KAPAL', 'vesselType', 'GROSS TONNAGE (GT)', 'gt'],
+        ['PANJANG (LOA)', 'loa', 'NET TONNAGE (NT)', 'nt'],
+        ['PANJANG (LBP)', 'lbp', 'DEADWEIGHT (DWT)', 'dwt'],
+        ['LEBAR (BREADTH)', 'breadth', 'MESIN UTAMA (M/E)', 'mainEngine'],
+        ['DALAM (DEPTH)', 'depth', 'KECEPATAN DINAS', 'serviceSpeed'],
+        ['SARAT MUSIM PANAS', 'summerDraft', 'PALKA / HATCHES', 'holdsHatches'],
+        ['ALAT BONGKAR MUAT', 'cargoGear', 'JUMLAH AWAK KAPAL', 'crewComplement']
+      ];
+      spBody.innerHTML = pairs.map(([l1, k1, l2, k2]) => `
+        <tr>
+          <td><strong>${l1}</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(sp[k1] || '')}" oninput="AsikeApp.updateShipPart('${k1}', this.value)" /></td>
+          <td><strong>${l2}</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(sp[k2] || '')}" oninput="AsikeApp.updateShipPart('${k2}', this.value)" /></td>
+        </tr>
+      `).join('');
+    }
+
+    // Master Sailing Declaration (Lengkap 1 Lembar HVS)
+    const msdMeta = document.getElementById('msdMetaBody');
+    const msdItems = document.getElementById('msdItemsBody');
+    const msdClose = document.getElementById('msdClosingBox');
+    const msd = state.masterSailingDeclaration || { items: [] };
+    if (msdMeta) {
+      msdMeta.innerHTML = `
+        <tr>
+          <td style="width:20%;"><strong>NAMA KAPAL / IMO</strong></td>
+          <td style="width:30%;">${escHtml(m.vesselName)} / ${escHtml(m.imo)} (${escHtml(m.callSign)})</td>
+          <td style="width:20%;"><strong>DASAR HUKUM</strong></td>
+          <td style="width:30%;"><input class="cell-input" ${dis} value="${escHtml(msd.regulationRef || '')}" oninput="AsikeApp.updateMsdField('regulationRef', this.value)" /></td>
+        </tr>
+        <tr>
+          <td><strong>PELABUHAN TOLAK</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(msd.portDeparture || '')}" oninput="AsikeApp.updateMsdField('portDeparture', this.value)" /></td>
+          <td><strong>PELABUHAN TUJUAN</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(msd.portDestination || '')}" oninput="AsikeApp.updateMsdField('portDestination', this.value)" /></td>
+        </tr>
+        <tr>
+          <td><strong>MUATAN ONBOARD</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(msd.cargoOnboard || '')}" oninput="AsikeApp.updateMsdField('cargoOnboard', this.value)" /></td>
+          <td><strong>JUMLAH AWAK KAPAL</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(msd.totalCrew || '')}" oninput="AsikeApp.updateMsdField('totalCrew', this.value)" /></td>
+        </tr>
+        <tr>
+          <td><strong>DRAFT DEPAN / BELAKANG</strong></td>
+          <td>Fwd: <input class="cell-input" ${dis} style="width:35%; display:inline-block;" value="${escHtml(msd.draftFwd || '')}" oninput="AsikeApp.updateMsdField('draftFwd', this.value)" /> / Aft: <input class="cell-input" ${dis} style="width:35%; display:inline-block;" value="${escHtml(msd.draftAft || '')}" oninput="AsikeApp.updateMsdField('draftAft', this.value)" /></td>
+          <td><strong>DRAFT RATA-RATA</strong></td>
+          <td><input class="cell-input" ${dis} value="${escHtml(msd.draftMean || '')}" oninput="AsikeApp.updateMsdField('draftMean', this.value)" /></td>
+        </tr>
+      `;
+    }
+    if (msdItems) {
+      msdItems.innerHTML = (msd.items || []).map((row, idx) => `
+        <tr>
+          <td style="text-align:center;">${idx + 1}</td>
+          <td><input class="cell-input" ${dis} value="${escHtml(row.statement)}" oninput="AsikeApp.updateMsdItem(${idx}, 'statement', this.value)" /></td>
+          <td style="text-align:center;">
+            ${isUnlocked
+              ? `<select class="cell-input" style="text-align:center;" onchange="AsikeApp.updateMsdItem(${idx}, 'status', this.value)">
+                  <option value="SESUAI / YA" ${row.status === 'SESUAI / YA' ? 'selected' : ''}>SESUAI / YA</option>
+                  <option value="DALAM PROSES" ${row.status === 'DALAM PROSES' ? 'selected' : ''}>DALAM PROSES</option>
+                  <option value="TIDAK" ${row.status === 'TIDAK' ? 'selected' : ''}>TIDAK</option>
+                </select>`
+              : `<strong>${escHtml(row.status)}</strong>`
+            }
+          </td>
+          <td class="edit-only-cell" style="text-align:center;">
+            <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteMsdItem(${idx})">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    if (msdClose) {
+      msdClose.textContent = msd.closingNote || '';
+    }
+
     const vmBody = document.getElementById('voyageMemoBody');
     if (vmBody) {
       vmBody.innerHTML = state.voyageMemo.map((row, idx) => `
@@ -917,6 +1011,49 @@
     }
   }
 
+
+  function updateShipPart(key, val) {
+    if (!isUnlocked) return;
+    if (!state.shipParticulars) state.shipParticulars = {};
+    state.shipParticulars[key] = val;
+    saveState();
+  }
+
+  function updateMsdField(key, val) {
+    if (!isUnlocked) return;
+    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { items: [] };
+    state.masterSailingDeclaration[key] = val;
+    saveState();
+  }
+
+  function updateMsdItem(idx, key, val) {
+    if (!isUnlocked) return;
+    if (state.masterSailingDeclaration && state.masterSailingDeclaration.items[idx]) {
+      state.masterSailingDeclaration.items[idx][key] = val;
+      saveState();
+    }
+  }
+
+  function addMsdRow() {
+    if (!isUnlocked) return;
+    if (!state.masterSailingDeclaration) state.masterSailingDeclaration = { items: [] };
+    state.masterSailingDeclaration.items.push({
+      no: state.masterSailingDeclaration.items.length + 1,
+      statement: 'Pernyataan tambahan kelaiklautan kapal.',
+      status: 'SESUAI / YA'
+    });
+    saveState();
+    renderClearance();
+  }
+
+  function deleteMsdItem(idx) {
+    if (!isUnlocked) return;
+    if (!confirm('Hapus poin pernyataan ini?')) return;
+    state.masterSailingDeclaration.items.splice(idx, 1);
+    saveState();
+    renderClearance();
+  }
+
   function updateMdh(key, val) {
     if (!isUnlocked) return;
     state.mdh[key] = val;
@@ -1151,12 +1288,20 @@
     showToast('✍️ Tanda tangan dari kanvas tersimpan otomatis!');
   }
 
-  // ---------- PRINT CONTROLLER (1 DOKUMEN = 1 KERTAS HVS PENUH) ----------
+  // ---------- PRINT CONTROLLER v5.0 (ANTI-HILANG, PRE-DECODE GAMBAR, 1 DOKUMEN = 1 HVS) ----------
   let lastPrintGenTs = 0;
+  let savedFilters = null;
+  let cleanupTimer = null;
+  let printPrepared = false;
 
   function getActivePrintDocKeys(mode) {
     if (mode === 'all') {
       return Array.from(document.querySelectorAll('.printable-module .doc-sig-footer'))
+        .map((el) => el.dataset.docKey)
+        .filter(Boolean);
+    }
+    if (mode === 'clearance_all') {
+      return Array.from(document.querySelectorAll('#mod-clearance .doc-sig-footer'))
         .map((el) => el.dataset.docKey)
         .filter(Boolean);
     }
@@ -1167,16 +1312,59 @@
     return activeFooter && activeFooter.dataset.docKey ? [activeFooter.dataset.docKey] : [];
   }
 
+  function temporarilyClearFilters() {
+    const ms = document.getElementById('medSearch');
+    const cs = document.getElementById('crewSearch');
+    const df = document.getElementById('docFilterMode');
+    savedFilters = {
+      med: ms ? ms.value : '',
+      crew: cs ? cs.value : '',
+      doc: df ? df.value : 'all'
+    };
+    if (ms) ms.value = '';
+    if (cs) cs.value = '';
+    if (df) df.value = 'all';
+  }
+
+  function restoreFiltersAndStaging() {
+    printPrepared = false;
+    document.body.classList.remove('print-staging-all', 'print-staging-clearance');
+    if (savedFilters) {
+      const ms = document.getElementById('medSearch');
+      const cs = document.getElementById('crewSearch');
+      const df = document.getElementById('docFilterMode');
+      if (ms) ms.value = savedFilters.med;
+      if (cs) cs.value = savedFilters.crew;
+      if (df) df.value = savedFilters.doc;
+      savedFilters = null;
+      renderMedicines();
+      renderCrewList();
+      renderCrewDocs();
+    }
+  }
+
   function preparePrintMirrors(mode) {
-    // Generate a brand-new random unique verification code on EVERY print (debounced 1.2s so beforeprint doesn't double-fire)
+    // 1. Ensure ALL sheets have 100% up-to-date unfiltered rows before printing!
+    if (mode === 'all' || mode === 'clearance_all') {
+      temporarilyClearFilters();
+      renderClearance();
+      if (mode === 'all') {
+        renderMedicines();
+        renderCrewList();
+        renderCrewDocs();
+      }
+    }
+
+    // 2. Generate brand-new 16-char cryptographic QR code for EVERY printed sheet
     const nowTs = Date.now();
-    if (global.AsikeVerify && (nowTs - lastPrintGenTs > 1200)) {
+    if (global.AsikeVerify && (nowTs - lastPrintGenTs > 1500)) {
       lastPrintGenTs = nowTs;
       global.AsikeVerify.regenerateAllForPrint(getActivePrintDocKeys(mode));
       global.AsikeVerify.renderHistoryTable();
     }
     renderLetterheadsAndSignatures();
 
+    // 3. Mirror all <input>/<select> into clean wrapped text spans (zero clipping)
     document.querySelectorAll('.print-sheet .print-val').forEach((sp) => sp.remove());
     document.querySelectorAll('.print-sheet input.cell-input, .print-sheet select.cell-input, .print-sheet textarea.cell-input').forEach((el) => {
       const sp = document.createElement('span');
@@ -1191,28 +1379,162 @@
       el.insertAdjacentElement('afterend', sp);
     });
 
-    const sheets = Array.from(document.querySelectorAll('.printable-module .print-sheet'));
-    sheets.forEach((sh, i) => {
-      sh.classList.toggle('print-break-before', mode === 'all' && i > 0);
+    // 4. Mark page breaks ONLY before sheets 2..N of the target print set (Zero blank pages!)
+    const allSheets = Array.from(document.querySelectorAll('.printable-module .print-sheet'));
+    allSheets.forEach((sh) => sh.classList.remove('print-break-before'));
+
+    if (mode === 'all') {
+      allSheets.forEach((sh, i) => { if (i > 0) sh.classList.add('print-break-before'); });
+    } else if (mode === 'clearance_all') {
+      const clSheets = Array.from(document.querySelectorAll('#mod-clearance .print-sheet'));
+      clSheets.forEach((sh, i) => { if (i > 0) sh.classList.add('print-break-before'); });
+    }
+  }
+
+  function waitForImagesAndPrint(containerSelector, modeLabel) {
+    const imgs = Array.from(document.querySelectorAll(`${containerSelector} img`));
+    const promises = imgs.map((img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 700);
+      });
+    });
+
+    Promise.all(promises).then(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          window.print();
+        });
+      });
     });
   }
 
   function printCurrentDoc() {
+    if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
     if (['dashboard', 'wabot', 'system'].includes(currentModule)) {
       switchModule('crewlist');
       showToast('Membuka Crew List untuk cetak 1 lembar HVS...');
     }
     toggleSidebar(false);
     document.body.dataset.printMode = 'single';
+    printPrepared = true;
     preparePrintMirrors('single');
-    setTimeout(() => window.print(), 160);
+    waitForImagesAndPrint('.module-section.active', 'single');
+  }
+
+  function printClearanceBundle() {
+    if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
+    toggleSidebar(false);
+    document.body.dataset.printMode = 'clearance_all';
+    document.body.classList.add('print-staging-clearance');
+    printPrepared = true;
+    preparePrintMirrors('clearance_all');
+    showToast('📑 Menyiapkan 7 lembar lengkap Berkas Clearance ke Padang...');
+    waitForImagesAndPrint('#mod-clearance', 'clearance_all');
   }
 
   function printAllBundle() {
+    if (cleanupTimer) { clearTimeout(cleanupTimer); cleanupTimer = null; }
     toggleSidebar(false);
     document.body.dataset.printMode = 'all';
+    document.body.classList.add('print-staging-all');
+    printPrepared = true;
     preparePrintMirrors('all');
-    setTimeout(() => window.print(), 200);
+    showToast('📑 Menyiapkan seluruh 11 dokumen lengkap MV. ASIKE GLOBAL...');
+    waitForImagesAndPrint('.printable-module', 'all');
+  }
+
+  // ---------- KALKULATOR NAVIGASI PERWIRA (ETA & UKC / SQUAT KAPAL) ----------
+  function calcNavTools() {
+    const dist = parseFloat((document.getElementById('navDistNm') || {}).value) || 0;
+    const spd = parseFloat((document.getElementById('navSpeedKt') || {}).value) || 0;
+    const depth = parseFloat((document.getElementById('navDepthM') || {}).value) || 0;
+    const draft = parseFloat((document.getElementById('navDraftM') || {}).value) || 0;
+    const cb = parseFloat((document.getElementById('navCbVal') || {}).value) || 0.72;
+
+    const etaRes = document.getElementById('navEtaResult');
+    const ukcRes = document.getElementById('navUkcResult');
+
+    if (etaRes) {
+      if (dist > 0 && spd > 0) {
+        const hrs = dist / spd;
+        const d = Math.floor(hrs / 24);
+        const h = Math.floor(hrs % 24);
+        const mins = Math.round((hrs - Math.floor(hrs)) * 60);
+        const arr = new Date(Date.now() + hrs * 3600000);
+        const wib = arr.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
+        etaRes.innerHTML = `Durasi: <strong>${d} Hari ${h} Jam ${mins} Mnt</strong> (${hrs.toFixed(1)} jam) • Est. Tiba: <strong style="color:var(--cyan)">${wib} WIB</strong>`;
+      } else {
+        etaRes.textContent = 'Masukkan jarak (NM) dan kecepatan (Knots) untuk menghitung ETA.';
+      }
+    }
+
+    if (ukcRes) {
+      if (depth > 0 && draft > 0) {
+        // Barrass Formula (Open/Confined conservative factor = 1.5 for shallow channel)
+        const squat = (cb * spd * spd) / 100;
+        const staticUkc = depth - draft;
+        const dynUkc = staticUkc - squat;
+        const pct = (dynUkc / draft) * 100;
+        const safe = dynUkc >= Math.max(0.6, draft * 0.1);
+        const pill = safe
+          ? `<span class="pill pill-ok">AMAN (${pct.toFixed(1)}% Draft)</span>`
+          : `<span class="pill pill-danger">WASPADA DANGKAL (${pct.toFixed(1)}% Draft)</span>`;
+        ukcRes.innerHTML = `Squat: <strong>${squat.toFixed(2)} m</strong> | Static UKC: <strong>${staticUkc.toFixed(2)} m</strong> | Dynamic UKC: <strong>${dynUkc.toFixed(2)} m</strong> ${pill}`;
+      } else {
+        ukcRes.textContent = 'Masukkan kedalaman air & draft kapal untuk menghitung Squat dan UKC.';
+      }
+    }
+  }
+
+  // ---------- EKSPOR DATA EXCEL / CSV (1-KLIK UTF-8 BOM) ----------
+  function csvCell(v) {
+    const s = String(v == null ? '' : v).replace(/"/g, '""');
+    return `"${s}"`;
+  }
+
+  function exportCSV(kind) {
+    let rows = [];
+    let filename = 'mv-asike-global.csv';
+
+    if (kind === 'crew') {
+      filename = 'CrewList_MV_ASIKE_GLOBAL.csv';
+      rows.push(['NO', 'NAMA LENGKAP', 'JABATAN', 'KEBANGSAAN', 'TGL LAHIR', 'TEMPAT LAHIR', 'NO. BUKU PELAUT', 'SIGN ON', 'NO. WA']);
+      state.crew.forEach((c, i) => {
+        rows.push([i + 1, c.name, c.rank, c.nat, c.dob, c.pob, c.seamanBook, c.signOn, c.phone || '']);
+      });
+    } else if (kind === 'docs') {
+      filename = 'DokumenCrew_MV_ASIKE_GLOBAL.csv';
+      rows.push(['NO', 'NAMA KRU', 'JABATAN', 'BUKU PELAUT', 'EXP B.P.', 'IJAZAH/CoC', 'EXP CoC', 'EXP CoE', 'EXP BST', 'EXP MCU', 'SERTIFIKAT LAIN']);
+      state.crew.forEach((c, i) => {
+        rows.push([i + 1, c.name, c.rank, c.seamanBook, c.sbExp, c.cocType, c.cocExp, c.coeExp, c.bstExp, c.mcuExp, c.ratingCert]);
+      });
+    } else if (kind === 'medicines') {
+      filename = 'InventarisObat_MV_ASIKE_GLOBAL.csv';
+      rows.push(['NO', 'NAMA OBAT', 'KATEGORI', 'SEDIAAN', 'STOK', 'MIN STOK', 'SATUAN', 'EXPIRED', 'KETERANGAN']);
+      state.medicines.forEach((m, i) => {
+        rows.push([i + 1, m.name, m.category, m.form, m.stock, m.minStock, m.unit, m.exp, m.notes]);
+      });
+    } else {
+      return;
+    }
+
+    const csvStr = '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`📊 File Excel/CSV (${filename}) berhasil diunduh!`);
   }
 
   // ---------- JSON BACKUP / RESTORE / RESET ----------
@@ -1281,11 +1603,21 @@
     startRealtimeClock();
     initDrawPad();
     renderAll();
+    const navDist = document.getElementById('navDistNm');
+    if (navDist && state && state.meta && state.meta.distanceNm) {
+      navDist.value = state.meta.distanceNm;
+    }
+    calcNavTools();
     window.addEventListener('beforeprint', function () {
-      preparePrintMirrors(document.body.dataset.printMode || 'single');
+      const pm = document.body.dataset.printMode || 'single';
+      if (pm !== 'certificate' && !printPrepared) preparePrintMirrors(pm);
     });
     window.addEventListener('afterprint', function () {
-      document.body.dataset.printMode = 'single';
+      if (cleanupTimer) clearTimeout(cleanupTimer);
+      cleanupTimer = setTimeout(function () {
+        document.body.dataset.printMode = 'single';
+        restoreFiltersAndStaging();
+      }, 1200);
     });
     ['click', 'keydown', 'input', 'touchstart'].forEach((evt) => {
       document.addEventListener(evt, () => { if (isUnlocked) resetIdleAutoLock(); }, { passive: true });
@@ -1317,6 +1649,11 @@
     closeAuthModal,
     verifyPin,
     updateMetaField,
+    updateShipPart,
+    updateMsdField,
+    updateMsdItem,
+    addMsdRow,
+    deleteMsdItem,
     updateMdh,
     updateArr,
     updateCrewField,
@@ -1338,7 +1675,10 @@
     clearCanvas,
     saveCanvasTo,
     printCurrentDoc,
+    printClearanceBundle,
     printAllBundle,
+    calcNavTools,
+    exportCSV,
     exportBackupJSON,
     importBackupJSON,
     resetFactoryData

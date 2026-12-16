@@ -22,7 +22,7 @@
     if (!txt) return false;
 
     // 1. Check short path URL: https://asikeglobal.my.id/V/TOKEN
-    const mPath = txt.match(/\/v\/([A-Za-z0-9]{25,35})/i);
+    const mPath = txt.match(/\/v\/([A-Za-z0-9]{14,35})/i);
     if (mPath && mPath[1]) {
       closeScanner();
       global.AsikeVerify.verifyFromCompactToken(mPath[1]);
@@ -54,7 +54,7 @@
     } catch (e) {}
 
     // 3. Direct AG-... code
-    if (/^AG-/i.test(txt)) {
+    if (/^AG-/i.test(txt) || /^[A-Za-z0-9]{16}$/.test(txt)) {
       closeScanner();
       const inp = document.getElementById('scanManualCode');
       if (inp) inp.value = txt;

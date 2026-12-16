@@ -1,27 +1,42 @@
 ====================================================================
-  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v4.8)
+  MV. ASIKE GLOBAL — PORTAL OPERASIONAL KAPAL TERPADU (ASIKE-OS v5.0)
   PT. MANDIRI SEJAHTERA ABADI LINE (JAKARTA)
   Developer: ESRON STEPANUS (Second Officer)
 ====================================================================
 
-SOLUSI TOTAL QR CODE SUPER MUDAH DI-SCAN (v4.8):
-1. SHORT URL ALPHANUMERIC OTOMATIS DI DOMAIN ANDA SENDIRI (TANPA WEBSITE KEDUA!):
-   - Tautan QR dipersingkat menjadi tepat 59 karakter murni huruf kapital/angka:
-     HTTPS://ASIKEGLOBAL.MY.ID/V/<TOKEN_SHA256>
-   - Otomatis menggunakan ISO/IEC 18004 ALPHANUMERIC MODE (QR Versi 3: 29x29 kotak
-     besar & renggang dengan koreksi kesalahan ECC-M 15%).
-   - File `404.html` (GitHub Pages) & `.htaccess` (InfinityFree) otomatis meneruskan
-     short URL `/V/...` langsung ke Sertifikat Keaslian Profesional dalam <10 ms.
-2. RENDER PNG HD 444x444px + UKURAN CETAK BESAR (100px / ~27mm):
-   - Bebas garis retak sub-pixel di Chrome Android & printer A4/HVS.
-   - Kode unik tetap tersensor aman (contoh: AG-26**-4Y**-**RC-**47).
-3. PROGRAM PEMINDAI QR LANGSUNG DI DALAM WEBSITE (TOMBOL "📷 Scan QR"):
-   - Bisa scan langsung lewat Kamera HP, Upload Foto/Screenshot PDF, atau Cek Manual.
+PEMBARUAN UTAMA v5.0:
+1. KODE SHORT URL DIPERSINGKAT HAMPIR 50% (HANYA 16 KARAKTER!):
+   - Tautan QR kini super pendek: HTTPS://ASIKEGLOBAL.MY.ID/V/<16-KARAKTER>
+     (Total 44 karakter murni Alphanumeric -> QR Versi 3 ECC-M super tajam).
+   - Kode tampil tetap disensor aman (AG-26**-8K**-**7F) dan tetap
+     terverifikasi kriptografi SHA-256 + kompatibel dengan QR lama.
+
+2. SERTIFIKAT KEASLIAN BERBLANGKO RESMI + TANDA TANGAN ESRON STEPANUS:
+   - Bingkai blangko ganda Navy & Emas dengan sudut ornamen, watermark halus,
+     logo MSA, segel roset verifikasi, tanda tangan & stempel asli Second Officer
+     ESRON STEPANUS, serta tombol "Cetak / Simpan Sertifikat (PDF)".
+
+3. FITUR TAMBAHAN OPERASIONAL PERWIRA:
+   - Kalkulator Navigasi Cepat (ETA & Squat / UKC Kapal) di Dashboard.
+   - Ekspor 1-Klik ke Excel / CSV untuk Crew List, Dokumen Crew, dan 24 Obat.
+   - Dukungan PWA (`manifest.json`) agar website bisa di-install ke layar utama HP.
+
+4. PAIRING CODE BOT WHATSAPP (8 DIGIT — TERMUX & WEB DASHBOARD):
+   - Menu 06 // Bot WhatsApp kini dilengkapi Panel Pairing Code 8 Digit.
+   - File `wa-bot/bot.js` mendukung login Pairing Code (tanpa perlu scan QR di 2 HP)
+     dan HTTP API Bridge (Port 3000 + CORS) untuk koneksi ke website / Pinggy.
 
 CARA UPDATE KE GITHUB LEWAT TERMUX:
   cd ~/portal-asike
-  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V48_ULTRASCAN.zip
+  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V50_COMPLETE.zip
   rm -rf wa-bot
   git add -A
-  git commit -m "Update v4.8: Short URL /V/ QR Versi 3 Alphanumeric, 404 router, PNG HD & Scanner QR"
+  git commit -m "Update v5.0: Short token 16-char, Sertifikat Blangko + TTD Esron, NavCalc, CSV & Pairing Code Bot WA"
   git push origin main
+
+CARA JALANKAN PAIRING CODE BOT WA DI TERMUX:
+  mkdir -p ~/wa-bot && cd ~/wa-bot
+  unzip -o ~/storage/downloads/MV_ASIKE_GLOBAL_PORTAL_V50_COMPLETE.zip "wa-bot/*"
+  mv wa-bot/* . && rm -rf wa-bot
+  pkg install -y nodejs && npm install
+  WA_PHONE=628xxxxxxxxxx node bot.js

@@ -1,8 +1,9 @@
 /* =========================================================================
- * ASIKE-OS v4.7 — Verifikasi Keaslian Dokumen SHA-256 (Ultra-Scan QR + Sensor Kode)
- * - Payload QR Super Ringkas (~60 karakter) -> QR Versi 4 ECC-M (33x33 kotak besar & tajam)
- * - Kode Unik Disensor Sebagian (AG-26**-3B**-**QA-**76) demi Privasi & Keamanan
- * - Modal Perbesar QR (240px) agar Mudah Dipindai Langsung dari Layar HP
+ * ASIKE-OS v5.0 — Verifikasi Keaslian Dokumen SHA-256 (Token Pendek 16-Karakter)
+ * - Short URL Super Ringkas (44 karakter): HTTPS://ASIKEGLOBAL.MY.ID/V/<16CHAR>
+ * - QR Code Versi 3 ECC-M (29x29 kotak besar, tajam & instan dipindai Google Lens)
+ * - Kode Tampil Disensor Sebagian (AG-26**-8K**-**7F) demi Keamanan
+ * - Sertifikat Keaslian Berblangko Resmi + Tanda Tangan & Stempel Esron Stepanus
  * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
 (function (global) {
@@ -12,6 +13,20 @@
     CL_CHECKLIST: {
       id: '1',
       title: 'Berkas Clearance In / Out Pelabuhan Teluk Bayur — Padang',
+      category: 'Clearance Pelabuhan',
+      signerRole: 'Nakhoda (Master)',
+      signerKey: 'masterName'
+    },
+    CL_SHIPPART: {
+      id: 'A',
+      title: 'Ship Particulars — Data Teknis Kapal MV. ASIKE GLOBAL',
+      category: 'Clearance Pelabuhan',
+      signerRole: 'Nakhoda (Master)',
+      signerKey: 'masterName'
+    },
+    CL_MSD: {
+      id: 'B',
+      title: 'Master Sailing Declaration — Pernyataan Kelaiklautan Nakhoda',
       category: 'Clearance Pelabuhan',
       signerRole: 'Nakhoda (Master)',
       signerKey: 'masterName'
@@ -77,7 +92,6 @@
   const DOC_ID_TO_KEY = {};
   Object.keys(DOC_CATALOG).forEach((k) => { DOC_ID_TO_KEY[DOC_CATALOG[k].id] = k; });
 
-  // Compact 1-char Place Codes for ultra-short QR URLs (keeps QR at Version 4!)
   const PLACE_CODES = [
     'Di Kapal',
     'Teluk Bayur, Padang',
@@ -100,16 +114,25 @@
   let currentCertFullCode = '';
   let currentCertRevealed = false;
 
-  // Sensor sebagian angka & huruf pada kode unik dokumen (contoh: AG-2612-3BXW-WZQA-0A76 -> AG-26**-3B**-**QA-**76)
+  // Sensor sebagian angka & huruf pada kode unik dokumen (contoh: AG-2612-8K4M-C2F7 -> AG-26**-8K**-**F7)
   function maskCode(fullCode) {
     const clean = String(fullCode || '').trim().toUpperCase();
     const parts = clean.split('-');
+    if (parts.length === 4 && parts[0] === 'AG') {
+      const p1 = parts[1].length === 4 ? parts[1].slice(0, 2) + '**' : '**';
+      const p2 = parts[2].length === 4 ? parts[2].slice(0, 2) + '**' : '****';
+      const p3 = parts[3].length === 4 ? '**' + parts[3].slice(2) : '****';
+      return `AG-${p1}-${p2}-${p3}`;
+    }
     if (parts.length === 5 && parts[0] === 'AG') {
       const p1 = parts[1].length === 4 ? parts[1].slice(0, 2) + '**' : '**';
       const p2 = parts[2].length === 4 ? parts[2].slice(0, 2) + '**' : '****';
       const p3 = parts[3].length === 4 ? '**' + parts[3].slice(2) : '****';
       const p4 = parts[4].length === 4 ? '**' + parts[4].slice(2) : '****';
       return `AG-${p1}-${p2}-${p3}-${p4}`;
+    }
+    if (clean.length === 16) {
+      return clean.slice(0, 4) + '••••' + clean.slice(-4);
     }
     if (clean.length > 8) {
       return clean.slice(0, 4) + '••••' + clean.slice(-4);
@@ -134,21 +157,30 @@
     return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}`;
   }
 
-  // Encode YYYYMMDDHHMM into 5-char base36 (minutes since 2020-01-01 00:00) for compact QR!
-  function encodeCompactTime(ts12) {
-    if (!/^\d{12}$/.test(ts12)) return '00000';
+  // v4.9: 4-char Base36 time (2-minute slots since 2026-01-01 00:00 -> covers 2026..2032!)
+  function encodeTime4(ts12) {
+    if (!/^\d{12}$/.test(ts12)) return '0000';
     const y = parseInt(ts12.slice(0, 4), 10);
     const mo = parseInt(ts12.slice(4, 6), 10) - 1;
     const da = parseInt(ts12.slice(6, 8), 10);
     const hh = parseInt(ts12.slice(8, 10), 10);
     const mm = parseInt(ts12.slice(10, 12), 10);
     const utcMs = Date.UTC(y, mo, da, hh, mm);
-    const baseMs = Date.UTC(2020, 0, 1, 0, 0);
-    const mins = Math.max(0, Math.floor((utcMs - baseMs) / 60000));
-    return mins.toString(36).toUpperCase().padStart(5, '0');
+    const baseMs = Date.UTC(2026, 0, 1, 0, 0);
+    const slots = Math.max(0, Math.floor((utcMs - baseMs) / 120000));
+    return slots.toString(36).toUpperCase().padStart(4, '0').slice(-4);
   }
 
-  function decodeCompactTime(b36) {
+  function decodeTime4(b36) {
+    const slots = parseInt(String(b36 || ''), 36);
+    if (isNaN(slots) || slots < 0) return '';
+    const d = new Date(Date.UTC(2026, 0, 1, 0, 0) + slots * 120000);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}`;
+  }
+
+  // Backward compatibility decoder for v4.7/v4.8 5-char time
+  function decodeCompactTime5(b36) {
     const mins = parseInt(String(b36 || ''), 36);
     if (isNaN(mins) || mins < 0) return '';
     const d = new Date(Date.UTC(2020, 0, 1, 0, 0) + mins * 60000);
@@ -183,54 +215,51 @@
     for (let i = 1; i < PLACE_CODES.length; i++) {
       const target = PLACE_CODES[i].toLowerCase();
       const keywords = target.split(/[, ]+/).filter((w) => w.length >= 4);
-      if (low === target || keywords.some((kw) => low.includes(kw))) {
-        return i;
-      }
+      if (low === target || keywords.some((kw) => low.includes(kw))) return i;
     }
-    return 0; // Fallback to 'Di Kapal' inside QR token so URL ALWAYS stays 59 chars (QR Version 3!)
+    return 0;
   }
 
   function generateCode(docKey, recordHistory) {
     const key = DOC_CATALOG[docKey] ? docKey : 'CREW_LIST';
     const info = DOC_CATALOG[key];
     const now = new Date();
-    const yy = String(now.getFullYear()).slice(-2);
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const r1 = randomChunk(4);
-    const r2 = randomChunk(4);
-    const codeBase = `AG-${yy}${mm}-${r1}-${r2}`;
-    const chk = global.AsikeSecurity ? global.AsikeSecurity.computeCodeChecksum(codeBase, key) : '0000';
-    const code = `${codeBase}-${chk}`;
-
-    const tsCompact = formatCompactNow(now);
+    const rawTs = formatCompactNow(now);
+    const t4 = encodeTime4(rawTs);
+    const tsCompact = decodeTime4(t4) || rawTs; // Aligned to 2-min slot so SHA-256 always matches!
     const tsReadable = formatReadableFromCompact(tsCompact);
-    const signerCode = info.signerKey === 'masterName' ? 'M' : '2O';
+    const yy = tsCompact.slice(2, 4);
+    const mm = tsCompact.slice(4, 6);
+
+    const r4 = randomChunk(4);
     const rawPlace = (global.AsikeGeo && global.AsikeGeo.getActiveDocPlace) ? global.AsikeGeo.getActiveDocPlace() : 'Di Kapal';
     const pIdx = resolvePlaceIndex(rawPlace);
     const place = PLACE_CODES[pIdx] || 'Di Kapal';
     const pChar = pIdx.toString(36).toUpperCase();
 
-    const fullSig = global.AsikeSecurity
-      ? global.AsikeSecurity.signDocumentPayload({ code, docKey: key, tsCompact, signerCode, place })
-      : '00000000';
-    const sig8 = fullSig.slice(0, 8);
+    const sig6 = global.AsikeSecurity
+      ? global.AsikeSecurity.signShort16(r4, info.id, pChar, t4)
+      : '000000';
 
-    // ALWAYS 59-char PURE ALPHANUMERIC SHORT URL -> GUARANTEED QR VERSION 3 (29x29 LARGE BLOCKS, ECC-M 15%)!
-    // Token: [YYMM(4)][R1(4)][R2(4)][CHK(4)][DOCID(1)][TIME_B36(5)][PLACE(1)][SIG8(8)] = 31 chars
-    const t36 = encodeCompactTime(tsCompact);
-    const token = `${yy}${mm}${r1}${r2}${chk}${info.id}${t36}${pChar}${sig8}`;
-    const url = `${getShortOriginUpper()}/V/${token}`;
+    // ULTRA-SHORT 16-CHAR TOKEN!
+    // [R4(4)][DOC_ID(1)][PLACE(1)][TIME4(4)][SIG6(6)] = 16 chars
+    // Total URL: HTTPS://ASIKEGLOBAL.MY.ID/V/<16CHARS> = 44 chars total!
+    const token16 = `${r4}${info.id}${pChar}${t4}${sig6}`;
+    const url = `${getShortOriginUpper()}/V/${token16}`;
+    const code = `AG-${yy}${mm}-${r4}-${sig6.slice(0, 4)}`;
+    const signerCode = info.signerKey === 'masterName' ? 'M' : '2O';
 
     const entry = {
       docKey: key,
       docTitle: info.title,
+      token16,
       code,
       maskedCode: maskCode(code),
       tsCompact,
       tsReadable,
       signerCode,
       place,
-      sig: sig8,
+      sig: sig6,
       url
     };
     activeCodes[key] = entry;
@@ -239,6 +268,7 @@
       const st = global.AsikeApp.getState();
       if (!Array.isArray(st.verifyHistory)) st.verifyHistory = [];
       st.verifyHistory.unshift({
+        token16,
         code,
         maskedCode: entry.maskedCode,
         docKey: key,
@@ -247,10 +277,10 @@
         tsReadable,
         signerCode,
         place,
-        sig: sig8,
+        sig: sig6,
         url
       });
-      if (st.verifyHistory.length > 40) st.verifyHistory.length = 40;
+      if (st.verifyHistory.length > 60) st.verifyHistory.length = 60;
       global.AsikeApp.saveState(true);
     }
 
@@ -265,12 +295,12 @@
 
   function buildVerifyBoxHTML(docKey) {
     const entry = getOrCreateCode(docKey);
-    const qrSvg = global.AsikeQR ? global.AsikeQR.renderImageHTML(entry.url, 104, 'QR Verifikasi MV. ASIKE GLOBAL') : '';
+    const qrHtml = global.AsikeQR ? global.AsikeQR.renderImageHTML(entry.url, 104, 'QR Verifikasi MV. ASIKE GLOBAL') : '';
     const esc = global.AsikeApp ? global.AsikeApp.escHtml : (x) => String(x || '');
 
     return `
       <div class="doc-verify-card" data-verify-doc="${esc(entry.docKey)}">
-        <div class="verify-qr-frame" title="Ketuk untuk memperbesar QR Code" onclick="AsikeVerify.openQrZoom('${esc(entry.docKey)}')">${qrSvg}</div>
+        <div class="verify-qr-frame" title="Ketuk untuk memperbesar QR Code" onclick="AsikeVerify.openQrZoom('${esc(entry.docKey)}')">${qrHtml}</div>
         <div class="verify-meta-col">
           <div class="verify-badge-mini">VERIFIKASI KEASLIAN DOKUMEN • SHA-256</div>
           <div class="verify-code-val">${esc(entry.maskedCode)}</div>
@@ -312,7 +342,7 @@
     const e = generateCode(docKey, false);
     if (global.AsikeApp) {
       global.AsikeApp.renderLetterheadsAndSignatures();
-      global.AsikeApp.showToast(`🔐 Kode terverifikasi acak baru: ${e.maskedCode}`);
+      global.AsikeApp.showToast(`🔐 Kode unik pendek baru diterbitkan: ${e.maskedCode}`);
     }
   }
 
@@ -324,28 +354,51 @@
     const m = st.meta || {};
     const esc = global.AsikeApp ? global.AsikeApp.escHtml : (x) => String(x || '');
 
-    const code = String(params.code || '').trim().toUpperCase();
-    const docKey = DOC_CATALOG[params.docKey] ? params.docKey : 'CREW_LIST';
+    let check;
+    let code = String(params.code || '').trim().toUpperCase();
+    let docKey = DOC_CATALOG[params.docKey] ? params.docKey : 'CREW_LIST';
+    let tsCompact = params.tsCompact || '';
+    let place = String(params.place || 'Di Kapal').trim();
+    let signerCode = params.signerCode || '2O';
+
+    // Support v4.9 16-char ultra-short cryptographic token
+    if (params.token16 && global.AsikeSecurity) {
+      check = global.AsikeSecurity.verifyShort16(params.token16);
+      if (check.valid) {
+        docKey = DOC_ID_TO_KEY[check.docId] || 'CREW_LIST';
+        tsCompact = decodeTime4(check.time4);
+        const pIdx = parseInt(check.placeChar, 36);
+        place = (!isNaN(pIdx) && PLACE_CODES[pIdx]) ? PLACE_CODES[pIdx] : 'Di Kapal';
+        signerCode = DOC_CATALOG[docKey].signerKey === 'masterName' ? 'M' : '2O';
+        const yy = tsCompact.slice(2, 4) || '26';
+        const mm = tsCompact.slice(4, 6) || '12';
+        code = `AG-${yy}${mm}-${check.r4}-${check.signature.slice(0, 4)}`;
+      } else {
+        code = params.token16;
+      }
+    } else if (global.AsikeSecurity) {
+      // Legacy v4.6 / v4.7 / v4.8 compatibility
+      check = global.AsikeSecurity.verifyDocumentPayload({
+        code,
+        docKey,
+        tsCompact,
+        signerCode,
+        place,
+        sig: params.sig || ''
+      });
+    } else {
+      check = { valid: false, level: 'INVALID_FORMAT', reason: 'Modul keamanan belum termuat.' };
+    }
+
     const docInfo = DOC_CATALOG[docKey];
-    const tsReadable = params.tsReadable || formatReadableFromCompact(params.tsCompact);
-    const place = String(params.place || 'Di Kapal').trim();
-    const isMaster = params.signerCode === 'M' || docInfo.signerKey === 'masterName';
+    const tsReadable = params.tsReadable || formatReadableFromCompact(tsCompact);
+    const isMaster = signerCode === 'M' || docInfo.signerKey === 'masterName';
     const signerName = isMaster ? (m.masterName || 'WENSESLAUS S. ONTHONI') : (m.secondOfficerName || 'ESRON STEPANUS');
     const signerTitle = isMaster ? 'Nakhoda (Master)' : 'Mualim II (Second Officer)';
     const logoSrc = (global.AsikeApp && global.AsikeApp.getAssetSrc) ? global.AsikeApp.getAssetSrc('logo') : 'assets/img/logo-msal.png';
+    const esronSigSrc = (global.AsikeApp && global.AsikeApp.getAssetSrc) ? global.AsikeApp.getAssetSrc('secondOfficer') : 'assets/img/ttd-second-officer.png';
 
-    const check = global.AsikeSecurity
-      ? global.AsikeSecurity.verifyDocumentPayload({
-          code,
-          docKey,
-          tsCompact: params.tsCompact || '',
-          signerCode: params.signerCode || '',
-          place: params.place || '',
-          sig: params.sig || ''
-        })
-      : { valid: false, level: 'INVALID_FORMAT', reason: 'Modul keamanan belum termuat.' };
-
-    currentCertFullCode = code;
+    currentCertFullCode = params.token16 ? `${code} (${params.token16})` : code;
     currentCertRevealed = false;
 
     const setTxt = (id, txt) => {
@@ -355,6 +408,8 @@
 
     const logoEl = document.getElementById('vrfLogoImg');
     if (logoEl) logoEl.src = logoSrc;
+    const sigEl = document.getElementById('vrfEsronSigImg');
+    if (sigEl) sigEl.src = esronSigSrc;
 
     const bannerEl = document.getElementById('vrfStatusBanner');
     const badgeEl = document.getElementById('vrfStatusBadge');
@@ -363,30 +418,32 @@
     const cryptoEl = document.getElementById('vrfCryptoStatus');
     const sealEl = document.getElementById('vrfSealStatus');
     const revealBtn = document.getElementById('vrfRevealBtn');
+    const esronNameEl = document.getElementById('vrfEsronName');
+    const certNoEl = document.getElementById('vrfCertSerial');
+
+    if (esronNameEl) esronNameEl.textContent = m.secondOfficerName || 'ESRON STEPANUS';
+    if (certNoEl) certNoEl.textContent = check.valid ? `NO. REG: MSAL/${m.imo || '9108582'}/${maskCode(code)}` : 'NO. REG: TIDAK TERDAFTAR';
 
     if (check.valid) {
       if (bannerEl) bannerEl.className = 'cert-status-banner is-valid';
       if (badgeEl) badgeEl.textContent = check.level === 'CRYPTO_VERIFIED'
         ? 'TERVERIFIKASI ASLI & SAH • SEGEL KRIPTOGRAFI SHA-256'
         : 'KODE DOKUMEN TERVERIFIKASI VALID';
-      if (titleEl) titleEl.textContent = 'Sertifikat Keaslian Dokumen Resmi';
+      if (titleEl) titleEl.textContent = 'Sertifikat Keaslian Dokumen';
       if (stmtEl) {
         stmtEl.innerHTML =
-          `Dokumen maritim yang memuat kode verifikasi di bawah ini dinyatakan <strong>ASLI, SAH, dan TERCATAT</strong> ` +
-          `sebagai dokumen resmi milik <strong>${esc(m.vesselName || 'MV. ASIKE GLOBAL')}</strong> di bawah pengelolaan ` +
+          `Dengan ini menerangkan bahwa dokumen fisik yang memuat kode verifikasi terlampir merupakan ` +
+          `<strong>dokumen resmi dan asli milik ${esc(m.vesselName || 'MV. ASIKE GLOBAL')}</strong> yang diterbitkan secara sah di bawah pengelolaan ` +
           `<strong>${esc(m.company || 'PT. MANDIRI SEJAHTERA ABADI LINE')}</strong>.`;
       }
       if (cryptoEl) {
-        const maskedSig = check.signature ? (check.signature.slice(0, 2) + '••••' + check.signature.slice(-2)) : 'VALID';
-        cryptoEl.textContent = check.level === 'CRYPTO_VERIFIED'
-          ? `LULUS SHA-256 (Segel: ${maskedSig})`
-          : `Checksum Kode Valid (${maskedSig})`;
+        const maskedSig = check.signature ? (check.signature.slice(0, 2) + '••' + check.signature.slice(-2)) : 'VALID';
+        cryptoEl.textContent = `LULUS SHA-256 (Segel: ${maskedSig})`;
       }
       if (sealEl) {
-        sealEl.className = 'cert-seal-box is-valid';
-        sealEl.innerHTML = `<div class="cert-seal-title">OFFICIAL VERIFIED</div><div class="cert-seal-sub">MV. ASIKE GLOBAL • IMO ${esc(m.imo || '9108582')}</div>`;
+        sealEl.className = 'cert-rosette is-valid';
+        sealEl.innerHTML = `<div class="rosette-ring"><div class="rosette-top">VERIFIED</div><div class="rosette-mid">ASLI &amp; SAH</div><div class="rosette-bot">IMO ${esc(m.imo || '9108582')}</div></div>`;
       }
-      // Public ALWAYS sees censored code; Developer in Root Edit Mode can optionally reveal full code
       setTxt('vrfUniqueCode', maskCode(code));
       if (revealBtn) {
         const isDev = global.AsikeApp && global.AsikeApp.isUnlocked && global.AsikeApp.isUnlocked();
@@ -396,7 +453,7 @@
     } else {
       if (bannerEl) bannerEl.className = 'cert-status-banner is-invalid';
       if (badgeEl) badgeEl.textContent = 'PERINGATAN: DOKUMEN TIDAK VALID / TERINDIKASI PALSU';
-      if (titleEl) titleEl.textContent = 'Validasi Keaslian Dokumen Gagal';
+      if (titleEl) titleEl.textContent = 'Validasi Keaslian Gagal';
       if (stmtEl) {
         stmtEl.innerHTML =
           `<strong>${esc(check.reason)}</strong> Apabila Anda menemukan dokumen ini pada pemeriksaan pelabuhan atau instansi terkait, ` +
@@ -404,8 +461,8 @@
       }
       if (cryptoEl) cryptoEl.textContent = 'GAGAL VALIDASI KRIPTOGRAFI (DITOLAK)';
       if (sealEl) {
-        sealEl.className = 'cert-seal-box is-invalid';
-        sealEl.innerHTML = `<div class="cert-seal-title">TIDAK TERVERIFIKASI</div><div class="cert-seal-sub">CEK ULANG KE ANJUNGAN KAPAL</div>`;
+        sealEl.className = 'cert-rosette is-invalid';
+        sealEl.innerHTML = `<div class="rosette-ring"><div class="rosette-top">DITOLAK</div><div class="rosette-mid">TIDAK SAH</div><div class="rosette-bot">CEK ULANG</div></div>`;
       }
       setTxt('vrfUniqueCode', code ? maskCode(code) : 'TIDAK VALID');
       if (revealBtn) revealBtn.style.display = 'none';
@@ -425,13 +482,18 @@
     document.body.classList.add('sidebar-open');
   }
 
+  function printCertificate() {
+    document.body.dataset.printMode = 'certificate';
+    setTimeout(() => window.print(), 120);
+  }
+
   function toggleRevealFullCode() {
     if (!global.AsikeApp || !global.AsikeApp.isUnlocked()) return;
     const el = document.getElementById('vrfUniqueCode');
     const btn = document.getElementById('vrfRevealBtn');
     if (!el || !currentCertFullCode) return;
     currentCertRevealed = !currentCertRevealed;
-    el.textContent = currentCertRevealed ? currentCertFullCode : maskCode(currentCertFullCode);
+    el.textContent = currentCertRevealed ? currentCertFullCode : maskCode(currentCertFullCode.split(' ')[0]);
     if (btn) btn.textContent = currentCertRevealed ? 'Sensor Kode' : 'Lihat Penuh';
   }
 
@@ -450,13 +512,32 @@
     const inp = document.getElementById(inputId || 'vrfManualCodeInput');
     const raw = (inp ? inp.value : '').trim().toUpperCase();
     if (!raw) {
-      if (global.AsikeApp) global.AsikeApp.showToast('Masukkan kode unik dokumen terlebih dahulu.', true);
+      if (global.AsikeApp) global.AsikeApp.showToast('Masukkan token 16-karakter atau kode dokumen terlebih dahulu.', true);
       return;
     }
+
+    // Check if user pasted full /V/TOKEN URL
+    const mUrl = raw.match(/\/V\/([A-Z0-9]{14,35})/);
+    if (mUrl && mUrl[1]) {
+      verifyFromCompactToken(mUrl[1]);
+      return;
+    }
+
+    // Direct 16-char short token or 31-char v4.8 token
+    if (/^[A-Z0-9]{16}$/.test(raw) || /^[A-Z0-9]{31}$/.test(raw)) {
+      verifyFromCompactToken(raw);
+      return;
+    }
+
     const keys = Object.keys(DOC_CATALOG);
     const res = global.AsikeSecurity
       ? global.AsikeSecurity.verifyManualCodeAcrossCatalog(raw, keys)
-      : { valid: false, matchedDocKey: null };
+      : { valid: false };
+
+    if (res.valid && res.isShort16) {
+      openVerifyOverlay({ token16: res.token16 });
+      return;
+    }
 
     if (res.valid) {
       const st = global.AsikeApp && global.AsikeApp.getState ? global.AsikeApp.getState() : null;
@@ -476,14 +557,7 @@
         });
       }
     } else {
-      openVerifyOverlay({
-        code: raw,
-        docKey: 'CREW_LIST',
-        tsCompact: '',
-        signerCode: '2O',
-        place: '',
-        sig: 'INVALID'
-      });
+      openVerifyOverlay({ code: raw, docKey: 'CREW_LIST', tsCompact: '', signerCode: '2O', place: '', sig: 'INVALID' });
     }
   }
 
@@ -528,7 +602,7 @@
     const esc = global.AsikeApp.escHtml;
     const hist = Array.isArray(st.verifyHistory) ? st.verifyHistory : [];
     if (!hist.length) {
-      body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:12px; color:var(--text-muted);">Belum ada riwayat cetak. Setiap kali Anda mencetak dokumen, kode unik tersensor otomatis tercatat di sini.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:12px; color:var(--text-muted);">Belum ada riwayat cetak. Setiap cetakan otomatis membuat kode pendek 16-karakter tersensor.</td></tr>`;
       return;
     }
     body.innerHTML = hist.map((item, idx) => `
@@ -541,9 +615,8 @@
     `).join('');
   }
 
-  function parseCompactToken(qToken, customPlace) {
+  function parseLegacyToken31(qToken, customPlace) {
     const q = String(qToken || '').trim().toUpperCase();
-    // Format: [YYMM(4)][R1(4)][R2(4)][CHK(4)][DOCID(1)][TIME_B36(5)][PLACE_CHAR(1)][SIG8(8)] = 31 chars
     if (q.length !== 31) return null;
     const yymm = q.slice(0, 4);
     const r1 = q.slice(4, 8);
@@ -557,40 +630,42 @@
     const docKey = DOC_ID_TO_KEY[docId] || 'CREW_LIST';
     const docInfo = DOC_CATALOG[docKey];
     const code = `AG-${yymm}-${r1}-${r2}-${chk}`;
-    const tsCompact = decodeCompactTime(t36);
+    const tsCompact = decodeCompactTime5(t36);
     const signerCode = docInfo.signerKey === 'masterName' ? 'M' : '2O';
-
     let place = 'Di Kapal';
-    if (pChar === 'Z' && customPlace) {
-      place = customPlace;
-    } else {
+    if (pChar === 'Z' && customPlace) place = customPlace;
+    else {
       const pIdx = parseInt(pChar, 36);
       if (!isNaN(pIdx) && PLACE_CODES[pIdx]) place = PLACE_CODES[pIdx];
     }
-
     return { code, docKey, tsCompact, signerCode, place, sig: sig8 };
   }
 
   function verifyFromCompactToken(qToken, customPlace) {
-    const parsed = parseCompactToken(qToken, customPlace || '');
-    if (parsed) {
-      openVerifyOverlay(parsed);
-    } else {
-      openVerifyOverlay({ code: qToken, docKey: 'CREW_LIST', tsCompact: '', signerCode: '2O', place: '', sig: 'INVALID' });
+    const q = String(qToken || '').trim().toUpperCase();
+    // v4.9 Ultra-Short 16-char token
+    if (q.length === 16) {
+      openVerifyOverlay({ token16: q });
+      return;
     }
+    // v4.7/v4.8 31-char token backward compatibility
+    const parsed31 = parseLegacyToken31(q, customPlace || '');
+    if (parsed31) {
+      openVerifyOverlay(parsed31);
+      return;
+    }
+    openVerifyOverlay({ code: q, docKey: 'CREW_LIST', tsCompact: '', signerCode: '2O', place: '', sig: 'INVALID' });
   }
 
   function checkUrlForVerification() {
     if (!global.location || !global.location.search) return;
     try {
       const qs = new URLSearchParams(global.location.search);
-      // Primary v4.8 ultra-compact QR token (?q=... or /V/TOKEN)
       const qToken = qs.get('q');
       if (qToken) {
         verifyFromCompactToken(qToken, qs.get('p') || '');
         return;
       }
-      // Backward compatibility for v4.6 query params (?v=...)
       const code = qs.get('v');
       if (code) {
         openVerifyOverlay({
@@ -621,6 +696,7 @@
     regenerateSinglePreview,
     openVerifyOverlay,
     verifyFromCompactToken,
+    printCertificate,
     toggleRevealFullCode,
     toggleManualChecker,
     runManualCodeCheck,

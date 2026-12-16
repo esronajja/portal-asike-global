@@ -708,6 +708,18 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   animation: fadeIn 0.2s ease;
 }
 
+
+/* Staging sementara saat Print Semua agar Chrome Android memuat & merender 100% seluruh 11 dokumen & gambar */
+body.print-staging-all .module-section.printable-module,
+body.print-staging-all .clearance-subpanel,
+body.print-staging-all .med-subpanel {
+  display: block !important;
+}
+body.print-staging-clearance #mod-clearance,
+body.print-staging-clearance .clearance-subpanel {
+  display: block !important;
+}
+
 /* =========================================================================
  * STATUS WARNA EXPIRED (LAYAR NEON LINUX -> CETAK KONTRAS TINGGI)
  * ========================================================================= */
@@ -972,19 +984,19 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
 }
 
 /* =========================================================================
- * SERTIFIKAT KEASLIAN DOKUMEN — DESAIN EKSEKUTIF PROFESIONAL MODERN (NON-LINUX)
+ * SERTIFIKAT KEASLIAN BERBLANGKO RESMI + TANDA TANGAN ESRON STEPANUS (NON-LINUX)
  * ========================================================================= */
 .verify-overlay {
   position: fixed;
   inset: 0;
   z-index: 350;
-  background: rgba(12, 24, 46, 0.78);
+  background: rgba(8, 18, 36, 0.84);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   display: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: 18px 14px;
+  padding: 18px 12px;
   overflow-y: auto;
 }
 .verify-overlay.show {
@@ -992,23 +1004,23 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   animation: fadeIn 0.25s ease;
 }
 
-.cert-sheet {
+.cert-blanko-shell {
   width: 100%;
-  max-width: 600px;
-  background: #ffffff;
+  max-width: 650px;
+  background: #fdfcf8;
   color: #0f172a;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
-  box-shadow: 0 28px 64px rgba(2, 12, 27, 0.48), 0 0 0 4px rgba(197, 157, 67, 0.22);
+  border: 1px solid #d4af37;
+  box-shadow: 0 30px 70px rgba(2, 10, 24, 0.6), 0 0 0 3px rgba(197, 157, 67, 0.28);
   margin: auto;
   font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
 }
 
 .cert-top-ribbon {
-  background: linear-gradient(90deg, #0c2340 0%, #163a63 65%, #0c2340 100%);
-  border-bottom: 3.5px solid #c59d43;
-  padding: 11px 18px;
+  background: linear-gradient(90deg, #0a1e38 0%, #163a63 50%, #0a1e38 100%);
+  border-bottom: 3px solid #c59d43;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1016,19 +1028,19 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
 }
 
 .cert-ribbon-text {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   color: #f8fafc;
   text-transform: uppercase;
 }
 
 .cert-close-btn {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   color: #ffffff;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 13px;
@@ -1037,48 +1049,122 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background 0.16s ease;
 }
-.cert-close-btn:hover { background: rgba(255, 255, 255, 0.28); }
+.cert-close-btn:hover { background: rgba(255, 255, 255, 0.3); }
 
-.cert-body {
-  padding: 22px 24px 18px;
+/* Blanko Security Paper Double Border + Micro-Guilloche Texture */
+.cert-blanko-outer {
+  padding: 14px;
   background:
-    radial-gradient(circle at top right, rgba(197, 157, 67, 0.08), transparent 45%),
-    radial-gradient(circle at bottom left, rgba(12, 35, 64, 0.05), transparent 45%),
-    #ffffff;
+    repeating-linear-gradient(45deg, rgba(197, 157, 67, 0.045) 0px, rgba(197, 157, 67, 0.045) 2px, transparent 2px, transparent 10px),
+    repeating-linear-gradient(-45deg, rgba(12, 35, 64, 0.035) 0px, rgba(12, 35, 64, 0.035) 2px, transparent 2px, transparent 10px),
+    #fdfcf8;
 }
 
-.cert-header { text-align: center; margin-bottom: 14px; }
+.cert-blanko-inner {
+  position: relative;
+  border: 3px double #0c2340;
+  outline: 1.5px solid #c59d43;
+  outline-offset: -7px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(197, 157, 67, 0.09), transparent 58%),
+    #ffffff;
+  padding: 24px 24px 18px;
+  overflow: hidden;
+}
+
+/* Ornate Gold Corner Brackets */
+.cert-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #c59d43;
+  pointer-events: none;
+  z-index: 2;
+}
+.cert-corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+.cert-corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+.cert-corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+.cert-corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+.cert-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg);
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: rgba(12, 35, 64, 0.04);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.cert-blanko-inner > *:not(.cert-corner):not(.cert-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+.cert-header { text-align: center; margin-bottom: 12px; }
+
+.cert-serial-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
 
 .cert-logo-wrap {
   width: 78px;
   height: 78px;
-  margin: 0 auto 10px;
+  margin: 0 auto 8px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid #e2e8f0;
-  box-shadow: 0 6px 18px rgba(12, 35, 64, 0.1);
+  border: 2.5px solid #c59d43;
+  box-shadow: 0 6px 16px rgba(12, 35, 64, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 9px;
 }
 .cert-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .cert-org-name {
   font-size: 15px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: #0c2340;
 }
 
 .cert-vessel-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: #b45309;
   margin-top: 2px;
+}
+
+.cert-gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px auto 0;
+  max-width: 260px;
+  color: #c59d43;
+  font-size: 12px;
+}
+.cert-gold-divider::before,
+.cert-gold-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #c59d43, transparent);
 }
 
 .cert-status-banner {
@@ -1086,66 +1172,67 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  font-size: 11.5px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  margin-bottom: 14px;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
   text-align: center;
 }
 .cert-status-banner.is-valid {
-  background: #ecfdf5;
+  background: linear-gradient(90deg, #ecfdf5, #d1fae5, #ecfdf5);
   color: #065f46;
-  border: 1px solid #6ee7b7;
+  border: 1.5px solid #34d399;
 }
 .cert-status-banner.is-invalid {
   background: #fef2f2;
   color: #991b1b;
-  border: 1px solid #fca5a5;
+  border: 1.5px solid #f87171;
 }
 
 .cert-status-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
 }
 
 .cert-title {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   text-align: center;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 700;
+  letter-spacing: 0.03em;
   color: #0c2340;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .cert-statement {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: #334155;
 }
 
 .cert-code-box {
-  background: #f8fafc;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  padding: 12px 16px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1.5px solid #0c2340;
+  border-radius: 10px;
+  padding: 10px 14px;
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .cert-code-caption {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9.5px;
+  font-weight: 800;
   letter-spacing: 0.12em;
   color: #64748b;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .cert-code-flex {
@@ -1153,18 +1240,18 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cert-code-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 15.5px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 900;
   color: #0c2340;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  padding: 4px 10px;
+  border: 1px dashed #64748b;
+  padding: 4px 12px;
   border-radius: 6px;
 }
 
@@ -1173,80 +1260,163 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   color: #ffffff;
   border: none;
   border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
 }
 .cert-copy-btn:hover { background: #163a63; }
 
-.cert-crypto-line { margin-top: 7px; font-size: 11px; color: #475569; }
+.cert-crypto-line { margin-top: 6px; font-size: 10.5px; color: #475569; }
 .cert-crypto-line strong { color: #065f46; }
 
 .cert-details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .cert-field {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 9px;
-  padding: 9px 12px;
+  border-left: 3px solid #c59d43;
+  border-radius: 6px;
+  padding: 8px 10px;
 }
 
 .cert-field-label {
   display: block;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #64748b;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .cert-field-val {
   display: block;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #0f172a;
-  line-height: 1.35;
+  line-height: 1.32;
 }
 
-.cert-seal-row {
+/* Official Blanko Footer: Rosette Security Seal + Esron Stepanus Signature */
+.cert-auth-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 8px;
+  background: #fdfaf0;
+  border: 1px solid #ebd79a;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.cert-auth-left {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 10px;
-  margin-bottom: 16px;
 }
 
-.cert-seal-box {
+.cert-rosette {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
   flex-shrink: 0;
-  border-radius: 8px;
-  padding: 8px 10px;
-  text-align: center;
-  border: 2px solid #065f46;
-  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  box-shadow: 0 4px 12px rgba(12, 35, 64, 0.16);
 }
-.cert-seal-box.is-valid { border-color: #065f46; color: #065f46; }
-.cert-seal-box.is-invalid { border-color: #b91c1c; color: #b91c1c; }
-.cert-seal-title { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; }
-.cert-seal-sub { font-size: 8.5px; font-weight: 700; margin-top: 2px; }
+.cert-rosette.is-valid {
+  background: radial-gradient(circle, #fef3c7 0%, #d4af37 70%, #926d18 100%);
+  color: #0c2340;
+}
+.cert-rosette.is-invalid {
+  background: radial-gradient(circle, #fee2e2 0%, #dc2626 100%);
+  color: #ffffff;
+}
 
-.cert-security-note { font-size: 11.5px; line-height: 1.45; color: #475569; }
+.rosette-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.5px dashed #0c2340;
+  background: rgba(255, 255, 255, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+}
+.cert-rosette.is-invalid .rosette-ring {
+  border-color: #991b1b;
+  color: #991b1b;
+}
+.rosette-top { font-size: 7.5px; font-weight: 900; letter-spacing: 0.08em; }
+.rosette-mid { font-size: 9.5px; font-weight: 900; color: #065f46; margin: 1px 0; }
+.cert-rosette.is-invalid .rosette-mid { color: #b91c1c; }
+.rosette-bot { font-size: 7px; font-weight: 800; }
+
+.cert-security-note {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+.cert-auth-sig {
+  width: 215px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.cert-sig-caption {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: #334155;
+}
+
+.cert-sig-img-box {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0;
+}
+.cert-sig-img-box img {
+  max-height: 74px;
+  max-width: 175px;
+  object-fit: contain;
+}
+
+.cert-sig-name {
+  border-top: 1.5px solid #0c2340;
+  padding-top: 3px;
+  font-size: 11.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #0c2340;
+}
+
+.cert-sig-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #475569;
+}
 
 .cert-manual-box {
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 10px 12px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .cert-manual-label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 6px; }
 .cert-manual-row { display: flex; gap: 8px; }
@@ -1257,11 +1427,11 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   border-radius: 6px;
   padding: 7px 10px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #0f172a;
 }
 
-.cert-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.cert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .cert-btn-primary {
   flex: 1;
@@ -1269,34 +1439,78 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 12.5px;
+  padding: 9px 14px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.cert-btn-primary:hover { filter: brightness(1.1); }
-
+.cert-btn-gold {
+  background: linear-gradient(135deg, #b88926, #d4af37);
+  color: #0c2340;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
 .cert-btn-secondary {
   background: #f1f5f9;
   color: #0c2340;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 12.5px;
+  padding: 9px 12px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
-.cert-btn-secondary:hover { background: #e2e8f0; }
 
 .cert-footer {
-  background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  padding: 10px 16px;
+  background: #0c2340;
+  border-top: 2px solid #c59d43;
+  padding: 9px 16px;
   text-align: center;
-  font-size: 10.5px;
-  color: #64748b;
+  font-size: 10px;
+  color: #e2e8f0;
 }
-.cert-footer strong { color: #0c2340; }
+.cert-footer strong { color: #facc15; }
+
+/* PAIRING CODE 8-DIGIT DISPLAY CARD (WA BOT) */
+.pair-display-card {
+  background: linear-gradient(145deg, #060b16, #0d172b);
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+.pair-digits-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pair-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 40px;
+  background: #04070e;
+  border: 1.5px solid var(--cyan);
+  border-radius: 7px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--emerald);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.16);
+}
+.pair-sep {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  color: var(--amber);
+  padding: 0 2px;
+}
 
 /* GPS CARD STYLING */
 .gps-readout-box {
@@ -1390,11 +1604,14 @@ button, .btn, .nav-btn, .subtab-btn {
   .sig-footer-row { flex-direction: column; align-items: stretch; gap: 14px; }
   .sig-footer-left { max-width: 100%; }
   .sig-footer-right { display: flex; justify-content: center; }
-  .cert-body { padding: 16px 14px 14px; }
+  .cert-blanko-outer { padding: 8px; }
+  .cert-blanko-inner { padding: 18px 14px 14px; }
   .cert-details-grid { grid-template-columns: 1fr; }
-  .cert-seal-row { flex-direction: column; align-items: stretch; }
-  .cert-code-value { font-size: 13px; }
-  .cert-title { font-size: 18px; }
+  .cert-auth-footer { flex-direction: column; align-items: center; text-align: center; }
+  .cert-auth-left { flex-direction: column; }
+  .cert-auth-sig { width: 100%; max-width: 240px; }
+  .cert-code-value { font-size: 13.5px; }
+  .cert-title { font-size: 19px; }
 }
 
 @media (max-width: 540px) {
@@ -1446,9 +1663,11 @@ button, .btn, .nav-btn, .subtab-btn {
   .toast-container,
   .dev-footer,
   .sig-screen-bar,
-  .verify-overlay,
   #qrZoomModal,
   #qrScannerModal {
+    display: none !important;
+  }
+  body:not([data-print-mode="certificate"]) .verify-overlay {
     display: none !important;
   }
 
@@ -1461,7 +1680,34 @@ button, .btn, .nav-btn, .subtab-btn {
     min-height: auto !important;
   }
 
-  /* Single vs All Print Control */
+
+  /* Mode Cetak Khusus Sertifikat Keaslian Berblangko (1 Halaman A4 Penuh) */
+  body[data-print-mode="certificate"] .app-shell {
+    display: none !important;
+  }
+  body[data-print-mode="certificate"] #verifyOverlay {
+    display: block !important;
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body[data-print-mode="certificate"] .cert-blanko-shell {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: 2px solid #c59d43 !important;
+  }
+  body[data-print-mode="certificate"] .cert-blanko-inner {
+    padding: 22px 24px 18px !important;
+  }
+  body[data-print-mode="certificate"] .cert-details-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Single vs Clearance-All vs All-11-Docs Print Control (Anti-Hilang & Anti-Terpotong) */
   body[data-print-mode="single"] .module-section {
     display: none !important;
   }
@@ -1474,6 +1720,16 @@ button, .btn, .nav-btn, .subtab-btn {
   }
   body[data-print-mode="single"] .clearance-subpanel.active,
   body[data-print-mode="single"] .med-subpanel.active {
+    display: block !important;
+  }
+
+  body[data-print-mode="clearance_all"] .module-section {
+    display: none !important;
+  }
+  body[data-print-mode="clearance_all"] #mod-clearance {
+    display: block !important;
+  }
+  body[data-print-mode="clearance_all"] .clearance-subpanel {
     display: block !important;
   }
 
@@ -1490,7 +1746,6 @@ button, .btn, .nav-btn, .subtab-btn {
 
   /* 1 Dokumen = 1 Lembar HVS/A4 Penuh (Block layout anti-terpotong di semua browser) */
   .print-sheet {
-    display: block !important;
     background: #ffffff !important;
     color: #0f172a !important;
     padding: 0 !important;
@@ -1499,7 +1754,8 @@ button, .btn, .nav-btn, .subtab-btn {
     page-break-before: auto;
     break-before: auto;
   }
-  body[data-print-mode="all"] .print-sheet.print-break-before {
+  body[data-print-mode="all"] .print-sheet.print-break-before,
+  body[data-print-mode="clearance_all"] .print-sheet.print-break-before {
     page-break-before: always !important;
     break-before: page !important;
   }
@@ -1665,6 +1921,27 @@ button, .btn, .nav-btn, .subtab-btn {
     font-size: 8.8pt !important;
     padding: 4.5px 6px !important;
     line-height: 1.3 !important;
+  }
+
+
+  .sheet-shippart table.data-table thead th {
+    font-size: 8.4pt !important;
+    padding: 4.5px 5px !important;
+  }
+  .sheet-shippart table.data-table tbody td {
+    font-size: 8.5pt !important;
+    padding: 4.2px 5.5px !important;
+    line-height: 1.28 !important;
+  }
+
+  .sheet-msd table.data-table thead th {
+    font-size: 8.2pt !important;
+    padding: 4px 4.5px !important;
+  }
+  .sheet-msd table.data-table tbody td {
+    font-size: 8.2pt !important;
+    padding: 3.6px 5px !important;
+    line-height: 1.24 !important;
   }
 
   .sheet-21rows table.data-table thead th {

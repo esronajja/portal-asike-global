@@ -265,6 +265,10 @@
 
   function verifyManualCodeAcrossCatalog(rawCode, catalogKeys) {
     const code = String(rawCode || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{16}$/.test(code)) {
+      const s16 = verifyShort16(code);
+      if (s16.valid) return { valid: true, isShort16: true, token16: code, shortData: s16 };
+    }
     const mNew = code.match(/^(AG-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4})-([A-F0-9]{4})$/);
     if (!mNew) return { valid: false, matchedDocKey: null };
     const codeBase = mNew[1];
@@ -278,6 +282,51 @@
     return { valid: false, matchedDocKey: null };
   }
 
+
+  // ---------- ULTRA-SHORT 16-CHAR TOKEN CRYPTOGRAPHIC SEAL (v4.9) ----------
+  function signShort16(r4, docId, placeChar, time4) {
+    const canonical = [
+      DOC_PEPPER,
+      'SHORT16',
+      String(r4 || '').toUpperCase(),
+      String(docId || '').toUpperCase(),
+      String(placeChar || '').toUpperCase(),
+      String(time4 || '').toUpperCase(),
+      '9108582'
+    ].join('|');
+    return sha256(canonical).toUpperCase().slice(0, 6);
+  }
+
+  function verifyShort16(token16) {
+    const t = String(token16 || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{16}$/.test(t)) {
+      return { valid: false, level: 'INVALID_FORMAT', reason: 'Format token verifikasi pendek tidak valid.' };
+    }
+    const r4 = t.slice(0, 4);
+    const docId = t.slice(4, 5);
+    const placeChar = t.slice(5, 6);
+    const time4 = t.slice(6, 10);
+    const sig6 = t.slice(10, 16);
+    const expected = signShort16(r4, docId, placeChar, time4);
+    if (!safeEqual(sig6, expected)) {
+      return {
+        valid: false,
+        level: 'TAMPERED',
+        reason: 'Segel kriptografi SHA-256 tidak cocok. Tautan atau kode dokumen terindikasi tidak sah / telah diubah.'
+      };
+    }
+    return {
+      valid: true,
+      level: 'CRYPTO_VERIFIED',
+      signature: sig6,
+      r4,
+      docId,
+      placeChar,
+      time4,
+      reason: 'Segel kriptografi SHA-256 (16-karakter) terverifikasi 100% asli.'
+    };
+  }
+
   global.AsikeSecurity = {
     sha256,
     verifyOfficerPin,
@@ -287,6 +336,8 @@
     computeCodeChecksum,
     signDocumentPayload,
     verifyDocumentPayload,
-    verifyManualCodeAcrossCatalog
+    verifyManualCodeAcrossCatalog,
+    signShort16,
+    verifyShort16
   };
 })(window);

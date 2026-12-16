@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://get.geojs.io https://ipwho.is;" />
-  <title>ASIKE-OS v4.8 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <meta name="theme-color" content="#0c2340" />
+  <link rel="manifest" href="manifest.json" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:;" />
+  <title>ASIKE-OS v5.0 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -21,7 +23,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.8</span>
+          <span class="kernel-tag">LINUX-OS v5.0</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -102,7 +104,7 @@
           </button>
 
           <button type="button" class="btn btn-violet" onclick="AsikeApp.printAllBundle()">
-            📑 Print Semua
+            📑 Print Semua (11)
           </button>
         </div>
       </header>
@@ -200,6 +202,40 @@
             </div>
           </div>
 
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">🧭 KALKULATOR NAVIGASI PERWIRA (ETA &amp; UKC / SQUAT KAPAL)</h2>
+              <span class="pill pill-info">2/O NAV-TOOL</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; margin-bottom:10px;">
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Jarak Rute (NM)</label>
+                <input type="number" step="0.01" class="form-input" id="navDistNm" value="648.27" oninput="AsikeApp.calcNavTools()" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Kecepatan (Knots)</label>
+                <input type="number" step="0.1" class="form-input" id="navSpeedKt" value="8.0" oninput="AsikeApp.calcNavTools()" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Kedalaman Air (m)</label>
+                <input type="number" step="0.1" class="form-input" id="navDepthM" value="9.5" oninput="AsikeApp.calcNavTools()" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Draft Kapal (m)</label>
+                <input type="number" step="0.1" class="form-input" id="navDraftM" value="6.2" oninput="AsikeApp.calcNavTools()" />
+              </div>
+              <div>
+                <label style="font-size:11px; color:var(--text-muted);">Block Coeff (Cb)</label>
+                <input type="number" step="0.01" class="form-input" id="navCbVal" value="0.74" oninput="AsikeApp.calcNavTools()" />
+              </div>
+            </div>
+            <div class="gps-readout-box" style="font-size:12px;">
+              <div id="navEtaResult" style="margin-bottom:5px;">Menghitung ETA...</div>
+              <div id="navUkcResult">Menghitung Squat &amp; UKC...</div>
+            </div>
+          </div>
+
           <div class="panel">
             <div class="panel-header">
               <h2 class="panel-title">⚡ AKSI CEPAT PERWIRA JAGA</h2>
@@ -220,11 +256,14 @@
         <!-- ============================================================== -->
         <section class="module-section printable-module" id="mod-clearance">
           <div class="subtabs no-print">
-            <button type="button" class="subtab-btn active" data-cltab="checklist" onclick="AsikeApp.switchClearanceTab('checklist')">1. Checklist &amp; Ship Particulars</button>
-            <button type="button" class="subtab-btn" data-cltab="voyage" onclick="AsikeApp.switchClearanceTab('voyage')">2. Voyage Memo</button>
-            <button type="button" class="subtab-btn" data-cltab="nillist" onclick="AsikeApp.switchClearanceTab('nillist')">3. General Nil List</button>
-            <button type="button" class="subtab-btn" data-cltab="mdh" onclick="AsikeApp.switchClearanceTab('mdh')">4. Maritime Declaration of Health</button>
-            <button type="button" class="subtab-btn" data-cltab="vaccine" onclick="AsikeApp.switchClearanceTab('vaccine')">5. Vaccination List (21 Kru)</button>
+            <button type="button" class="subtab-btn active" data-cltab="checklist" onclick="AsikeApp.switchClearanceTab('checklist')">1. Checklist Clearance</button>
+            <button type="button" class="subtab-btn" data-cltab="shippart" onclick="AsikeApp.switchClearanceTab('shippart')">2. Ship Particulars</button>
+            <button type="button" class="subtab-btn" data-cltab="msd" onclick="AsikeApp.switchClearanceTab('msd')">3. Master Sailing Declaration</button>
+            <button type="button" class="subtab-btn" data-cltab="voyage" onclick="AsikeApp.switchClearanceTab('voyage')">4. Voyage Memo 2026</button>
+            <button type="button" class="subtab-btn" data-cltab="nillist" onclick="AsikeApp.switchClearanceTab('nillist')">5. General Nil List</button>
+            <button type="button" class="subtab-btn" data-cltab="mdh" onclick="AsikeApp.switchClearanceTab('mdh')">6. MDH Bahasa Indonesia</button>
+            <button type="button" class="subtab-btn" data-cltab="vaccine" onclick="AsikeApp.switchClearanceTab('vaccine')">7. Vaccination List (21 Kru)</button>
+            <button type="button" class="btn btn-sm btn-violet" style="margin-left:auto;" onclick="AsikeApp.printClearanceBundle()">📑 Print Semua Berkas Padang (7)</button>
           </div>
 
           <!-- SUB-SHEET 2A: CHECKLIST & SHIP PARTICULARS -->
@@ -272,10 +311,79 @@
             <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_CHECKLIST"></div>
           </div>
 
-          <!-- SUB-SHEET 2B: VOYAGE MEMO -->
+
+          <!-- SUB-SHEET 2B: SHIP PARTICULARS (LENGKAP 1 LEMBAR HVS) -->
+          <div class="clearance-subpanel print-sheet sheet-shippart" id="cl-shippart">
+            <div class="doc-letterhead"></div>
+            <div class="print-only print-doc-title">SHIP'S PARTICULARS — MV. ASIKE GLOBAL</div>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">🚢 SHIP'S PARTICULARS — DATA TEKNIS LENGKAP KAPAL (TTD KAPTEN)</h2>
+                  <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:22%;">PARAMETER UTAMA</th>
+                        <th style="width:28%;">DATA KAPAL</th>
+                        <th style="width:22%;">SPESIFIKASI TEKNIS</th>
+                        <th style="width:28%;">KETERANGAN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="shipPartBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_SHIPPART"></div>
+          </div>
+
+          <!-- SUB-SHEET 2C: MASTER SAILING DECLARATION (LENGKAP 1 LEMBAR HVS) -->
+          <div class="clearance-subpanel print-sheet sheet-msd" id="cl-msd">
+            <div class="doc-letterhead"></div>
+            <div class="print-only print-doc-title">MASTER SAILING DECLARATION (SURAT PERNYATAAN NAKHODA)</div>
+            <div class="print-body">
+              <div class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">⚓ MASTER SAILING DECLARATION — PERNYATAAN KELAIKLAUTAN NAKHODA (TTD KAPTEN)</h2>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMsdRow()">+ Tambah Poin</button>
+                    <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
+                  </div>
+                </div>
+                <div class="table-wrap" style="margin-bottom:8px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr><th colspan="4">DATA PELAYARAN &amp; SARAT KAPAL (VOYAGE &amp; DRAFT PARTICULARS)</th></tr>
+                    </thead>
+                    <tbody id="msdMetaBody"></tbody>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:6%;">NO</th>
+                        <th style="width:76%;">PERNYATAAN KELAIKLAUTAN KAPAL (SEAWORTHINESS DECLARATION)</th>
+                        <th style="width:18%;">STATUS</th>
+                        <th class="edit-only-cell" style="width:6%;">AKSI</th>
+                      </tr>
+                    </thead>
+                    <tbody id="msdItemsBody"></tbody>
+                  </table>
+                </div>
+                <div class="print-notice-box" id="msdClosingBox" style="margin-top:8px; font-size:11px; color:var(--text-main); border:1px solid var(--border-dim); padding:7px 10px; border-radius:6px;"></div>
+              </div>
+            </div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_MSD"></div>
+          </div>
+
+          <!-- SUB-SHEET 2D: VOYAGE MEMO -->
           <div class="clearance-subpanel print-sheet sheet-standard" id="cl-voyage">
             <div class="doc-letterhead"></div>
-            <div class="print-only print-doc-title">VOYAGE MEMO — RIWAYAT PELABUHAN TERAKHIR</div>
+            <div class="print-only print-doc-title">VOYAGE MEMO 2026 — RIWAYAT PELABUHAN TERAKHIR</div>
             <div class="print-body">
               <div class="panel">
                 <div class="panel-header">
@@ -355,7 +463,7 @@
           <!-- SUB-SHEET 2D: MARITIME DECLARATION OF HEALTH -->
           <div class="clearance-subpanel print-sheet sheet-standard" id="cl-mdh">
             <div class="doc-letterhead"></div>
-            <div class="print-only print-doc-title">MARITIME DECLARATION OF HEALTH (MDH)</div>
+            <div class="print-only print-doc-title">MARITIME DECLARATION OF HEALTH (MDH BAHASA INDONESIA)</div>
             <div class="print-body">
               <div class="panel">
                 <div class="panel-header">
@@ -424,6 +532,7 @@
                   <div style="display:flex; flex-wrap:wrap; gap:8px;">
                     <input type="text" class="form-input no-print" id="medSearch" placeholder="🔍 Cari obat..." style="width:180px;" oninput="AsikeApp.renderMedicines()" />
                     <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addMedicineRow()">+ Tambah Obat</button>
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.exportCSV('medicines')">📊 Excel/CSV</button>
                     <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
                   </div>
                 </div>
@@ -537,6 +646,7 @@
                   <div style="display:flex; flex-wrap:wrap; gap:8px;">
                     <input type="text" class="form-input no-print" id="crewSearch" placeholder="🔍 Cari nama / jabatan..." style="width:190px;" oninput="AsikeApp.renderCrewList()" />
                     <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeApp.addCrewRow()">+ Tambah Kru</button>
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.exportCSV('crew')">📊 Excel/CSV</button>
                     <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
                   </div>
                 </div>
@@ -598,6 +708,7 @@
                       <option value="all">Tampilkan Semua (21 Kru)</option>
                       <option value="alert">⚠️ Hanya Expiring &lt; 90 Hari</option>
                     </select>
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.exportCSV('docs')">📊 Excel/CSV</button>
                     <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.printCurrentDoc()">🖨️ Print 1 Lembar HVS</button>
                   </div>
                 </div>
@@ -634,6 +745,55 @@
         <!-- MODULE 06: ASIKE-BOT // WHATSAPP AUTOMATION COMMAND CENTER     -->
         <!-- ============================================================== -->
         <section class="module-section" id="mod-wabot">
+          
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">🔑 PAIRING CODE BOT WHATSAPP (8-DIGIT • TERMUX / SERVER BRIDGE)</h2>
+              <span class="pill pill-warn" id="waPairStatus">SIAP PAIRING</span>
+            </div>
+
+            <div class="grid-2">
+              <div style="display:grid; gap:10px;">
+                <div>
+                  <label style="font-size:11px; color:var(--text-muted);">URL Server Bot Termux / Pinggy Tunnel</label>
+                  <input type="text" class="form-input" id="waBotServerUrl" value="http://localhost:3000" placeholder="http://localhost:3000 atau https://xxx.a.free.pinggy.link" oninput="AsikeWABot.saveBotServerUrl(this.value)" />
+                </div>
+                <div>
+                  <label style="font-size:11px; color:var(--text-muted);">Nomor WhatsApp Bot (Awali 628...)</label>
+                  <input type="tel" class="form-input" id="waPairPhoneInput" placeholder="Contoh: 6282125573388" oninput="AsikeWABot.saveBotPhone(this.value)" />
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeWABot.requestPairingCode()">🔑 Minta Pairing Code (8 Digit)</button>
+                  <button type="button" class="btn btn-cyan" onclick="AsikeWABot.checkBotServerStatus()">📡 Cek Status</button>
+                  <button type="button" class="btn btn-violet" onclick="AsikeWABot.syncDataToBot()">🔄 Sinkron Data</button>
+                </div>
+              </div>
+
+              <div class="pair-display-card">
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--cyan); letter-spacing:0.08em; margin-bottom:8px;">KODE PAIRING WHATSAPP (8 DIGIT)</div>
+                <div class="pair-digits-row" id="waPairCodeDigits">
+                  <span class="pair-digit">•</span><span class="pair-digit">•</span><span class="pair-digit">•</span><span class="pair-digit">•</span>
+                  <span class="pair-sep">—</span>
+                  <span class="pair-digit">•</span><span class="pair-digit">•</span><span class="pair-digit">•</span><span class="pair-digit">•</span>
+                </div>
+                <div style="margin-top:10px; display:flex; justify-content:center; gap:8px;">
+                  <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeWABot.copyPairingCode()">📋 Salin 8 Digit</button>
+                </div>
+                <div style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.45;">
+                  Buka <strong>WhatsApp → Perangkat Tertaut → Tautkan Perangkat → Tautkan dengan nomor telepon</strong>, lalu masukkan 8 digit kode di atas.
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; padding:10px 12px; background:#060a14; border:1px dashed var(--border-bright); border-radius:8px;">
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--emerald); margin-bottom:6px;">🐧 PERINTAH 1-BARIS PAIRING CODE LANGSUNG DI TERMUX (FOLDER wa-bot/):</div>
+              <div style="display:flex; gap:8px;">
+                <input type="text" class="form-input" id="waTermuxPairCmd" readonly style="font-family:var(--font-mono); font-size:11.5px; color:var(--cyan);" value="cd ~/wa-bot &amp;&amp; WA_PHONE=62812xxxxxxxx node bot.js" />
+                <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeWABot.copyTermuxPairCmd()">📋 Salin</button>
+              </div>
+            </div>
+          </div>
+
           <div class="grid-2">
             <!-- LIVE LINUX BOT TERMINAL -->
             <div class="panel">
@@ -1002,99 +1162,134 @@
   </div>
 
 
-  <!-- ==================== SERTIFIKAT KEASLIAN DOKUMEN (PROFESIONAL MODERN — NON-LINUX) ==================== -->
+  <!-- ==================== SERTIFIKAT KEASLIAN BERBLANGKO RESMI + TTD ESRON STEPANUS ==================== -->
   <div class="verify-overlay" id="verifyOverlay" onclick="if(event.target===this) AsikeVerify.closeVerifyOverlay()">
-    <article class="cert-sheet" role="dialog" aria-modal="true" aria-labelledby="vrfHeadline">
-      <div class="cert-top-ribbon">
-        <span class="cert-ribbon-text">SISTEM VERIFIKASI KEASLIAN DOKUMEN MARITIM RESMI</span>
+    <article class="cert-blanko-shell" role="dialog" aria-modal="true" aria-labelledby="vrfHeadline">
+      <!-- Top Control Strip (Hidden on Print) -->
+      <div class="cert-top-ribbon no-print">
+        <span class="cert-ribbon-text">SERTIFIKAT ELEKTRONIK KEASLIAN DOKUMEN MARITIM</span>
         <button type="button" class="cert-close-btn" onclick="AsikeVerify.closeVerifyOverlay()" aria-label="Tutup Sertifikat">✕</button>
       </div>
 
-      <div class="cert-body">
-        <div class="cert-header">
-          <div class="cert-logo-wrap">
-            <img id="vrfLogoImg" src="assets/img/logo-msal.png" alt="Logo PT. Mandiri Sejahtera Abadi Line" />
-          </div>
-          <div class="cert-org-name">PT. MANDIRI SEJAHTERA ABADI LINE</div>
-          <div class="cert-vessel-sub">MV. ASIKE GLOBAL • ARMADA NIAGA NASIONAL INDONESIA</div>
-        </div>
+      <!-- Authentic Blanko Security Paper Frame -->
+      <div class="cert-blanko-outer">
+        <div class="cert-blanko-inner">
+          <!-- Ornate Gold Corner Filigree Marks -->
+          <span class="cert-corner tl"></span>
+          <span class="cert-corner tr"></span>
+          <span class="cert-corner bl"></span>
+          <span class="cert-corner br"></span>
 
-        <div class="cert-status-banner is-valid" id="vrfStatusBanner">
-          <span class="cert-status-dot"></span>
-          <span id="vrfStatusBadge">TERVERIFIKASI ASLI &amp; SAH • SEGEL KRIPTOGRAFI SHA-256</span>
-        </div>
+          <!-- Subtle Security Watermark Behind Paper -->
+          <div class="cert-watermark" aria-hidden="true">MV. ASIKE GLOBAL • AUTHENTIC</div>
 
-        <h2 class="cert-title" id="vrfHeadline">Sertifikat Keaslian Dokumen Resmi</h2>
-        <p class="cert-statement" id="vrfStatement"></p>
+          <!-- Header Crest & Serial Number -->
+          <div class="cert-header">
+            <div class="cert-serial-tag" id="vrfCertSerial">NO. REG: MSAL/9108582/AG-26**-****-****</div>
+            <div class="cert-logo-wrap">
+              <img id="vrfLogoImg" src="assets/img/logo-msal.png" alt="Logo PT. Mandiri Sejahtera Abadi Line" />
+            </div>
+            <div class="cert-org-name">PT. MANDIRI SEJAHTERA ABADI LINE</div>
+            <div class="cert-vessel-sub">MV. ASIKE GLOBAL • ARMADA NIAGA NASIONAL INDONESIA</div>
+            <div class="cert-gold-divider"><span>✦</span></div>
+          </div>
 
-        <div class="cert-code-box">
-          <div class="cert-code-caption">KODE UNIK IDENTITAS DOKUMEN</div>
-          <div class="cert-code-flex">
-            <span class="cert-code-value" id="vrfUniqueCode">AG-26**-****-****-****</span>
-            <button type="button" class="cert-copy-btn" onclick="AsikeVerify.copyVerifiedCode()">Salin</button>
-            <button type="button" class="cert-copy-btn" id="vrfRevealBtn" style="display:none; background:#065f46;" onclick="AsikeVerify.toggleRevealFullCode()">Lihat Penuh</button>
+          <div class="cert-status-banner is-valid" id="vrfStatusBanner">
+            <span class="cert-status-dot"></span>
+            <span id="vrfStatusBadge">TERVERIFIKASI ASLI &amp; SAH • SEGEL KRIPTOGRAFI SHA-256</span>
           </div>
-          <div class="cert-crypto-line">Validasi Integritas: <strong id="vrfCryptoStatus">LULUS SHA-256</strong></div>
-        </div>
 
-        <div class="cert-details-grid">
-          <div class="cert-field">
-            <span class="cert-field-label">Kapal &amp; Nomor Registrasi</span>
-            <strong class="cert-field-val" id="vrfVesselInfo">MV. ASIKE GLOBAL</strong>
-          </div>
-          <div class="cert-field">
-            <span class="cert-field-label">Perusahaan Pelayaran</span>
-            <strong class="cert-field-val" id="vrfCompanyInfo">PT. MANDIRI SEJAHTERA ABADI LINE</strong>
-          </div>
-          <div class="cert-field">
-            <span class="cert-field-label">Jenis Dokumen Resmi</span>
-            <strong class="cert-field-val" id="vrfDocTitle">-</strong>
-          </div>
-          <div class="cert-field">
-            <span class="cert-field-label">Lokasi Pembuatan Dokumen</span>
-            <strong class="cert-field-val" id="vrfDocPlace">-</strong>
-          </div>
-          <div class="cert-field">
-            <span class="cert-field-label">Pejabat Pengesah</span>
-            <strong class="cert-field-val" id="vrfSigner">-</strong>
-          </div>
-          <div class="cert-field">
-            <span class="cert-field-label">Waktu Penerbitan / Cetak</span>
-            <strong class="cert-field-val" id="vrfIssuedAt">-</strong>
-          </div>
-        </div>
+          <h2 class="cert-title" id="vrfHeadline">Sertifikat Keaslian Dokumen</h2>
+          <p class="cert-statement" id="vrfStatement"></p>
 
-        <div class="cert-seal-row">
-          <div class="cert-seal-box is-valid" id="vrfSealStatus">
-            <div class="cert-seal-title">OFFICIAL VERIFIED</div>
-            <div class="cert-seal-sub">MV. ASIKE GLOBAL • IMO 9108582</div>
+          <!-- Secured Unique Code Box -->
+          <div class="cert-code-box">
+            <div class="cert-code-caption">KODE UNIK VERIFIKASI DOKUMEN (TERSENSOR AMAN)</div>
+            <div class="cert-code-flex">
+              <span class="cert-code-value" id="vrfUniqueCode">AG-26**-****-****</span>
+              <button type="button" class="cert-copy-btn no-print" onclick="AsikeVerify.copyVerifiedCode()">Salin</button>
+              <button type="button" class="cert-copy-btn no-print" id="vrfRevealBtn" style="display:none; background:#065f46;" onclick="AsikeVerify.toggleRevealFullCode()">Lihat Penuh</button>
+            </div>
+            <div class="cert-crypto-line">Integritas Kriptografi: <strong id="vrfCryptoStatus">LULUS SHA-256</strong></div>
           </div>
-          <div class="cert-security-note">
-            <strong>Perlindungan Anti-Pemalsuan:</strong> Setiap cetakan dokumen diterbitkan dengan kode unik acak serta segel kriptografi SHA-256. Segala perubahan pada tautan atau kode akan otomatis ditolak oleh sistem.
-          </div>
-        </div>
 
-        <div id="vrfManualCheckWrap" class="cert-manual-box" style="display:none;">
-          <label class="cert-manual-label">Periksa Kode Dokumen Lain Secara Manual:</label>
-          <div class="cert-manual-row">
-            <input type="text" id="vrfManualCodeInput" class="cert-manual-input" placeholder="AG-2612-XXXX-XXXX-CCCC" onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('vrfManualCodeInput')" />
-            <button type="button" class="cert-btn-primary" onclick="AsikeVerify.runManualCodeCheck('vrfManualCodeInput')">Verifikasi</button>
+          <!-- Official Document Particulars Grid -->
+          <div class="cert-details-grid">
+            <div class="cert-field">
+              <span class="cert-field-label">Kapal &amp; Registrasi IMO</span>
+              <strong class="cert-field-val" id="vrfVesselInfo">MV. ASIKE GLOBAL</strong>
+            </div>
+            <div class="cert-field">
+              <span class="cert-field-label">Perusahaan Pelayaran</span>
+              <strong class="cert-field-val" id="vrfCompanyInfo">PT. MANDIRI SEJAHTERA ABADI LINE</strong>
+            </div>
+            <div class="cert-field">
+              <span class="cert-field-label">Jenis Dokumen Resmi</span>
+              <strong class="cert-field-val" id="vrfDocTitle">-</strong>
+            </div>
+            <div class="cert-field">
+              <span class="cert-field-label">Lokasi Pembuatan Dokumen</span>
+              <strong class="cert-field-val" id="vrfDocPlace">-</strong>
+            </div>
+            <div class="cert-field">
+              <span class="cert-field-label">Pejabat Pengesah Dokumen</span>
+              <strong class="cert-field-val" id="vrfSigner">-</strong>
+            </div>
+            <div class="cert-field">
+              <span class="cert-field-label">Waktu Penerbitan / Cetak</span>
+              <strong class="cert-field-val" id="vrfIssuedAt">-</strong>
+            </div>
           </div>
-        </div>
 
-        <div class="cert-actions">
-          <button type="button" class="cert-btn-secondary" onclick="AsikeVerify.toggleManualChecker()">Cek Kode Lain</button>
-          <button type="button" class="cert-btn-primary" onclick="AsikeVerify.closeVerifyOverlay()">Tutup &amp; Buka Portal Kapal</button>
+          <!-- Official Blanko Authentication Footer: Rosette Security Seal (Left) + Esron Stepanus Signature (Right) -->
+          <div class="cert-auth-footer">
+            <div class="cert-auth-left">
+              <div class="cert-rosette is-valid" id="vrfSealStatus">
+                <div class="rosette-ring">
+                  <div class="rosette-top">VERIFIED</div>
+                  <div class="rosette-mid">ASLI &amp; SAH</div>
+                  <div class="rosette-bot">IMO 9108582</div>
+                </div>
+              </div>
+              <div class="cert-security-note">
+                <strong>Segel Digital Resmi:</strong> Diterbitkan secara elektronik oleh sistem kapal. Segala pemalsuan tautan atau kode otomatis ditolak oleh validasi SHA-256.
+              </div>
+            </div>
+
+            <div class="cert-auth-sig">
+              <div class="cert-sig-caption">Disahkan &amp; Diverifikasi Sistem Oleh,<br/><strong>SECOND OFFICER / PENGEMBANG SISTEM</strong></div>
+              <div class="cert-sig-img-box">
+                <img id="vrfEsronSigImg" src="assets/img/ttd-second-officer.png" alt="Tanda Tangan Esron Stepanus" />
+              </div>
+              <div class="cert-sig-name" id="vrfEsronName">ESRON STEPANUS</div>
+              <div class="cert-sig-title">Mualim II — MV. ASIKE GLOBAL</div>
+            </div>
+          </div>
+
+          <!-- Optional Manual Code Verifier (Hidden on Print) -->
+          <div id="vrfManualCheckWrap" class="cert-manual-box no-print" style="display:none;">
+            <label class="cert-manual-label">Verifikasi Token 16-Karakter atau Kode Dokumen Lain:</label>
+            <div class="cert-manual-row">
+              <input type="text" id="vrfManualCodeInput" class="cert-manual-input" placeholder="Masukkan token 16 karakter / tautan /V/..." onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('vrfManualCodeInput')" />
+              <button type="button" class="cert-btn-primary" style="flex:0 0 auto;" onclick="AsikeVerify.runManualCodeCheck('vrfManualCodeInput')">Verifikasi</button>
+            </div>
+          </div>
+
+          <!-- Action Buttons (Hidden on Print) -->
+          <div class="cert-actions no-print">
+            <button type="button" class="cert-btn-secondary" onclick="AsikeVerify.toggleManualChecker()">Cek Kode Lain</button>
+            <button type="button" class="cert-btn-gold" onclick="AsikeVerify.printCertificate()">🖨️ Cetak / Simpan Sertifikat</button>
+            <button type="button" class="cert-btn-primary" onclick="AsikeVerify.closeVerifyOverlay()">Buka Portal Kapal</button>
+          </div>
         </div>
       </div>
 
       <div class="cert-footer">
-        Verifikasi Elektronik Resmi • <strong>MV. ASIKE GLOBAL</strong> — PT. Mandiri Sejahtera Abadi Line • Sistem oleh <strong>Esron Stepanus</strong>
+        Blangko Verifikasi Elektronik Resmi • <strong>MV. ASIKE GLOBAL</strong> — PT. Mandiri Sejahtera Abadi Line • Sistem oleh <strong>Esron Stepanus</strong>
       </div>
     </article>
   </div>
 
-  
   <!-- ==================== MODAL PERBESAR QR CODE (240px ULTRA-SCAN) ==================== -->
   <div class="modal-backdrop" id="qrZoomModal" onclick="if(event.target===this) AsikeVerify.closeQrZoom()">
     <div class="modal-card" style="background:#ffffff; color:#0f172a; border:2px solid #0c2340; text-align:center; max-width:340px;">

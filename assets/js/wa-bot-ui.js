@@ -282,6 +282,160 @@ Update    : ${loc.updatedAt}`);
     refresh();
   }
 
+
+  // ---------- WHATSAPP BOT PAIRING CODE ENGINE (TERMUX / PINGGY BRIDGE) ----------
+  let latestPairCode = '';
+
+  function getBotBaseUrl() {
+    const inp = document.getElementById('waBotServerUrl');
+    const s = getS();
+    const raw = (inp ? inp.value : (s.meta.waBotUrl || 'http://localhost:3000')).trim();
+    return raw.replace(/\/+$/, '');
+  }
+
+  function saveBotServerUrl(val) {
+    const s = getS();
+    if (!s || !s.meta) return;
+    s.meta.waBotUrl = String(val || '').trim();
+    global.AsikeApp.saveState(true);
+  }
+
+  function saveBotPhone(val) {
+    const s = getS();
+    if (!s || !s.meta) return;
+    s.meta.waBotPhone = String(val || '').replace(/[^0-9]/g, '');
+    global.AsikeApp.saveState(true);
+  }
+
+  function renderPairingBoxes(codeStr) {
+    const clean = String(codeStr || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    const wrap = document.getElementById('waPairCodeDigits');
+    if (!wrap) return;
+    const chars = clean.padEnd(8, '•').slice(0, 8).split('');
+    wrap.innerHTML =
+      chars.slice(0, 4).map((c) => `<span class="pair-digit">${c}</span>`).join('') +
+      `<span class="pair-sep">—</span>` +
+      chars.slice(4, 8).map((c) => `<span class="pair-digit">${c}</span>`).join('');
+  }
+
+  function setPairStatus(text, type) {
+    const el = document.getElementById('waPairStatus');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'pill ' + (type === 'ok' ? 'pill-ok' : (type === 'err' ? 'pill-danger' : 'pill-warn'));
+  }
+
+  function checkBotServerStatus() {
+    const url = getBotBaseUrl();
+    if (!url) return global.AsikeApp.showToast('Masukkan URL Server Bot Termux terlebih dahulu.', true);
+    setPairStatus('MENGHUBUNGKAN...', 'warn');
+    fetch(url + '/api/status', { headers: { 'X-Pinggy-No-Screen': 'true' } })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status === 'CONNECTED') {
+          setPairStatus('BOT ONLINE & TERHUBUNG', 'ok');
+          global.AsikeApp.showToast('✅ ASIKE-BOT Termux ONLINE & terhubung ke WhatsApp!');
+        } else if (d.pairingCode) {
+          latestPairCode = d.pairingCode;
+          renderPairingBoxes(d.pairingCode);
+          setPairStatus('MENUNGGU INPUT PAIRING', 'warn');
+        } else {
+          setPairStatus('SERVER SIAP PAIRING', 'ok');
+          global.AsikeApp.showToast('📡 Server Bot terhubung! Masukkan nomor WA lalu klik Minta Pairing Code.');
+        }
+      })
+      .catch(() => {
+        setPairStatus('SERVER OFFLINE', 'err');
+        global.AsikeApp.showToast('Server Bot Termux belum aktif di ' + url + '. Jalankan node bot.js di Termux dulu.', true);
+      });
+  }
+
+  function requestPairingCode() {
+    const url = getBotBaseUrl();
+    const phEl = document.getElementById('waPairPhoneInput');
+    let phone = (phEl ? phEl.value : '').replace(/[^0-9]/g, '');
+    if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+    if (!phone || phone.length < 10) {
+      global.AsikeApp.showToast('Masukkan nomor WhatsApp yang valid (contoh: 6282125573388).', true);
+      return;
+    }
+    saveBotServerUrl(url);
+    saveBotPhone(phone);
+    setPairStatus('MEMINTA PAIRING CODE...', 'warn');
+
+    fetch(url + '/api/pair', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Pinggy-No-Screen': 'true' },
+      body: JSON.stringify({ phone })
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.ok) throw new Error(d.error || 'Gagal meminta pairing code');
+        if (d.alreadyConnected) {
+          setPairStatus('SUDAH TERHUBUNG', 'ok');
+          global.AsikeApp.showToast('✅ Bot WhatsApp Anda sudah terhubung!');
+          return;
+        }
+        latestPairCode = d.code || '';
+        renderPairingBoxes(latestPairCode);
+        setPairStatus('PAIRING CODE SIAP!', 'ok');
+        global.AsikeApp.showToast(`🔑 Pairing Code WA: ${latestPairCode} — Masukkan di WhatsApp -> Perangkat Tertaut!`);
+      })
+      .catch((err) => {
+        setPairStatus('BELUM TERHUBUNG KE TERMUX', 'err');
+        // Provide exact 1-line Termux command so user can get real pairing code immediately on phone!
+        const cmdBox = document.getElementById('waTermuxPairCmd');
+        if (cmdBox) {
+          cmdBox.value = `cd ~/wa-bot && WA_PHONE=${phone} node bot.js`;
+        }
+        global.AsikeApp.showToast('Server Termux belum menyala (' + err.message + '). Salin perintah 1-baris Termux di bawah untuk langsung dapat Pairing Code!', true);
+      });
+  }
+
+  function syncDataToBot() {
+    const url = getBotBaseUrl();
+    const s = getS();
+    fetch(url + '/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Pinggy-No-Screen': 'true' },
+      body: JSON.stringify(s)
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!d.ok) throw new Error(d.error || 'Gagal sinkron');
+        global.AsikeApp.showToast('🔄 Data kapal (21 Kru, 24 Obat, Clearance) berhasil disinkron ke Bot Termux!');
+      })
+      .catch(() => {
+        global.AsikeApp.showToast('Server Bot offline. Gunakan tombol Export JSON lalu taruh di folder wa-bot/.', true);
+      });
+  }
+
+  function copyPairingCode() {
+    if (!latestPairCode) {
+      global.AsikeApp.showToast('Belum ada Pairing Code yang aktif. Klik Minta Pairing Code dulu.', true);
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(latestPairCode.replace('-', '')).then(() => {
+        global.AsikeApp.showToast(`📋 Pairing Code ${latestPairCode} disalin! Tempel di WhatsApp -> Perangkat Tertaut.`);
+      }).catch(() => {});
+    }
+  }
+
+  function copyTermuxPairCmd() {
+    const inp = document.getElementById('waTermuxPairCmd');
+    if (!inp) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(inp.value).then(() => {
+        global.AsikeApp.showToast('📋 Perintah Pairing Termux disalin! Tempel langsung di Termux.');
+      }).catch(() => {});
+    } else {
+      inp.select();
+      document.execCommand('copy');
+      global.AsikeApp.showToast('📋 Perintah Pairing Termux disalin!');
+    }
+  }
+
   function refresh() {
     const s = getS();
     const dis = global.AsikeApp.isUnlocked() ? '' : 'disabled';
@@ -323,6 +477,17 @@ Update    : ${loc.updatedAt}`);
 
     generateTemplate();
 
+    const urlEl = document.getElementById('waBotServerUrl');
+    const phEl = document.getElementById('waPairPhoneInput');
+    const cmdEl = document.getElementById('waTermuxPairCmd');
+    if (urlEl && document.activeElement !== urlEl) urlEl.value = s.meta.waBotUrl || 'http://localhost:3000';
+    if (phEl && document.activeElement !== phEl && s.meta.waBotPhone) phEl.value = s.meta.waBotPhone;
+    if (cmdEl) {
+      const pNum = s.meta.waBotPhone || '62812xxxxxxxx';
+      cmdEl.value = `cd ~/wa-bot && WA_PHONE=${pNum} node bot.js`;
+    }
+    if (!latestPairCode) renderPairingBoxes('');
+
     const log = document.getElementById('waTerminalLog');
     if (log && !log.children.length) {
       clearTerminal();
@@ -342,6 +507,13 @@ Update    : ${loc.updatedAt}`);
     runCommand,
     execQuick,
     clearTerminal,
-    addContact
+    addContact,
+    saveBotServerUrl,
+    saveBotPhone,
+    checkBotServerStatus,
+    requestPairingCode,
+    syncDataToBot,
+    copyPairingCode,
+    copyTermuxPairCmd
   };
 })(window);
