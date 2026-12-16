@@ -5,7 +5,7 @@
  * ========================================================================= */
 window.ASIKE_DEFAULT_DATA = {
   meta: {
-    version: "4.4.0",
+    version: "4.5.0",
     vesselName: "MV. ASIKE GLOBAL",
     company: "PT. MANDIRI SEJAHTERA ABADI LINE",
     companyAddress: "JAKARTA — INDONESIA",
@@ -175,7 +175,9 @@ window.ASIKE_DEFAULT_DATA = {
     { id: "c4", label: "Kantor Pusat — PT. MSAL Jakarta", phone: "6281100000088", role: "OFFICE" }
   ],
 
+  verifyHistory: [],
+
   securityLogs: [
-    { time: "2026-12-16 19:45:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v4.4 initialized — Read-Only Safe Mode active" }
+    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v4.5 initialized — Sistem Verifikasi QR & Read-Only Mode aktif" }
   ]
 };

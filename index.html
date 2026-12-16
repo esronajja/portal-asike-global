@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ASIKE-OS v4.4 // Portal Terpadu MV. ASIKE GLOBAL</title>
+  <title>ASIKE-OS v4.5 // Portal Terpadu MV. ASIKE GLOBAL</title>
   <meta name="description" content="Sistem Operasional & Dokumen Kapal Terpadu MV. ASIKE GLOBAL — PT. Mandiri Sejahtera Abadi Line. Developed by Esron Stepanus." />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -19,7 +19,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v4.4</span>
+          <span class="kernel-tag">LINUX-OS v4.5</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -241,7 +241,7 @@
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_CHECKLIST"></div>
           </div>
 
           <!-- SUB-SHEET 2B: VOYAGE MEMO -->
@@ -284,7 +284,7 @@
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_VOYAGE"></div>
           </div>
 
           <!-- SUB-SHEET 2C: GENERAL NIL LIST -->
@@ -321,7 +321,7 @@
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_NILLIST"></div>
           </div>
 
           <!-- SUB-SHEET 2D: MARITIME DECLARATION OF HEALTH -->
@@ -341,7 +341,7 @@
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_MDH"></div>
           </div>
 
           <!-- SUB-SHEET 2E: VACCINATION LIST (AUTO-SYNCED 21 CREW) -->
@@ -371,7 +371,7 @@
                 </div>
               </div>
             </div>
-            <div class="doc-sig-footer" data-sig-type="master_only"></div>
+            <div class="doc-sig-footer" data-sig-type="master_only" data-doc-key="CL_VACCINE"></div>
           </div>
         </section>
 
@@ -421,7 +421,7 @@
               </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="second_only"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only" data-doc-key="MED_INVENTORY"></div>
           </div>
 
           <!-- SUB-SHEET 3B: LOG PEMAKAIAN OBAT HARIAN (PRINTABLE 1 HVS PAGE) -->
@@ -490,7 +490,7 @@
               </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="second_only"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only" data-doc-key="MED_USAGE"></div>
           </div>
         </section>
 
@@ -549,7 +549,7 @@
               </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="second_only"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only" data-doc-key="CREW_LIST"></div>
           </div>
         </section>
 
@@ -598,7 +598,7 @@
               </div>
             </div>
 
-            <div class="doc-sig-footer" data-sig-type="second_only"></div>
+            <div class="doc-sig-footer" data-sig-type="second_only" data-doc-key="CREW_DOCS"></div>
           </div>
         </section>
 
@@ -875,22 +875,44 @@
               </div>
             </div>
 
-            <div class="panel">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              
+            <div class="panel" style="margin-top:0;">
               <div class="panel-header">
-                <h2 class="panel-title">🛡️ LINUX SECURITY &amp; ACCESS AUDIT LOG</h2>
+                <h2 class="panel-title">🔐 RIWAYAT KODE VERIFIKASI QR CETAK (OTOMATIS)</h2>
               </div>
-              <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+              <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>WAKTU</th>
-                      <th>EVENT</th>
-                      <th>STATUS</th>
-                      <th>DETAIL</th>
+                      <th>KODE UNIK</th>
+                      <th>DOKUMEN</th>
+                      <th>WAKTU CETAK</th>
+                      <th>CEK</th>
                     </tr>
                   </thead>
-                  <tbody id="securityLogsBody"></tbody>
+                  <tbody id="verifyHistoryBody"></tbody>
                 </table>
+              </div>
+            </div>
+
+              <div class="panel" style="margin-bottom:0;">
+                <div class="panel-header">
+                  <h2 class="panel-title">🛡️ LINUX SECURITY &amp; ACCESS AUDIT LOG</h2>
+                </div>
+                <div class="table-wrap" style="max-height:220px; overflow-y:auto;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>WAKTU</th>
+                        <th>EVENT</th>
+                        <th>STATUS</th>
+                        <th>DETAIL</th>
+                      </tr>
+                    </thead>
+                    <tbody id="securityLogsBody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -933,10 +955,84 @@
     </div>
   </div>
 
+
+  <!-- ==================== HALAMAN VERIFIKASI KEASLIAN QR (MODERN) ==================== -->
+  <div class="verify-overlay" id="verifyOverlay" onclick="if(event.target===this) AsikeVerify.closeVerifyOverlay()">
+    <div class="vrf-card">
+      <div class="vrf-top-bar">
+        <div class="linux-dots" style="margin:0;">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <span class="vrf-sys-tag">ASIKE-OS // VERIFIKASI KEASLIAN DIGITAL</span>
+        <button type="button" class="vrf-close-x" onclick="AsikeVerify.closeVerifyOverlay()" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="vrf-hero">
+        <div class="vrf-logo-ring">
+          <img id="vrfLogoImg" src="assets/img/logo-msal.png" alt="Logo PT. Mandiri Sejahtera Abadi Line" />
+        </div>
+        <div class="vrf-status-pill valid" id="vrfStatusPill">✔ DOKUMEN TERVERIFIKASI ASLI &amp; SAH</div>
+        <h2 class="vrf-headline" id="vrfHeadline">Sertifikat Keaslian Dokumen Maritim</h2>
+        <p class="vrf-statement" id="vrfStatement"></p>
+      </div>
+
+      <div class="vrf-code-banner">
+        <div class="vrf-code-label">KODE UNIK VERIFIKASI DOKUMEN</div>
+        <div class="vrf-code-row">
+          <span class="vrf-code-text" id="vrfUniqueCode">AG-2612-XXXX-XXXX</span>
+          <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeVerify.copyVerifiedCode()">📋 Salin</button>
+        </div>
+      </div>
+
+      <div class="vrf-details-grid">
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Nama Kapal &amp; Identitas</span>
+          <strong class="vrf-d-val" id="vrfVesselInfo">MV. ASIKE GLOBAL</strong>
+        </div>
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Perusahaan Pelayaran</span>
+          <strong class="vrf-d-val" id="vrfCompanyInfo">PT. MANDIRI SEJAHTERA ABADI LINE</strong>
+        </div>
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Jenis Dokumen Resmi</span>
+          <strong class="vrf-d-val" id="vrfDocTitle">-</strong>
+        </div>
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Kategori Administrasi</span>
+          <strong class="vrf-d-val" id="vrfDocCat">-</strong>
+        </div>
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Pejabat Pengesah</span>
+          <strong class="vrf-d-val" id="vrfSigner">-</strong>
+        </div>
+        <div class="vrf-detail-item">
+          <span class="vrf-d-label">Waktu Penerbitan / Cetak</span>
+          <strong class="vrf-d-val" id="vrfIssuedAt">-</strong>
+        </div>
+      </div>
+
+      <div class="vrf-security-note">
+        <strong>Catatan Keamanan:</strong> Setiap cetakan dokumen menghasilkan kode unik acak tersendiri yang tercatat pada sistem kapal guna menjamin keaslian berkas serta mencegah penggandaan tanpa izin.
+      </div>
+
+      <div class="vrf-actions">
+        <button type="button" class="btn btn-emerald" style="flex:1; justify-content:center;" onclick="AsikeVerify.closeVerifyOverlay()">⚓ Buka Portal MV. ASIKE GLOBAL</button>
+      </div>
+
+      <div class="vrf-footer-credit">
+        Sistem Verifikasi Keaslian Digital • Dikembangkan oleh <strong>ESRON STEPANUS</strong> (Second Officer — MV. ASIKE GLOBAL)
+      </div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- SCRIPTS (ZERO EXTERNAL DEPENDENCIES, NO QR CODE) -->
+  <!-- SCRIPTS (100% OFFLINE — QR VERIFIKASI KEASLIAN DOKUMEN) -->
+  <script src="assets/js/qrcode.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/verify.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/geo.js"></script>
   <script src="assets/js/wa-bot-ui.js"></script>

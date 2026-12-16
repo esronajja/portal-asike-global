@@ -106,6 +106,7 @@
         medicines: Array.isArray(parsed.medicines) && parsed.medicines.length ? parsed.medicines : def.medicines,
         medicineLogs: Array.isArray(parsed.medicineLogs) ? parsed.medicineLogs : def.medicineLogs,
         waContacts: Array.isArray(parsed.waContacts) ? parsed.waContacts : def.waContacts,
+        verifyHistory: Array.isArray(parsed.verifyHistory) ? parsed.verifyHistory : def.verifyHistory,
         securityLogs: Array.isArray(parsed.securityLogs) ? parsed.securityLogs : def.securityLogs
       };
     } catch (e) {
@@ -172,6 +173,7 @@
       addSecurityLog('SUDO_FAILED', 'ALERT', `Percobaan PIN salah (${val.length} digit)`);
       saveState(true);
       renderSecurityLogs();
+    if (global.AsikeVerify) global.AsikeVerify.renderHistoryTable();
       if (input) { input.value = ''; input.focus(); }
     }
   }
@@ -367,35 +369,33 @@
 
     document.querySelectorAll('.doc-sig-footer').forEach((sf) => {
       const type = sf.dataset.sigType || 'second_only';
-      let sigHtml = '';
+      const docKey = sf.dataset.docKey || 'CREW_LIST';
+      const verifyBoxHtml = global.AsikeVerify ? global.AsikeVerify.buildVerifyBoxHTML(docKey) : '';
+      let sigBoxHtml = '';
       let previewLabel = '';
 
       if (type === 'master_only') {
-        previewLabel = '🖋️ PENGESAHAN DOKUMEN CLEARANCE PADANG — TTD KAPTEN (MASTER)';
-        sigHtml = `
-          <div class="sig-single-wrap">
-            <div class="sig-box-official">
-              <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
-              <div class="sig-img-wrap">
-                <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
-              </div>
-              <div class="sig-line">${escHtml(m.masterName)}</div>
-              <div class="sig-sub-rank">Master — ${escHtml(m.vesselName)}</div>
+        previewLabel = '🖋️ PENGESAHAN & VERIFIKASI QR — TTD KAPTEN (MASTER)';
+        sigBoxHtml = `
+          <div class="sig-box-official">
+            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Mengetahui / Disahkan Oleh,<br/><strong>NAKHODA (MASTER)</strong></div>
+            <div class="sig-img-wrap">
+              <img class="sig-graphic" src="${masterSrc}" style="transform:scale(${(s.masterScale || 100) / 100});" alt="Tanda Tangan Nakhoda" />
             </div>
+            <div class="sig-line">${escHtml(m.masterName)}</div>
+            <div class="sig-sub-rank">Master — ${escHtml(m.vesselName)}</div>
           </div>
         `;
       } else {
-        previewLabel = '🖋️ PENGESAHAN DOKUMEN — TTD MUALIM II (SECOND OFFICER)';
-        sigHtml = `
-          <div class="sig-single-wrap">
-            <div class="sig-box-official">
-              <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Dibuat / Mengetahui Oleh,<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
-              <div class="sig-img-wrap">
-                <img class="sig-graphic" src="${secondSrc}" style="transform:scale(${(s.secondScale || 100) / 100});" alt="Tanda Tangan Mualim II" />
-              </div>
-              <div class="sig-line">${escHtml(m.secondOfficerName)}</div>
-              <div class="sig-sub-rank">Second Officer — ${escHtml(m.vesselName)}</div>
+        previewLabel = '🖋️ PENGESAHAN & VERIFIKASI QR — TTD MUALIM II (SECOND OFFICER)';
+        sigBoxHtml = `
+          <div class="sig-box-official">
+            <div class="sig-role">Di Kapal, ${escHtml(docDate)}<br/>Dibuat / Mengetahui Oleh,<br/><strong>MUALIM II (SECOND OFFICER)</strong></div>
+            <div class="sig-img-wrap">
+              <img class="sig-graphic" src="${secondSrc}" style="transform:scale(${(s.secondScale || 100) / 100});" alt="Tanda Tangan Mualim II" />
             </div>
+            <div class="sig-line">${escHtml(m.secondOfficerName)}</div>
+            <div class="sig-sub-rank">Second Officer — ${escHtml(m.vesselName)}</div>
           </div>
         `;
       }
@@ -403,9 +403,16 @@
       sf.innerHTML = `
         <div class="sig-screen-bar">
           <span>${previewLabel}</span>
-          <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.switchModule('system')">Atur Logo &amp; TTD →</button>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.previewCurrentVerify('${escHtml(docKey)}')">🔍 Lihat Halaman Scan QR</button>
+            <button type="button" class="btn btn-sm btn-violet" onclick="AsikeVerify.regenerateSinglePreview('${escHtml(docKey)}')">🔄 Acak Kode</button>
+            <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.switchModule('system')">Atur Logo &amp; TTD →</button>
+          </div>
         </div>
-        ${sigHtml}
+        <div class="sig-footer-row">
+          <div class="sig-footer-left">${verifyBoxHtml}</div>
+          <div class="sig-footer-right">${sigBoxHtml}</div>
+        </div>
         <div class="print-dev-credit">
           <span>${escHtml(posFooterText)}Cetak: ${escHtml(printedAt)} WIB</span>
           <span>${escHtml(m.vesselName)} // Developer: ESRON STEPANUS (Second Officer)</span>
@@ -1074,7 +1081,29 @@
   }
 
   // ---------- PRINT CONTROLLER (1 DOKUMEN = 1 KERTAS HVS PENUH) ----------
+  let lastPrintGenTs = 0;
+
+  function getActivePrintDocKeys(mode) {
+    if (mode === 'all') {
+      return Array.from(document.querySelectorAll('.printable-module .doc-sig-footer'))
+        .map((el) => el.dataset.docKey)
+        .filter(Boolean);
+    }
+    const activeMod = document.querySelector('.module-section.active');
+    if (!activeMod) return [];
+    let activeFooter = activeMod.querySelector('.clearance-subpanel.active .doc-sig-footer, .med-subpanel.active .doc-sig-footer');
+    if (!activeFooter) activeFooter = activeMod.querySelector('.doc-sig-footer');
+    return activeFooter && activeFooter.dataset.docKey ? [activeFooter.dataset.docKey] : [];
+  }
+
   function preparePrintMirrors(mode) {
+    // Generate a brand-new random unique verification code on EVERY print (debounced 1.2s so beforeprint doesn't double-fire)
+    const nowTs = Date.now();
+    if (global.AsikeVerify && (nowTs - lastPrintGenTs > 1200)) {
+      lastPrintGenTs = nowTs;
+      global.AsikeVerify.regenerateAllForPrint(getActivePrintDocKeys(mode));
+      global.AsikeVerify.renderHistoryTable();
+    }
     renderLetterheadsAndSignatures();
 
     document.querySelectorAll('.print-sheet .print-val').forEach((sp) => sp.remove());
@@ -1191,6 +1220,7 @@
       if (e.key === 'Escape') {
         closeAuthModal();
         toggleSidebar(false);
+        if (global.AsikeVerify) global.AsikeVerify.closeVerifyOverlay();
       }
     });
   });
@@ -1228,6 +1258,7 @@
     updateSigScale,
     updateSigOption,
     renderLetterheadsAndSignatures,
+    getAssetSrc,
     clearSig,
     clearCanvas,
     saveCanvasTo,

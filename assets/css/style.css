@@ -877,6 +877,310 @@ body.is-unlocked .edit-only-cell { display: table-cell !important; }
   color: #64748b;
 }
 
+
+/* =========================================================================
+ * KOTAK VERIFIKASI KEASLIAN QR (KIRI) & TANDA TANGAN RESMI (KANAN)
+ * ========================================================================= */
+.sig-footer-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 6px 8px 2px;
+}
+
+.sig-footer-left {
+  flex: 1;
+  max-width: 390px;
+}
+
+.sig-footer-right {
+  flex-shrink: 0;
+}
+
+.doc-verify-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef4fb 100%);
+  border: 1.5px solid #0f2544;
+  border-left: 5px solid #0f2544;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #0f172a;
+}
+
+.verify-qr-frame {
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 3px;
+  line-height: 0;
+}
+.verify-qr-frame svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+}
+
+.verify-meta-col {
+  min-width: 0;
+  flex: 1;
+}
+
+.verify-badge-mini {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #c8102e;
+  text-transform: uppercase;
+}
+
+.verify-code-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f2544;
+  background: #ffffff;
+  border: 1px dashed #64748b;
+  border-radius: 4px;
+  padding: 2px 6px;
+  display: inline-block;
+  margin: 3px 0 4px;
+  letter-spacing: 0.4px;
+}
+
+.verify-desc-text {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 9.2px;
+  line-height: 1.3;
+  color: #334155;
+}
+
+.verify-stamp-line {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 8.5px;
+  color: #0a5c32;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+/* =========================================================================
+ * HALAMAN VERIFIKASI KEASLIAN DIGITAL (SAAT QR DIPINDAI) — MODERN & ELEGAN
+ * ========================================================================= */
+.verify-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  background: radial-gradient(circle at top, rgba(0, 240, 255, 0.14), rgba(4, 8, 18, 0.96) 62%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.verify-overlay.show {
+  display: flex;
+  animation: fadeIn 0.25s ease;
+}
+
+.vrf-card {
+  width: 100%;
+  max-width: 540px;
+  background: linear-gradient(160deg, #0d1629 0%, #070d1a 100%);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 40px rgba(0, 240, 255, 0.14);
+  margin: auto;
+}
+
+.vrf-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(15, 26, 48, 0.9);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+.vrf-sys-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--cyan);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.vrf-close-x {
+  background: rgba(255, 59, 92, 0.16);
+  border: 1px solid rgba(255, 59, 92, 0.5);
+  color: #ff8599;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.vrf-hero {
+  text-align: center;
+  padding: 20px 20px 14px;
+}
+
+.vrf-logo-ring {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 12px;
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--emerald);
+  box-shadow: 0 0 24px rgba(0, 255, 157, 0.3);
+}
+.vrf-logo-ring img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.vrf-status-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.vrf-status-pill.valid {
+  background: rgba(0, 255, 157, 0.14);
+  color: var(--emerald);
+  border: 1px solid rgba(0, 255, 157, 0.55);
+  box-shadow: 0 0 16px rgba(0, 255, 157, 0.22);
+}
+.vrf-status-pill.invalid {
+  background: rgba(255, 59, 92, 0.18);
+  color: #ff8599;
+  border: 1px solid rgba(255, 59, 92, 0.55);
+}
+
+.vrf-headline {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.vrf-statement {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #b7c8e0;
+}
+
+.vrf-code-banner {
+  margin: 0 18px 14px;
+  padding: 12px 14px;
+  background: rgba(0, 240, 255, 0.07);
+  border: 1px dashed rgba(0, 240, 255, 0.45);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.vrf-code-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+
+.vrf-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vrf-code-text {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+
+.vrf-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 18px 14px;
+}
+
+.vrf-detail-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.vrf-d-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.vrf-d-val {
+  display: block;
+  font-size: 12px;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.vrf-security-note {
+  margin: 0 18px 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(0, 255, 157, 0.06);
+  border-left: 3px solid var(--emerald);
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.vrf-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 18px 14px;
+}
+
+.vrf-footer-credit {
+  text-align: center;
+  padding: 10px 14px;
+  background: rgba(4, 8, 16, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.vrf-footer-credit strong {
+  color: var(--cyan);
+}
+
 /* GPS CARD STYLING */
 .gps-readout-box {
   background: #060b16;
@@ -966,7 +1270,11 @@ button, .btn, .nav-btn, .subtab-btn {
   .lh-company { font-size: 13px; }
   .lh-vessel { font-size: 11px; }
   .lh-meta { font-size: 9.2px; }
-  .sig-single-wrap { justify-content: center; padding: 4px 0; }
+  .sig-footer-row { flex-direction: column; align-items: stretch; gap: 14px; }
+  .sig-footer-left { max-width: 100%; }
+  .sig-footer-right { display: flex; justify-content: center; }
+  .vrf-details-grid { grid-template-columns: 1fr; }
+  .vrf-code-text { font-size: 15px; }
 }
 
 @media (max-width: 540px) {
@@ -1017,7 +1325,8 @@ button, .btn, .nav-btn, .subtab-btn {
   .modal-backdrop,
   .toast-container,
   .dev-footer,
-  .sig-screen-bar {
+  .sig-screen-bar,
+  .verify-overlay {
     display: none !important;
   }
 
@@ -1310,14 +1619,89 @@ button, .btn, .nav-btn, .subtab-btn {
     page-break-inside: avoid !important;
   }
 
-  .sig-single-wrap {
-    display: block !important;
+  .sig-footer-row {
+    display: table !important;
     width: 100% !important;
-    padding: 0 10px !important;
+    table-layout: fixed !important;
+    padding: 0 !important;
+  }
+
+  .sig-footer-left {
+    display: table-cell !important;
+    width: 56% !important;
+    vertical-align: bottom !important;
+    padding-right: 14px !important;
+  }
+
+  .sig-footer-right {
+    display: table-cell !important;
+    width: 44% !important;
+    vertical-align: bottom !important;
+    text-align: right !important;
+  }
+
+  .doc-verify-card {
+    display: table !important;
+    width: 100% !important;
+    background: #f8fafc !important;
+    border: 1px solid #0f2544 !important;
+    border-left: 4px solid #0f2544 !important;
+    border-radius: 5px !important;
+    padding: 5px 7px !important;
+  }
+
+  .verify-qr-frame {
+    display: table-cell !important;
+    width: 68px !important;
+    vertical-align: middle !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 2px !important;
+  }
+  .verify-qr-frame svg {
+    width: 64px !important;
+    height: 64px !important;
+  }
+
+  .verify-meta-col {
+    display: table-cell !important;
+    vertical-align: middle !important;
+    padding-left: 8px !important;
+    text-align: left !important;
+  }
+
+  .verify-badge-mini {
+    font-size: 7pt !important;
+    color: #c8102e !important;
+    font-weight: 800 !important;
+  }
+
+  .verify-code-val {
+    font-family: monospace !important;
+    font-size: 8.6pt !important;
+    font-weight: 800 !important;
+    color: #0f2544 !important;
+    background: #ffffff !important;
+    border: 1px dashed #475569 !important;
+    padding: 1.5px 5px !important;
+    margin: 2px 0 3px !important;
+  }
+
+  .verify-desc-text {
+    font-size: 6.7pt !important;
+    line-height: 1.24 !important;
+    color: #334155 !important;
+  }
+
+  .verify-stamp-line {
+    font-size: 6.4pt !important;
+    color: #0a5c32 !important;
+    margin-top: 2px !important;
   }
 
   .sig-box-official {
-    width: 245px !important;
+    width: 235px !important;
     margin-left: auto !important;
     text-align: center !important;
   }
