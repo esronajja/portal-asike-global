@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v5.1 — Core Maritime Portal Engine
+ * ASIKE-OS v5.2 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -16,7 +16,8 @@
   const DEFAULT_ASSETS = {
     logo: 'assets/img/logo-msal.png',
     master: 'assets/img/ttd-master.png',
-    secondOfficer: 'assets/img/ttd-second-officer.png'
+    secondOfficer: 'assets/img/ttd-second-officer.png',
+    paraf: 'assets/img/paraf-esron.png'
   };
 
   let state = null;
@@ -1068,7 +1069,11 @@
             <td>${escHtml(l.medName)}</td>
             <td style="text-align:center;">${escHtml(l.qty)} ${escHtml(l.unit)}</td>
             <td>${escHtml(l.complaint)}</td>
-            <td style="text-align:center;">${escHtml(l.officer)}</td>
+            <td class="med-paraf-cell" style="text-align:center;" title="Petugas: ${escHtml(l.officer)}">
+              <span class="med-paraf-wrap">
+                <img class="med-paraf-img" src="${getAssetSrc('paraf')}" style="transform:scale(${((state.signatures && state.signatures.parafScale) || 100) / 100});" alt="Paraf ${escHtml(l.officer)}" />
+              </span>
+            </td>
             <td class="edit-only-cell" style="text-align:center;">
               <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicineLogs', ${idx})">✕</button>
             </td>
@@ -1184,12 +1189,14 @@
     setPrev('prevSigLogo', getAssetSrc('logo'), 'Logo Kop Surat Resmi');
     setPrev('prevSigMaster', getAssetSrc('master'), 'TTD Kapten Resmi');
     setPrev('prevSigSecond', getAssetSrc('secondOfficer'), 'TTD Mualim II Resmi');
+    setPrev('prevSigParaf', getAssetSrc('paraf'), 'Paraf Petugas Resmi');
 
     const cBg = document.getElementById('chkAutoRemoveBg');
     if (cBg) { cBg.checked = s.autoRemoveWhiteBg !== false; cBg.disabled = !isUnlocked; }
 
     const sm = document.getElementById('scaleMaster'); if (sm) sm.value = s.masterScale || 100;
     const ss = document.getElementById('scaleSecond'); if (ss) ss.value = s.secondScale || 100;
+    const sp = document.getElementById('scaleParaf'); if (sp) sp.value = s.parafScale || 100;
 
     const mn = document.getElementById('sysMasterName');
     const co = document.getElementById('sysChiefOfficer');
@@ -1418,6 +1425,7 @@
         saveState();
         renderSystemSettings();
         renderLetterheadsAndSignatures();
+        if (slot === 'paraf') renderMedicines();
         showToast('🖋️ Gambar berhasil diupload & tersimpan otomatis!');
       };
       img.src = ev.target.result;
@@ -1428,11 +1436,12 @@
 
   function updateSigScale(slot, val) {
     if (!isUnlocked) return;
-    const map = { master: 'masterScale', secondOfficer: 'secondScale' };
+    const map = { master: 'masterScale', secondOfficer: 'secondScale', paraf: 'parafScale' };
     if (map[slot]) {
       state.signatures[map[slot]] = Number(val) || 100;
       saveState(true);
       renderLetterheadsAndSignatures();
+      if (slot === 'paraf') renderMedicines();
     }
   }
 
@@ -1450,6 +1459,7 @@
     saveState();
     renderSystemSettings();
     renderLetterheadsAndSignatures();
+    if (slot === 'paraf') renderMedicines();
     showToast('↺ Dikembalikan ke gambar resmi bawaan.');
   }
 
@@ -1511,7 +1521,8 @@
     saveState();
     renderSystemSettings();
     renderLetterheadsAndSignatures();
-    showToast('✍️ Tanda tangan dari kanvas tersimpan otomatis!');
+    if (slot === 'paraf') renderMedicines();
+    showToast('✍️ Tanda tangan / paraf dari kanvas tersimpan otomatis!');
   }
 
   // ---------- PRINT CONTROLLER v5.0 (ANTI-HILANG, PRE-DECODE GAMBAR, 1 DOKUMEN = 1 HVS) ----------

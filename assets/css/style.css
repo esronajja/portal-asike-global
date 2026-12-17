@@ -2598,6 +2598,77 @@ button, .btn, .nav-btn, .subtab-btn {
   }
 }
 
-/* asike-antidark-patch */
-.doc-letterhead,.doc-sig-footer,.authentic-paper,.cert-blanko-shell,.doc-verify-card{color-scheme:only light;forced-color-adjust:none;}
-@media print{:root,html,body,.app-shell,.main-wrap,.workspace,.module-section,.print-sheet,.panel,.table-wrap,.doc-letterhead,.doc-sig-footer,.authentic-paper,.cert-blanko-shell{color-scheme:only light !important;forced-color-adjust:none !important;background:#ffffff !important;background-color:#ffffff !important;color:#0f172a !important;}table.data-table tbody td{background-color:#ffffff !important;color:#0f172a !important;}table.data-table tbody tr:nth-child(even) td{background-color:#f8fafc !important;}}
+
+/* =========================================================================
+ * PARAF PETUGAS (LOG PEMAKAIAN OBAT) + PATCH ANTI-MODE GELAP (v5.2)
+ * ========================================================================= */
+.med-paraf-cell {
+  vertical-align: middle !important;
+  text-align: center !important;
+  padding: 4px 6px !important;
+}
+.med-paraf-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 5px;
+  padding: 2px 7px;
+  min-width: 56px;
+  min-height: 28px;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  color-scheme: only light;
+  forced-color-adjust: none;
+}
+.med-paraf-img {
+  max-height: 28px;
+  max-width: 68px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* asike-antidark-patch: Anti-Force-Dark di Samsung Internet, Chrome & Android PDF */
+.doc-letterhead,
+.doc-sig-footer,
+.authentic-paper,
+.cert-blanko-shell,
+.doc-verify-card {
+  color-scheme: only light;
+  forced-color-adjust: none;
+}
+
+@media print {
+  :root, html, body, .app-shell, .main-wrap, .workspace, .module-section, .print-sheet, .panel, .table-wrap,
+  .doc-letterhead, .doc-sig-footer, .authentic-paper, .cert-blanko-shell {
+    color-scheme: only light !important;
+    forced-color-adjust: none !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  table.data-table tbody td {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+  table.data-table tbody tr:nth-child(even) td {
+    background-color: #f8fafc !important;
+  }
+  .med-paraf-cell {
+    padding: 2px 4px !important;
+  }
+  .med-paraf-wrap {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  .med-paraf-img {
+    max-height: 26px !important;
+    max-width: 64px !important;
+    margin: 0 auto !important;
+  }
+}

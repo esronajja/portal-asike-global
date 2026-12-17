@@ -12,6 +12,7 @@
   <meta name="description" content="AsikeGlobal (MV. ASIKE GLOBAL) — Portal Operasional, Clearance Pelabuhan, Crew List, dan Sistem Verifikasi Dokumen Resmi PT. Mandiri Sejahtera Abadi Line." />
   <link rel="stylesheet" href="assets/css/style.css" />
   <!-- asikeglobal-seo-pack -->
+  <meta name="google-site-verification" content="qwK1LevGbCKfQ0-slAH7K1sLnXNIRp-cyvfF2UWzW00" />
   <meta name="keywords" content="asikeglobal, AsikeGlobal, MV Asike Global, PT Mandiri Sejahtera Abadi Line, portal kapal, verifikasi dokumen maritim" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://asikeglobal.my.id/" />
@@ -30,7 +31,6 @@
     "url": "https://asikeglobal.my.id/"
   }
   </script>
-  <meta name="google-site-verification" content="qwK1LevGbCKfQ0-slAH7K1sLnXNIRp-cyvfF2UWzW00" />
 </head>
 <body data-print-mode="single">
 
@@ -44,7 +44,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v5.1</span>
+          <span class="kernel-tag">LINUX-OS v5.2</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -927,7 +927,7 @@
 
             <div style="margin-bottom:14px; padding:10px 12px; background:#070c17; border:1px solid var(--border-dim); border-radius:8px; font-size:12px; line-height:1.6;">
               <div>• <strong>Berkas Clearance ke Padang</strong> (Checklist, Voyage Memo, Nil List, MDH, Vaccination List) → otomatis menggunakan <strong>Tanda Tangan &amp; Stempel Kapten (Master) saja</strong>.</div>
-              <div>• <strong>Inventaris Obat, Log Pemakaian Obat, Crew List &amp; Dokumen Crew Asike</strong> → otomatis menggunakan <strong>Tanda Tangan &amp; Stempel Mualim II (Esron Stepanus) saja</strong>.</div>
+              <div>• <strong>Inventaris Obat, Log Pemakaian Obat, Crew List &amp; Dokumen Crew Asike</strong> → otomatis menggunakan <strong>Tanda Tangan &amp; Stempel Mualim II (Esron Stepanus) saja</strong>, dan kolom <strong>PETUGAS</strong> pada Log Pemakaian Obat otomatis menampilkan <strong>Paraf resmi Anda</strong>.</div>
               <label style="display:inline-flex; align-items:center; gap:6px; margin-top:6px; cursor:pointer; color:var(--cyan);">
                 <input type="checkbox" id="chkAutoRemoveBg" onchange="AsikeApp.updateSigOption('autoRemoveWhiteBg', this.checked)" />
                 <span>✨ Hapus Background Putih Otomatis saat mengganti gambar TTD/Logo</span>
@@ -974,6 +974,20 @@
                   </div>
                 </div>
               </div>
+              <!-- PARAF PETUGAS (LOG PEMAKAIAN OBAT) -->
+              <div class="panel" style="margin-bottom:0;">
+                <div style="font-family:var(--font-mono); font-size:12px; color:var(--violet); margin-bottom:8px;">4. PARAF PETUGAS (LOG PEMAKAIAN OBAT)</div>
+                <div class="sig-preview-box" id="prevSigParaf"></div>
+                <div class="edit-only-block">
+                  <input type="file" accept="image/*" class="form-input" onchange="AsikeApp.uploadImage(event, 'paraf')" />
+                  <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+                    <span style="font-size:11px;">Skala:</span>
+                    <input type="range" min="70" max="135" id="scaleParaf" oninput="AsikeApp.updateSigScale('paraf', this.value)" />
+                    <button type="button" class="btn btn-sm btn-amber" onclick="AsikeApp.clearSig('paraf')">↺ Default</button>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -991,6 +1005,7 @@
               <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.clearCanvas()">🧹 Bersihkan Kanvas</button>
               <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeApp.saveCanvasTo('master')">💾 Simpan sbg TTD Kapten</button>
               <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeApp.saveCanvasTo('secondOfficer')">💾 Simpan sbg TTD Mualim II</button>
+              <button type="button" class="btn btn-sm btn-violet" onclick="AsikeApp.saveCanvasTo('paraf')">💾 Simpan sbg Paraf Petugas</button>
             </div>
           </div>
 
