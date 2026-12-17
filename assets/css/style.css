@@ -2597,3 +2597,7 @@ button, .btn, .nav-btn, .subtab-btn {
     text-align: right !important;
   }
 }
+
+/* asike-antidark-patch */
+.doc-letterhead,.doc-sig-footer,.authentic-paper,.cert-blanko-shell,.doc-verify-card{color-scheme:only light;forced-color-adjust:none;}
+@media print{:root,html,body,.app-shell,.main-wrap,.workspace,.module-section,.print-sheet,.panel,.table-wrap,.doc-letterhead,.doc-sig-footer,.authentic-paper,.cert-blanko-shell{color-scheme:only light !important;forced-color-adjust:none !important;background:#ffffff !important;background-color:#ffffff !important;color:#0f172a !important;}table.data-table tbody td{background-color:#ffffff !important;color:#0f172a !important;}table.data-table tbody tr:nth-child(even) td{background-color:#f8fafc !important;}}
