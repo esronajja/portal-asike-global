@@ -4,8 +4,9 @@
  * Auto-persisted to localStorage with JSON Backup & Restore
  * ========================================================================= */
 window.ASIKE_DEFAULT_DATA = {
+  _syncMeta: { rev: 1, updatedAt: 1766200000000, deviceId: "default_seed", version: "5.4.0" },
   meta: {
-    version: "5.2.0",
+    version: "5.4.0",
     vesselName: "MV. ASIKE GLOBAL",
     company: "PT. MANDIRI SEJAHTERA ABADI LINE",
     companyAddress: "JAKARTA — INDONESIA",
@@ -276,6 +277,6 @@ window.ASIKE_DEFAULT_DATA = {
   verifyHistory: [],
 
   securityLogs: [
-    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v5.2 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
+    { time: "2026-12-16 20:16:00", event: "SYSTEM_BOOT", status: "OK", detail: "ASIKE-OS v5.4 initialized — Keamanan SHA-256 & Verifikasi Kriptografi aktif — Sistem Verifikasi QR & Read-Only Mode aktif" }
   ]
 };

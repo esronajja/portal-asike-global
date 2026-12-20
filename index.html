@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#0c2340" />
   <link rel="manifest" href="manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https: wss:;" />
   <title>AsikeGlobal — Portal Operasional MV. ASIKE GLOBAL</title>
   <meta name="description" content="AsikeGlobal (MV. ASIKE GLOBAL) — Portal Operasional, Clearance Pelabuhan, Crew List, dan Sistem Verifikasi Dokumen Resmi PT. Mandiri Sejahtera Abadi Line." />
   <link rel="stylesheet" href="assets/css/style.css" />
@@ -44,7 +44,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v5.2</span>
+          <span class="kernel-tag">LINUX-OS v5.4</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -85,7 +85,7 @@
 
       <div class="sidebar-footer">
         <div><span class="blink-dot"></span>SYSTEM STATUS: <strong>ONLINE</strong></div>
-        <div style="margin-top:4px;">STORAGE: <span style="color:var(--emerald)">LOCAL AUTO-SAVE</span></div>
+        <div style="margin-top:4px;">STORAGE: <span id="sidebarStorageStatus" style="color:var(--emerald)">FIREBASE LIVE SYNC</span></div>
         <div style="margin-top:4px;">DEV: <strong style="color:var(--cyan)">ESRON STEPANUS</strong></div>
       </div>
     </aside>
@@ -107,6 +107,10 @@
           </div>
 
           <div class="autosave-pill" id="autosaveStatus">● AUTOSAVE READY</div>
+          <div class="cloud-pill" id="cloudSyncBadge" data-sync-mode="syncing" title="Status Sinkronisasi Real-Time Firebase">● CONNECTING...</div>
+          <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeCloud.manualSync()" title="Tarik data terbaru dari Firebase Cloud sekarang">
+            🔄 Sync
+          </button>
 
           <button type="button" class="btn btn-emerald" onclick="AsikeScanner.openScanner()">
             📷 Scan QR
@@ -1083,6 +1087,26 @@
                   <label style="font-size:11px; color:var(--text-muted);">Catatan Footer Dokumen Crew</label>
                   <textarea class="form-textarea" id="sysNoticeText" rows="3" oninput="AsikeApp.updateMetaField('noticeText', this.value)"></textarea>
                 </div>
+                <div style="padding:10px; background:#070c17; border:1px solid rgba(0,255,157,0.3); border-radius:8px;">
+                  <div style="font-family:var(--font-mono); font-size:11px; color:var(--emerald); margin-bottom:6px;">☁️ SINKRONISASI CLOUD REAL-TIME (FIREBASE RTDB)</div>
+                  <div id="cloudStatusDetail" style="font-family:var(--font-mono); font-size:10.5px; color:var(--cyan); margin-bottom:8px;">Memeriksa koneksi Firebase Real-Time...</div>
+                  <div style="display:grid; gap:8px;">
+                    <div>
+                      <label style="font-size:10.5px; color:var(--text-muted);">URL Firebase Realtime Database (Aktif untuk Semua Perangkat)</label>
+                      <input type="text" class="form-input" id="cloudFirebaseUrlInput" placeholder="https://esron-c68d6-default-rtdb.firebaseio.com" />
+                    </div>
+                    <div class="edit-only-block">
+                      <label style="font-size:10.5px; color:var(--text-muted);">GitHub Backup Token (Opsional — hanya tersimpan lokal di HP Anda)</label>
+                      <input type="password" class="form-input" id="cloudGithubTokenInput" placeholder="Opsional: ghp_xxxx (backup live-data.json ke GitHub)" autocomplete="off" />
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                      <button type="button" class="btn btn-sm btn-cyan" onclick="AsikeCloud.manualSync()">🔄 Tarik Data Cloud</button>
+                      <button type="button" class="btn btn-sm btn-emerald edit-only" onclick="AsikeCloud.forcePushLocalToCloud()">⬆️ Upload ke Firebase</button>
+                      <button type="button" class="btn btn-sm btn-violet edit-only" onclick="AsikeCloud.saveCloudConfigFromUI()">💾 Simpan Konfigurasi Cloud</button>
+                    </div>
+                  </div>
+                </div>
+
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
                   <button type="button" class="btn btn-emerald" onclick="AsikeApp.exportBackupJSON()">⬇️ Export Backup (.json)</button>
                   <label class="btn btn-cyan edit-only" style="cursor:pointer;">
@@ -1361,6 +1385,7 @@
   <script src="assets/js/security.js"></script>
   <script src="assets/js/qrcode.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/cloud-sync.js"></script>
   <script src="assets/js/verify.js"></script>
   <script src="assets/js/scanner.js"></script>
   <script src="assets/js/app.js"></script>

@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v5.2 — Core Maritime Portal Engine
+ * ASIKE-OS v5.4 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -90,57 +90,190 @@
     if (state.securityLogs.length > 40) state.securityLogs.length = 40;
   }
 
-  // ---------- STORAGE & AUTO-SAVE ----------
-  function loadState() {
+  // ---------- STORAGE, INDEXEDDB MIRROR & REAL-TIME CLOUD SYNC ----------
+  function toSafeArray(val) {
+    if (Array.isArray(val)) return val.filter((x) => x != null);
+    if (val && typeof val === 'object') {
+      return Object.keys(val)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((k) => val[k])
+        .filter((x) => x != null);
+    }
+    return null;
+  }
+
+  function normalizeState(parsed, existingSecurityLogs) {
     const def = deepClone(global.ASIKE_DEFAULT_DATA);
+    if (!parsed || typeof parsed !== 'object') return def;
+
+    const flags = parsed._emptyFlags || {};
+    const clArr = toSafeArray(parsed.clearanceChecklist);
+    const vmArr = toSafeArray(parsed.voyageMemo);
+    const nlArr = toSafeArray(parsed.nilList);
+    const crArr = toSafeArray(parsed.crew);
+    const medArr = toSafeArray(parsed.medicines);
+    const mlArr = toSafeArray(parsed.medicineLogs);
+    const waArr = toSafeArray(parsed.waContacts);
+    const vhArr = toSafeArray(parsed.verifyHistory);
+    const slArr = toSafeArray(parsed.securityLogs);
+
+    // Ensure every medicine stock & minStock is a valid non-negative number
+    const cleanMeds = (medArr && medArr.length ? medArr : def.medicines).map((m, idx) => Object.assign({
+      id: idx + 1,
+      name: 'OBAT',
+      category: 'Umum',
+      form: 'Tablet / Strip',
+      stock: 0,
+      minStock: 2,
+      unit: 'Strip',
+      exp: '2028-12-31',
+      notes: ''
+    }, m, {
+      stock: Math.max(0, Number(m && m.stock) || 0),
+      minStock: Math.max(0, Number(m && m.minStock) || 0)
+    }));
+
+    return {
+      _syncMeta: Object.assign(
+        { rev: 1, updatedAt: 0, deviceId: 'local', version: '5.4.0' },
+        parsed._syncMeta || {}
+      ),
+      meta: Object.assign({}, def.meta, parsed.meta || {}),
+      signatures: Object.assign({}, def.signatures, parsed.signatures || {}),
+      location: Object.assign({}, def.location, parsed.location || {}),
+      clearanceChecklist: clArr && clArr.length ? clArr : def.clearanceChecklist,
+      shipParticulars: Object.assign({}, def.shipParticulars, parsed.shipParticulars || {}),
+      masterSailingDeclaration: (function () {
+        if (parsed.masterSailingDeclaration && parsed.masterSailingDeclaration.v51) {
+          const base = Object.assign({}, def.masterSailingDeclaration, parsed.masterSailingDeclaration);
+          const eqArr = toSafeArray(base.equipment);
+          base.equipment = (eqArr && eqArr.length) ? eqArr : def.masterSailingDeclaration.equipment;
+          return base;
+        }
+        return def.masterSailingDeclaration;
+      })(),
+      voyageMemo: vmArr && vmArr.length ? vmArr : def.voyageMemo,
+      nilList: nlArr && nlArr.length ? nlArr : def.nilList,
+      mdh: (parsed.mdh && parsed.mdh.v51) ? Object.assign({}, def.mdh, parsed.mdh) : def.mdh,
+      crew: crArr && crArr.length ? crArr : def.crew,
+      medicines: cleanMeds,
+      medicineLogs: flags.medicineLogs ? [] : (mlArr !== null ? mlArr : def.medicineLogs),
+      waContacts: flags.waContacts ? [] : (waArr !== null ? waArr : def.waContacts),
+      verifyHistory: flags.verifyHistory ? [] : (vhArr !== null ? vhArr : def.verifyHistory),
+      securityLogs: slArr !== null ? slArr : (Array.isArray(existingSecurityLogs) ? existingSecurityLogs : def.securityLogs)
+    };
+  }
+
+  function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return def;
-      const parsed = JSON.parse(raw);
-      return {
-        meta: Object.assign({}, def.meta, parsed.meta || {}),
-        signatures: Object.assign({}, def.signatures, parsed.signatures || {}),
-        location: Object.assign({}, def.location, parsed.location || {}),
-        clearanceChecklist: Array.isArray(parsed.clearanceChecklist) ? parsed.clearanceChecklist : def.clearanceChecklist,
-        shipParticulars: Object.assign({}, def.shipParticulars, parsed.shipParticulars || {}),
-        masterSailingDeclaration: (function () {
-          if (parsed.masterSailingDeclaration && parsed.masterSailingDeclaration.v51) {
-            const base = Object.assign({}, def.masterSailingDeclaration, parsed.masterSailingDeclaration);
-            if (!Array.isArray(base.equipment) || !base.equipment.length) base.equipment = def.masterSailingDeclaration.equipment;
-            return base;
-          }
-          return def.masterSailingDeclaration;
-        })(),
-        voyageMemo: Array.isArray(parsed.voyageMemo) ? parsed.voyageMemo : def.voyageMemo,
-        nilList: Array.isArray(parsed.nilList) ? parsed.nilList : def.nilList,
-        mdh: (parsed.mdh && parsed.mdh.v51) ? Object.assign({}, def.mdh, parsed.mdh) : def.mdh,
-        crew: Array.isArray(parsed.crew) && parsed.crew.length ? parsed.crew : def.crew,
-        medicines: Array.isArray(parsed.medicines) && parsed.medicines.length ? parsed.medicines : def.medicines,
-        medicineLogs: Array.isArray(parsed.medicineLogs) ? parsed.medicineLogs : def.medicineLogs,
-        waContacts: Array.isArray(parsed.waContacts) ? parsed.waContacts : def.waContacts,
-        verifyHistory: Array.isArray(parsed.verifyHistory) ? parsed.verifyHistory : def.verifyHistory,
-        securityLogs: Array.isArray(parsed.securityLogs) ? parsed.securityLogs : def.securityLogs
-      };
+      if (!raw) return normalizeState(null);
+      return normalizeState(JSON.parse(raw));
     } catch (e) {
-      return def;
+      return normalizeState(null);
     }
   }
 
-  function saveState(silent) {
+  function persistLocalOnly(stateObj) {
+    let savedLs = false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+      savedLs = true;
+    } catch (e) {
+      // Fallback: if localStorage quota exceeded, save lean copy without huge uploaded base64 strings
+      try {
+        const lean = deepClone(stateObj);
+        if (lean.verifyHistory && lean.verifyHistory.length > 25) lean.verifyHistory.length = 25;
+        if (lean.securityLogs && lean.securityLogs.length > 20) lean.securityLogs.length = 20;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lean));
+        savedLs = true;
+      } catch (e2) {}
+    }
+    if (global.AsikeCloud && global.AsikeCloud.saveIDB) {
+      global.AsikeCloud.saveIDB(STORAGE_KEY, stateObj);
+    }
+    return savedLs;
+  }
+
+  function saveState(silent, immediateCloudPush) {
+    if (!state) return;
+    if (!state._syncMeta) {
+      state._syncMeta = { rev: 1, updatedAt: Date.now(), deviceId: 'local', version: '5.4.0' };
+    }
+    const devId = (global.AsikeCloud && global.AsikeCloud.DEVICE_ID) || 'local';
+
+    // Only bump authoritative revision & push to Firebase when Developer is authenticated
+    if (isUnlocked) {
+      state._syncMeta.rev = (Number(state._syncMeta.rev) || 1) + 1;
+      state._syncMeta.updatedAt = Date.now();
+      state._syncMeta.deviceId = devId;
+      state._syncMeta.version = '5.4.0';
+    }
+
+    const ok = persistLocalOnly(state);
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const pill = document.getElementById('autosaveStatus');
+    if (pill) {
+      pill.textContent = ok
+        ? `● SAVED ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+        : `● IDB SAVED ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    if (!silent) {
+      updateBadgesAndDashboard();
+    }
+
+    if (isUnlocked && global.AsikeCloud) {
+      if (global.AsikeCloud.broadcastLocalUpdate) {
+        global.AsikeCloud.broadcastLocalUpdate(state);
+      }
+      if (immediateCloudPush) {
+        global.AsikeCloud.pushNow(state, false);
+      } else {
+        global.AsikeCloud.schedulePush(state, 500);
+      }
+    }
+  }
+
+  function applyRemoteState(remoteRaw, forceApply) {
+    if (!remoteRaw || typeof remoteRaw !== 'object' || !remoteRaw.meta) return false;
+    const localRev = (state && state._syncMeta && Number(state._syncMeta.rev)) || 0;
+    const localTs = (state && state._syncMeta && Number(state._syncMeta.updatedAt)) || 0;
+    const remoteMeta = remoteRaw._syncMeta || {};
+    const remoteRev = Number(remoteMeta.rev) || 0;
+    const remoteTs = Number(remoteMeta.updatedAt) || 0;
+    const devId = (global.AsikeCloud && global.AsikeCloud.DEVICE_ID) || '';
+
+    // Ignore our own echo unless forced
+    if (!forceApply && remoteMeta.deviceId && remoteMeta.deviceId === devId && remoteRev <= localRev) {
+      return false;
+    }
+
+    // Do not overwrite newer local data unless forced
+    if (!forceApply) {
+      const isNewer = (remoteRev > localRev) || (remoteRev === localRev && remoteTs > localTs);
+      if (!isNewer) return false;
+    }
+
+    // Do not interrupt Developer if actively typing inside an input/textarea
+    const activeEl = document.activeElement;
+    const isTyping = isUnlocked && activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName);
+    if (!forceApply && isTyping) {
+      return false;
+    }
+
+    const prevSecLogs = (state && Array.isArray(state.securityLogs)) ? state.securityLogs : [];
+    state = normalizeState(remoteRaw, prevSecLogs);
+    persistLocalOnly(state);
+    renderAll();
+    const pill = document.getElementById('autosaveStatus');
+    if (pill) {
       const now = new Date();
       const pad = (n) => String(n).padStart(2, '0');
-      const pill = document.getElementById('autosaveStatus');
-      if (pill) {
-        pill.textContent = `● AUTOSAVE ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-      }
-      if (!silent) {
-        updateBadgesAndDashboard();
-      }
-    } catch (e) {
-      showToast('Gagal auto-save (storage penuh). Gunakan Export Backup JSON.', true);
+      pill.textContent = `● LIVE ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     }
+    return true;
   }
 
   // ---------- HARDENED CRYPTOGRAPHIC AUTHENTICATION (SHA-256 + BRUTE-FORCE LOCKOUT) ----------
@@ -239,9 +372,15 @@
       applyEditLockUI();
       resetIdleAutoLock();
       addSecurityLog('SUDO_UNLOCK', 'SUCCESS', 'Autentikasi SHA-256 berhasil — Akses ROOT EDIT aktif (auto-lock 15 mnt)');
-      saveState(true);
+      saveState(true, false);
       renderAll();
-      showToast('🔓 ROOT EDIT MODE AKTIF — Dilindungi SHA-256 & Auto-Lock 15 menit!');
+      if (global.AsikeCloud) {
+        global.AsikeCloud.updateCloudPanelUI();
+        if (global.AsikeCloud.isRemoteEmpty && global.AsikeCloud.isRemoteEmpty()) {
+          global.AsikeCloud.pushNow(state, false);
+        }
+      }
+      showToast('🔓 ROOT EDIT MODE AKTIF — Setiap perubahan otomatis tersinkron ke Firebase Real-Time!');
     } else {
       const failInfo = sec.recordFailedAttempt();
       if (failInfo.locked) {
@@ -1014,6 +1153,40 @@
   }
 
   // ---------- RENDER MEDICINES & USAGE LOGS ----------
+  function buildMedStatusBadge(m) {
+    const st = Math.max(0, Number(m.stock) || 0);
+    const minSt = Math.max(0, Number(m.minStock) || 0);
+    const expDays = daysUntil(m.exp);
+    if (expDays <= 0) return `<span class="pill pill-danger">EXPIRED</span>`;
+    if (st <= 0) return `<span class="pill pill-danger">STOK HABIS (0)</span>`;
+    if (st <= minSt) return `<span class="pill pill-warn">STOK MENIPIS</span>`;
+    return `<span class="pill pill-ok">AMAN</span>`;
+  }
+
+  function refreshMedicineDropdowns(keepMedIdx, keepCrewName) {
+    const cSel = document.getElementById('logCrewSelect');
+    if (cSel) {
+      const prevCrew = keepCrewName !== undefined ? keepCrewName : cSel.value;
+      cSel.innerHTML = state.crew
+        .map((c) => `<option value="${escHtml(c.name)}">${escHtml(c.name)} (${escHtml(c.rank)})</option>`)
+        .join('');
+      if (prevCrew && state.crew.some((c) => c.name === prevCrew)) cSel.value = prevCrew;
+    }
+
+    const mSel = document.getElementById('logMedSelect');
+    if (mSel) {
+      const prevIdx = keepMedIdx !== undefined ? String(keepMedIdx) : mSel.value;
+      mSel.innerHTML = state.medicines
+        .map((m, i) => {
+          const st = Math.max(0, Number(m.stock) || 0);
+          const tag = st <= 0 ? ' [HABIS]' : (st <= Number(m.minStock) ? ' [MENIPIS]' : '');
+          return `<option value="${i}">${escHtml(m.name)} (Stok: ${st} ${escHtml(m.unit)})${tag}</option>`;
+        })
+        .join('');
+      if (prevIdx !== '' && state.medicines[Number(prevIdx)]) mSel.value = prevIdx;
+    }
+  }
+
   function renderMedicines() {
     const dis = isUnlocked ? '' : 'disabled';
     const q = ((document.getElementById('medSearch') || {}).value || '').trim().toLowerCase();
@@ -1021,23 +1194,20 @@
     if (tbody) {
       tbody.innerHTML = state.medicines.map((m, idx) => {
         if (q && !(m.name + ' ' + m.category + ' ' + m.notes).toLowerCase().includes(q)) return '';
-        const low = Number(m.stock) <= Number(m.minStock);
-        const expDays = daysUntil(m.exp);
-        const statusBadge = expDays <= 0
-          ? `<span class="pill pill-danger">EXPIRED</span>`
-          : (low ? `<span class="pill pill-warn">STOK MENIPIS</span>` : `<span class="pill pill-ok">AMAN</span>`);
+        const st = Math.max(0, Number(m.stock) || 0);
+        const statusBadge = buildMedStatusBadge(m);
         return `
           <tr>
             <td style="text-align:center;">${idx + 1}</td>
             <td><input class="cell-input" ${dis} style="font-weight:700;" value="${escHtml(m.name)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'name', this.value)" /></td>
             <td><input class="cell-input" ${dis} value="${escHtml(m.category)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'category', this.value)" /></td>
             <td><input class="cell-input" ${dis} value="${escHtml(m.form)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'form', this.value)" /></td>
-            <td style="text-align:center;"><input type="number" class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(m.stock)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'stock', Number(this.value))" /></td>
+            <td style="text-align:center;"><input type="number" min="0" class="cell-input" ${dis} style="text-align:center; font-weight:700;" value="${escHtml(st)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'stock', Math.max(0, Number(this.value) || 0))" /></td>
             <td style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(m.unit)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'unit', this.value)" /></td>
             <td class="nowrap-print" style="text-align:center;"><input class="cell-input" ${dis} style="text-align:center;" value="${escHtml(m.exp)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'exp', this.value)" /></td>
             <td>
               <input class="cell-input" ${dis} value="${escHtml(m.notes)}" oninput="AsikeApp.updateArr('medicines', ${idx}, 'notes', this.value)" />
-              <div class="no-print" style="margin-top:2px;">${statusBadge}</div>
+              <div class="no-print" id="medBadge_${idx}" style="margin-top:2px;">${statusBadge}</div>
             </td>
             <td class="edit-only-cell" style="text-align:center;">
               <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicines', ${idx})">✕</button>
@@ -1047,19 +1217,13 @@
       }).join('');
     }
 
-    const cSel = document.getElementById('logCrewSelect');
-    if (cSel) {
-      cSel.innerHTML = state.crew.map((c) => `<option value="${escHtml(c.name)}">${escHtml(c.name)} (${escHtml(c.rank)})</option>`).join('');
-    }
-    const mSel = document.getElementById('logMedSelect');
-    if (mSel) {
-      mSel.innerHTML = state.medicines.map((m, i) => `<option value="${i}">${escHtml(m.name)} (Stok: ${m.stock} ${escHtml(m.unit)})</option>`).join('');
-    }
+    refreshMedicineDropdowns();
 
     const logBody = document.getElementById('medLogsBody');
     if (logBody) {
       if (!state.medicineLogs.length) {
-        logBody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:14px; color:var(--text-muted);">Belum ada catatan pemakaian obat harian.</td></tr>`;
+        const span = isUnlocked ? 8 : 7;
+        logBody.innerHTML = `<tr><td colspan="${span}" style="text-align:center; padding:14px; color:var(--text-muted);">Belum ada catatan pemakaian obat harian.</td></tr>`;
       } else {
         logBody.innerHTML = state.medicineLogs.map((l, idx) => `
           <tr>
@@ -1075,7 +1239,7 @@
               </span>
             </td>
             <td class="edit-only-cell" style="text-align:center;">
-              <button type="button" class="btn btn-sm btn-danger" onclick="AsikeApp.deleteArr('medicineLogs', ${idx})">✕</button>
+              <button type="button" class="btn btn-sm btn-danger" title="Hapus & Kembalikan Stok" onclick="AsikeApp.deleteArr('medicineLogs', ${idx})">✕</button>
             </td>
           </tr>
         `).join('');
@@ -1085,29 +1249,54 @@
 
   function recordMedicineUsage() {
     if (!isUnlocked) return showToast('Buka Mode Edit (Login Developer) terlebih dahulu!', true);
-    const crewName = (document.getElementById('logCrewSelect') || {}).value;
-    const medIdx = Number((document.getElementById('logMedSelect') || {}).value);
-    const qty = Math.max(1, Number((document.getElementById('logMedQty') || {}).value) || 1);
-    const complaint = ((document.getElementById('logMedComplaint') || {}).value || '').trim() || 'Pemakaian rutin';
+    const crewEl = document.getElementById('logCrewSelect');
+    const medEl = document.getElementById('logMedSelect');
+    const qtyEl = document.getElementById('logMedQty');
+    const compEl = document.getElementById('logMedComplaint');
+
+    const crewName = crewEl ? crewEl.value : '';
+    const medIdx = medEl ? parseInt(medEl.value, 10) : NaN;
+    const qty = qtyEl ? parseInt(qtyEl.value, 10) : NaN;
+    const complaint = ((compEl && compEl.value) || '').trim() || 'Pemakaian rutin';
+
+    if (!crewName) return showToast('Pilih nama kru terlebih dahulu!', true);
+    if (Number.isNaN(medIdx) || !state.medicines[medIdx]) return showToast('Pilih nama obat terlebih dahulu!', true);
+    if (Number.isNaN(qty) || qty < 1) return showToast('Jumlah diambil minimal 1!', true);
 
     const med = state.medicines[medIdx];
-    if (!med) return;
-    med.stock = Math.max(0, Number(med.stock) - qty);
+    const curStock = Math.max(0, Number(med.stock) || 0);
+    if (curStock <= 0) {
+      return showToast(`Stok ${med.name} HABIS (0 ${med.unit})! Tambah stok di Daftar Inventaris Obat dahulu.`, true);
+    }
+    if (qty > curStock) {
+      return showToast(`Stok ${med.name} tidak cukup! Sisa ${curStock} ${med.unit}, diminta ${qty} ${med.unit}.`, true);
+    }
+
+    const prevStock = curStock;
+    med.stock = curStock - qty;
+
     state.medicineLogs.unshift({
       id: 'ml_' + Date.now(),
       date: formatTimestamp(new Date()).slice(0, 16),
       crewName,
+      medId: med.id,
       medName: med.name,
       qty,
       unit: med.unit,
+      prevStock,
+      afterStock: med.stock,
       complaint,
       officer: state.meta.secondOfficerName
     });
-    const compEl = document.getElementById('logMedComplaint');
+
+    if (qtyEl) qtyEl.value = '1';
     if (compEl) compEl.value = '';
-    saveState();
+
+    saveState(false, true);
     renderMedicines();
-    showToast(`💊 Pemakaian ${med.name} (${qty} ${med.unit}) dicatat. Stok tersisa: ${med.stock}`);
+    refreshMedicineDropdowns(medIdx, crewName);
+    renderLetterheadsAndSignatures();
+    showToast(`💊 ${med.name} (-${qty} ${med.unit}) tersimpan & LIVE! Stok: ${prevStock} → ${med.stock} ${med.unit}`);
   }
 
   // ---------- RENDER CREW LIST (21 CREW) ----------
@@ -1296,8 +1485,16 @@
   function updateArr(arrName, idx, key, val) {
     if (!isUnlocked) return;
     if (state[arrName] && state[arrName][idx]) {
+      if (arrName === 'medicines' && (key === 'stock' || key === 'minStock')) {
+        val = Math.max(0, Number(val) || 0);
+      }
       state[arrName][idx][key] = val;
       saveState();
+      if (arrName === 'medicines') {
+        const badgeEl = document.getElementById(`medBadge_${idx}`);
+        if (badgeEl) badgeEl.innerHTML = buildMedStatusBadge(state.medicines[idx]);
+        refreshMedicineDropdowns();
+      }
     }
   }
 
@@ -1311,11 +1508,38 @@
 
   function deleteArr(arrName, idx) {
     if (!isUnlocked) return;
+    if (!state[arrName] || !state[arrName][idx]) return;
+
+    if (arrName === 'medicineLogs') {
+      const log = state.medicineLogs[idx];
+      const ok = confirm(
+        `Hapus catatan pemakaian ${log.medName} (${log.qty} ${log.unit}) oleh ${log.crewName}?\n\nStok di Daftar Inventaris akan dikembalikan otomatis (+${log.qty} ${log.unit}).`
+      );
+      if (!ok) return;
+
+      const targetMed = state.medicines.find(
+        (m) => (log.medId !== undefined && m.id === log.medId) ||
+               String(m.name || '').trim().toLowerCase() === String(log.medName || '').trim().toLowerCase()
+      );
+      if (targetMed) {
+        targetMed.stock = Math.max(0, Number(targetMed.stock) || 0) + (Number(log.qty) || 0);
+      }
+      state.medicineLogs.splice(idx, 1);
+      saveState(false, true);
+      renderAll();
+      showToast(
+        targetMed
+          ? `↩️ Log dihapus & stok ${targetMed.name} dikembalikan menjadi ${targetMed.stock} ${targetMed.unit} (LIVE).`
+          : 'Log dihapus & tersimpan.'
+      );
+      return;
+    }
+
     if (!confirm('Hapus baris ini?')) return;
     state[arrName].splice(idx, 1);
-    saveState();
+    saveState(false, true);
     renderAll();
-    showToast('Baris berhasil dihapus & auto-saved.');
+    showToast('Baris berhasil dihapus & tersinkronisasi.');
   }
 
   function addClearanceRow() {
@@ -1806,10 +2030,10 @@
       try {
         const parsed = JSON.parse(ev.target.result);
         if (!parsed.meta || !Array.isArray(parsed.crew)) throw new Error('Format JSON tidak valid');
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-        state = loadState();
+        state = normalizeState(parsed, state && state.securityLogs);
+        saveState(false, true);
         renderAll();
-        showToast('⬆️ Backup data berhasil direstore & auto-saved!');
+        showToast('⬆️ Backup data berhasil direstore & dikirim ke Firebase Real-Time!');
       } catch (e) {
         showToast('Gagal restore file JSON: ' + e.message, true);
       }
@@ -1822,11 +2046,11 @@
     if (!isUnlocked) return;
     if (!confirm('Reset seluruh data kapal ke pengaturan awal default (21 Crew, 24 Obat, Clearance Padang)?')) return;
     localStorage.removeItem(STORAGE_KEY);
-    state = loadState();
+    state = normalizeState(null);
     addSecurityLog('FACTORY_RESET', 'OK', 'Data direset ke default MV. ASIKE GLOBAL');
-    saveState();
+    saveState(false, true);
     renderAll();
-    showToast('♻️ Data berhasil dikembalikan ke bawaan awal.');
+    showToast('♻️ Data dikembalikan ke bawaan awal & disinkron ke Firebase.');
   }
 
   // ---------- MASTER RENDER ----------
@@ -1841,6 +2065,7 @@
     renderLetterheadsAndSignatures();
     if (global.AsikeGeo) global.AsikeGeo.renderUI();
     if (global.AsikeWABot) global.AsikeWABot.refresh();
+    if (global.AsikeCloud && global.AsikeCloud.updateCloudPanelUI) global.AsikeCloud.updateCloudPanelUI();
   }
 
   // ---------- BOOTSTRAP ----------
@@ -1849,6 +2074,29 @@
     startRealtimeClock();
     initDrawPad();
     renderAll();
+
+    // Check IndexedDB backup (recovers data if localStorage was cleared or full)
+    if (global.AsikeCloud && global.AsikeCloud.loadIDB) {
+      global.AsikeCloud.loadIDB(STORAGE_KEY).then(function (idbState) {
+        if (idbState && idbState.meta) {
+          applyRemoteState(idbState, false);
+        }
+      }).catch(function () {});
+    }
+
+    // Cross-tab localStorage listener (same device multi-tab instant sync)
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === STORAGE_KEY && ev.newValue) {
+        try {
+          applyRemoteState(JSON.parse(ev.newValue), false);
+        } catch (e) {}
+      }
+    });
+
+    // Connect Real-Time Firebase Cloud Sync
+    if (global.AsikeCloud && global.AsikeCloud.init) {
+      global.AsikeCloud.init();
+    }
     const navDist = document.getElementById('navDistNm');
     if (navDist && state && state.meta && state.meta.distanceNm) {
       navDist.value = state.meta.distanceNm;
@@ -1883,6 +2131,7 @@
     getState: () => state,
     isUnlocked: () => isUnlocked,
     saveState,
+    applyRemoteState,
     showToast,
     daysUntil,
     computeAlerts,

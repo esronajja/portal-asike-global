@@ -1,0 +1,9 @@
+{
+  "firebaseUrl": "https://esron-c68d6-default-rtdb.firebaseio.com",
+  "firebasePath": "asike_global_live",
+  "githubOwner": "esronajja",
+  "githubRepo": "portal-asike-global",
+  "githubBranch": "main",
+  "githubDataPath": "live-data.json",
+  "pollIntervalSec": 30
+}
