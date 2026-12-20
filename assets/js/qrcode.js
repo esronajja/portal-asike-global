@@ -1,8 +1,8 @@
 /* =========================================================================
- * ASIKE-OS v4.8 — Ultra-Scan Offline QR Code Engine
+ * ASIKE-OS v5.5 — Ultra-Scan Offline QR Code Engine
  * ISO/IEC 18004 Auto Alphanumeric Mode (0010) / Byte Mode (0100)
  * ECC Level M (15% Recovery) | Auto Best-Mask (0..7) | Zero-Seam High-DPI PNG & SVG
- * Compact 59-char Short URLs pack into QR Version 3 (29x29 LARGE sharp blocks!)
+ * Ultra-Short 38-char URLs pack into QR Version 2 (25x25 EXTRA-LARGE sharp blocks!)
  * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
 (function (global) {

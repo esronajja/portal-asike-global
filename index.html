@@ -44,7 +44,7 @@
           <span class="dot dot-red"></span>
           <span class="dot dot-yellow"></span>
           <span class="dot dot-green"></span>
-          <span class="kernel-tag">LINUX-OS v5.4</span>
+          <span class="kernel-tag">LINUX-OS v5.5</span>
           <button type="button" class="sidebar-close-btn" onclick="AsikeApp.toggleSidebar(false)" aria-label="Tutup Menu">✕</button>
         </div>
         <h1 class="brand-title rgb-title">MV. ASIKE GLOBAL</h1>
@@ -1125,7 +1125,7 @@
                 <h2 class="panel-title">🔐 CEK &amp; RIWAYAT KODE VERIFIKASI SHA-256</h2>
               </div>
               <div style="display:flex; gap:8px; margin-bottom:10px;">
-                <input type="text" class="form-input" id="sysManualVerifyInput" placeholder="Cek kode dokumen: AG-2612-XXXX-XXXX-CCCC" style="font-family:var(--font-mono);" onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('sysManualVerifyInput')" />
+                <input type="text" class="form-input" id="sysManualVerifyInput" placeholder="Tempel link QR / token 12-karakter / kode AG-..." style="font-family:var(--font-mono);" onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('sysManualVerifyInput')" />
                 <button type="button" class="btn btn-sm btn-emerald" onclick="AsikeVerify.runManualCodeCheck('sysManualVerifyInput')">✔ Verifikasi</button>
               </div>
               <div class="table-wrap" style="max-height:240px; overflow-y:auto;">
@@ -1311,7 +1311,7 @@
           <div id="vrfManualCheckWrap" class="cert-manual-box no-print" style="display:none;">
             <label class="cert-manual-label">Verifikasi Token 16-Karakter atau Kode Dokumen Lain:</label>
             <div class="cert-manual-row">
-              <input type="text" id="vrfManualCodeInput" class="cert-manual-input" placeholder="Masukkan token 16 karakter / tautan /V/..." onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('vrfManualCodeInput')" />
+              <input type="text" id="vrfManualCodeInput" class="cert-manual-input" placeholder="Masukkan token 12 karakter / tautan asikeglobal.my.id/..." onkeydown="if(event.key==='Enter') AsikeVerify.runManualCodeCheck('vrfManualCodeInput')" />
               <button type="button" class="cert-btn-primary" style="flex:0 0 auto;" onclick="AsikeVerify.runManualCodeCheck('vrfManualCodeInput')">Verifikasi</button>
             </div>
           </div>
@@ -1372,7 +1372,7 @@
       <div style="border-top:1px solid #e2e8f0; padding-top:10px;">
         <label style="display:block; font-size:11px; font-weight:700; color:#334155; margin-bottom:5px;">Atau Cek Kode Dokumen Secara Manual:</label>
         <div style="display:flex; gap:6px;">
-          <input type="text" id="scanManualCode" class="cert-manual-input" placeholder="AG-2612-XXXX-XXXX-CCCC" onkeydown="if(event.key==='Enter'){ AsikeScanner.closeScanner(); AsikeVerify.runManualCodeCheck('scanManualCode'); }" />
+          <input type="text" id="scanManualCode" class="cert-manual-input" placeholder="Token 12-karakter / link QR / AG-..." onkeydown="if(event.key==='Enter'){ AsikeScanner.closeScanner(); AsikeVerify.runManualCodeCheck('scanManualCode'); }" />
           <button type="button" class="cert-btn-primary" style="flex:0 0 auto;" onclick="AsikeScanner.closeScanner(); AsikeVerify.runManualCodeCheck('scanManualCode');">Cek</button>
         </div>
       </div>

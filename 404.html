@@ -44,11 +44,23 @@
   <script>
     (function () {
       var path = window.location.pathname || '';
-      var match = path.match(/\/v\/([A-Za-z0-9]+)/i);
-      if (match && match[1]) {
-        var token = match[1].toUpperCase();
-        var target = window.location.origin + '/?q=' + encodeURIComponent(token);
-        window.location.replace(target);
+      // 1. Legacy /V/<TOKEN> format (v4.8 - v5.4 backward compatibility)
+      var mLegacy = path.match(/^(.*)\/v\/([A-Za-z0-9]{10,35})\/?$/i);
+      if (mLegacy && mLegacy[2]) {
+        var base1 = (mLegacy[1] || '').replace(/\/+$/, '');
+        window.location.replace(window.location.origin + base1 + '/?q=' + encodeURIComponent(mLegacy[2].toUpperCase()));
+        return;
+      }
+      // 2. Ultra-short v5.5 root format: https://asikeglobal.my.id/<12CHAR>
+      var mRoot12 = path.match(/^\/([A-Za-z0-9]{12})\/?$/i);
+      if (mRoot12 && mRoot12[1]) {
+        window.location.replace(window.location.origin + '/?q=' + encodeURIComponent(mRoot12[1].toUpperCase()));
+        return;
+      }
+      // 3. GitHub Pages subpath fallback: /portal-asike-global/<12CHAR>
+      var mSub12 = path.match(/^(\/portal-asike-global)\/([A-Za-z0-9]{12})\/?$/i);
+      if (mSub12 && mSub12[2]) {
+        window.location.replace(window.location.origin + mSub12[1] + '/?q=' + encodeURIComponent(mSub12[2].toUpperCase()));
       }
     })();
   </script>

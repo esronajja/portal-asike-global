@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v4.6 — Cryptographic Security Module (Pure JS FIPS 180-4 SHA-256)
+ * ASIKE-OS v5.5 — Cryptographic Security Module (Pure JS FIPS 180-4 SHA-256)
  * - Zero Plaintext Password in Source Code (1000-round Salted SHA-256)
  * - Brute-Force Lockout Protection (5 attempts -> 60s lock)
  * - Tamper-Proof SHA-256 Document Integrity Signatures & Checksums
@@ -265,6 +265,10 @@
 
   function verifyManualCodeAcrossCatalog(rawCode, catalogKeys) {
     const code = String(rawCode || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{12}$/.test(code)) {
+      const s12 = verifyShort12(code);
+      if (s12.valid) return { valid: true, isShort12: true, token12: code, shortData: s12 };
+    }
     if (/^[A-Z0-9]{16}$/.test(code)) {
       const s16 = verifyShort16(code);
       if (s16.valid) return { valid: true, isShort16: true, token16: code, shortData: s16 };
@@ -327,6 +331,81 @@
     };
   }
 
+
+  // ---------- ULTRA-SHORT 12-CHAR TOKEN CRYPTOGRAPHIC SEAL (v5.5 — QR VERSION 2, 25x25) ----------
+  // Payload: 7 Base36 chars packing (nonce:0..127, docIdx:0..15, placeIdx:0..15, timeSlot:0..2103839 [2-min slots 2026..2033])
+  // Seal   : 5 Base36 chars SHA-256 (36^5 = 60,466,176 combinations = 25.85-bit security, 3.6x stronger than 6 hex chars!)
+  // Total  : 12 chars -> HTTPS://ASIKEGLOBAL.MY.ID/<12CHAR> = 38 chars (exact QR Version 2 ECC-M limit!)
+  const SHORT12_MAX_SLOTS = 2103840;
+  const SHORT12_MOD_PAYLOAD = 68938629120; // 128 * 16 * 16 * 2103840 < 36^7 (78,364,164,096)
+  const SHORT12_OFFSET = 31415926535;
+  const SHORT12_MOD_SIG5 = 60466176;       // 36^5
+
+  function signShort12(payload7) {
+    const canonical = [
+      DOC_PEPPER,
+      'SHORT12',
+      String(payload7 || '').toUpperCase(),
+      '9108582'
+    ].join('|');
+    const hex8 = sha256(canonical).slice(0, 8);
+    const num = parseInt(hex8, 16) >>> 0;
+    const mod = num % SHORT12_MOD_SIG5;
+    return mod.toString(36).toUpperCase().padStart(5, '0');
+  }
+
+  function encodeShort12(docIdx, placeIdx, timeSlot, nonce) {
+    const d = Math.max(0, Math.min(15, Math.floor(Number(docIdx) || 0)));
+    const p = Math.max(0, Math.min(15, Math.floor(Number(placeIdx) || 0)));
+    const ts = Math.max(0, Math.min(SHORT12_MAX_SLOTS - 1, Math.floor(Number(timeSlot) || 0)));
+    const nc = Math.max(0, Math.min(127, Math.floor(Number(nonce) || 0)));
+    const raw = ((((nc * 16) + d) * 16 + p) * SHORT12_MAX_SLOTS) + ts;
+    const scrambled = (raw + SHORT12_OFFSET) % SHORT12_MOD_PAYLOAD;
+    const payload7 = scrambled.toString(36).toUpperCase().padStart(7, '0');
+    const sig5 = signShort12(payload7);
+    return { token12: payload7 + sig5, payload7, sig5 };
+  }
+
+  function verifyShort12(token12) {
+    const t = String(token12 || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{12}$/.test(t)) {
+      return { valid: false, level: 'INVALID_FORMAT', reason: 'Format token verifikasi pendek (12-karakter) tidak valid.' };
+    }
+    const payload7 = t.slice(0, 7);
+    const sig5 = t.slice(7, 12);
+    const expected = signShort12(payload7);
+    if (!safeEqual(sig5, expected)) {
+      return {
+        valid: false,
+        level: 'TAMPERED',
+        reason: 'Segel kriptografi SHA-256 tidak cocok. Tautan atau kode dokumen terindikasi tidak sah / telah diubah.'
+      };
+    }
+    const scrambled = parseInt(payload7, 36);
+    if (isNaN(scrambled) || scrambled < 0 || scrambled >= SHORT12_MOD_PAYLOAD) {
+      return { valid: false, level: 'INVALID_FORMAT', reason: 'Struktur token verifikasi berada di luar jangkauan valid.' };
+    }
+    const raw = (scrambled - SHORT12_OFFSET + SHORT12_MOD_PAYLOAD) % SHORT12_MOD_PAYLOAD;
+    const timeSlot = raw % SHORT12_MAX_SLOTS;
+    let rem = Math.floor(raw / SHORT12_MAX_SLOTS);
+    const placeIdx = rem % 16;
+    rem = Math.floor(rem / 16);
+    const docIdx = rem % 16;
+    const nonce = Math.floor(rem / 16);
+
+    return {
+      valid: true,
+      level: 'CRYPTO_VERIFIED',
+      signature: sig5,
+      payload7,
+      docIdx,
+      placeIdx,
+      timeSlot,
+      nonce,
+      reason: 'Segel kriptografi SHA-256 (12-karakter Base36) terverifikasi 100% asli.'
+    };
+  }
+
   global.AsikeSecurity = {
     sha256,
     verifyOfficerPin,
@@ -337,6 +416,9 @@
     signDocumentPayload,
     verifyDocumentPayload,
     verifyManualCodeAcrossCatalog,
+    signShort12,
+    encodeShort12,
+    verifyShort12,
     signShort16,
     verifyShort16
   };

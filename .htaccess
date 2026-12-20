@@ -1,4 +1,4 @@
-# MV. ASIKE GLOBAL (v4.6) — Hardened Security & Geolocation Configuration
+# MV. ASIKE GLOBAL (v5.5) — Hardened Security, Short QR & Geolocation Configuration
 Options -Indexes
 DirectoryIndex index.html
 
@@ -7,13 +7,16 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^[Vv]/([A-Za-z0-9]+)/?$ index.html?q=$1 [L,QSA]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([A-Za-z0-9]{12})/?$ index.html?q=$1 [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set X-Frame-Options "SAMEORIGIN"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
-Header set Permissions-Policy "geolocation=(self), camera=(), microphone=()"
+Header set Permissions-Policy "geolocation=(self), camera=(self), microphone=()"
 </IfModule>
 
 AddDefaultCharset UTF-8

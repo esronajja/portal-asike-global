@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v5.4 — Real-Time Cloud Sync Engine
+ * ASIKE-OS v5.5 — Real-Time Cloud Sync Engine
  * Primary  : Firebase Realtime Database (REST PUT + SSE EventSource Stream)
  * Backup   : GitHub Repository Contents API (live-data.json)
  * Offline  : IndexedDB Mirror + BroadcastChannel Cross-Tab Sync
@@ -258,7 +258,7 @@
     }
 
     const body = {
-      message: `Live Sync v5.4 rev #${(payload._syncMeta && payload._syncMeta.rev) || 1}`,
+      message: `Live Sync v5.5 rev #${(payload._syncMeta && payload._syncMeta.rev) || 1}`,
       content: encodeUtf8Base64(JSON.stringify(payload)),
       branch: config.githubBranch
     };
@@ -498,7 +498,7 @@
     }
     const st = global.AsikeApp.getState();
     if (st) {
-      if (!st._syncMeta) st._syncMeta = { rev: 1, updatedAt: Date.now(), deviceId: DEVICE_ID, version: '5.4.0' };
+      if (!st._syncMeta) st._syncMeta = { rev: 1, updatedAt: Date.now(), deviceId: DEVICE_ID, version: '5.5.0' };
       st._syncMeta.rev = (Number(st._syncMeta.rev) || 1) + 1;
       st._syncMeta.updatedAt = Date.now();
       st._syncMeta.deviceId = DEVICE_ID;

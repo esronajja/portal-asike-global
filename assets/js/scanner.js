@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v4.8 — Program Pemindai QR Verifikasi Dokumen (Kamera + Galeri)
+ * ASIKE-OS v5.5 — Program Pemindai QR Verifikasi Dokumen (Kamera + Galeri)
  * Mendukung Pemindaian Kamera Langsung, Upload Foto/Screenshot PDF & Cek Manual
  * Developer: ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
  * ========================================================================= */
@@ -21,17 +21,23 @@
     const txt = String(rawText || '').trim();
     if (!txt) return false;
 
-    // 1. Check short path URL: https://asikeglobal.my.id/V/TOKEN
-    const mPath = txt.match(/\/v\/([A-Za-z0-9]{14,35})/i);
+    // 1. Check legacy short path URL: https://asikeglobal.my.id/V/TOKEN
+    const mPath = txt.match(/\/v\/([A-Za-z0-9]{10,35})\/?$/i);
     if (mPath && mPath[1]) {
       closeScanner();
       global.AsikeVerify.verifyFromCompactToken(mPath[1]);
       return true;
     }
 
-    // 2. Check query URL: ?q=TOKEN or ?v=CODE
+    // 2. Check v5.5 ultra-short root URL (https://asikeglobal.my.id/<12CHAR>) & query URL (?q= / ?v=)
     try {
       const u = new URL(txt);
+      const mRoot12 = (u.pathname || '').match(/^\/(?:portal-asike-global\/)?([A-Za-z0-9]{12})\/?$/i);
+      if (mRoot12 && mRoot12[1]) {
+        closeScanner();
+        global.AsikeVerify.verifyFromCompactToken(mRoot12[1]);
+        return true;
+      }
       const q = u.searchParams.get('q');
       if (q) {
         closeScanner();
@@ -54,7 +60,7 @@
     } catch (e) {}
 
     // 3. Direct AG-... code
-    if (/^AG-/i.test(txt) || /^[A-Za-z0-9]{16}$/.test(txt)) {
+    if (/^AG-/i.test(txt) || /^[A-Za-z0-9]{12}$/.test(txt) || /^[A-Za-z0-9]{16}$/.test(txt)) {
       closeScanner();
       const inp = document.getElementById('scanManualCode');
       if (inp) inp.value = txt;

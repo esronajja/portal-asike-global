@@ -1,5 +1,5 @@
 /* =========================================================================
- * ASIKE-OS v5.4 — Core Maritime Portal Engine
+ * ASIKE-OS v5.5 — Core Maritime Portal Engine
  * Autentikasi Edit   : Salted SHA-256 (1.000 putaran) + Brute-Force Lockout
  * Auto-Save Storage  : localStorage ('asike_global_portal_v42')
  * Developer          : ESRON STEPANUS (Second Officer — MV. ASIKE GLOBAL)
@@ -135,7 +135,7 @@
 
     return {
       _syncMeta: Object.assign(
-        { rev: 1, updatedAt: 0, deviceId: 'local', version: '5.4.0' },
+        { rev: 1, updatedAt: 0, deviceId: 'local', version: '5.5.0' },
         parsed._syncMeta || {}
       ),
       meta: Object.assign({}, def.meta, parsed.meta || {}),
@@ -198,7 +198,7 @@
   function saveState(silent, immediateCloudPush) {
     if (!state) return;
     if (!state._syncMeta) {
-      state._syncMeta = { rev: 1, updatedAt: Date.now(), deviceId: 'local', version: '5.4.0' };
+      state._syncMeta = { rev: 1, updatedAt: Date.now(), deviceId: 'local', version: '5.5.0' };
     }
     const devId = (global.AsikeCloud && global.AsikeCloud.DEVICE_ID) || 'local';
 
@@ -207,7 +207,7 @@
       state._syncMeta.rev = (Number(state._syncMeta.rev) || 1) + 1;
       state._syncMeta.updatedAt = Date.now();
       state._syncMeta.deviceId = devId;
-      state._syncMeta.version = '5.4.0';
+      state._syncMeta.version = '5.5.0';
     }
 
     const ok = persistLocalOnly(state);
